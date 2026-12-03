@@ -1,0 +1,29 @@
+# Nuxt build & dev outputs
+.nuxt
+.output
+.nitro
+.cache
+.data
+dist
+
+# Dependencies
+node_modules
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+# Vercel
+.vercel
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+
+# Env files
+.env
+.env.*
+!.env.example
