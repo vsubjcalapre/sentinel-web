@@ -1,0 +1,151 @@
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import SiteHeader from '~/components/SiteHeader.vue'
+import SiteFooter from '~/components/SiteFooter.vue'
+import CookieNotice from '~/components/CookieNotice.vue'
+import CookiePreferencesModal from '~/components/CookiePreferencesModal.vue'
+import DataDeletionPage from '~/pages/data-deletion.vue'
+import type { CookieConsentRecord } from '~/utils/cookieConsent'
+
+const mockConsent = ref<CookieConsentRecord | null>(null)
+const mockInitialized = ref(true)
+const mockIsModalOpen = ref(false)
+const mockOpenModal = vi.fn(() => {
+  mockIsModalOpen.value = true
+})
+const mockCloseModal = vi.fn(() => {
+  mockIsModalOpen.value = false
+})
+const mockAcceptAll = vi.fn(async () => {
+  mockConsent.value = {
+    version: '1.0',
+    necessary: true,
+    preferences: true,
+    decidedAt: '2026-12-03T12:00:00.000Z',
+  }
+  mockIsModalOpen.value = false
+})
+const mockAcceptEssentialOnly = vi.fn(async () => {
+  mockConsent.value = {
+    version: '1.0',
+    necessary: true,
+    preferences: false,
+    decidedAt: '2026-12-03T12:00:00.000Z',
+  }
+  mockIsModalOpen.value = false
+})
+const mockSavePreferences = vi.fn(async (preferences: boolean) => {
+  mockConsent.value = {
+    version: '1.0',
+    necessary: true,
+    preferences,
+    decidedAt: '2026-12-03T12:00:00.000Z',
+  }
+  mockIsModalOpen.value = false
+})
+
+// Provide Nuxt auto-imports in Vitest component tests
+Object.assign(globalThis, {
+  ref,
+  computed,
+  watch,
+  onMounted,
+  onBeforeUnmount,
+  definePageMeta: vi.fn(),
+  useHead: vi.fn(),
+  useRoute: () => ({ path: '/privacy' }),
+  useCookieConsent: () => ({
+    consent: mockConsent,
+    initialized: mockInitialized,
+    showBanner: computed(() => mockInitialized.value && mockConsent.value === null),
+    isModalOpen: mockIsModalOpen,
+    initConsent: vi.fn(),
+    openModal: mockOpenModal,
+    closeModal: mockCloseModal,
+    acceptAll: mockAcceptAll,
+    acceptEssentialOnly: mockAcceptEssentialOnly,
+    savePreferences: mockSavePreferences,
+  }),
+})
+
+const NuxtLinkStub = {
+  props: ['to'],
+  template: '<a :href="to"><slot /></a>',
+}
+
+describe('shell, cookie consent UI, and data deletion page', () => {
+  beforeEach(() => {
+    mockConsent.value = null
+    mockInitialized.value = true
+    mockIsModalOpen.value = false
+    vi.clearAllMocks()
+  })
+
+  it('SiteHeader renders product icon and name linking home', () => {
+    const wrapper = mount(SiteHeader, {
+      global: { stubs: { NuxtLink: NuxtLinkStub } },
+    })
+
+    const homeLink = wrapper.find('a.bm-brand')
+    expect(homeLink.exists()).toBe(true)
+    expect(homeLink.attributes('href')).toBe('/')
+    expect(homeLink.text()).toContain('BioMap Leyte')
+    expect(homeLink.find('svg').exists()).toBe(true)
+  })
+
+  it('SiteFooter renders compliance links, copyright, and opens Manage Cookies modal', async () => {
+    const wrapper = mount(SiteFooter, {
+      global: { stubs: { NuxtLink: NuxtLinkStub } },
+    })
+
+    const hrefs = wrapper.findAll('a').map((a) => a.attributes('href'))
+    expect(hrefs).toContain('/privacy')
+    expect(hrefs).toContain('/terms')
+    expect(hrefs).toContain('/cookies')
+    expect(hrefs).toContain('/data-deletion')
+    expect(wrapper.text()).toContain('Makersphere')
+
+    await wrapper.get('[data-testid="footer-manage-cookies"]').trigger('click')
+    expect(mockOpenModal).toHaveBeenCalledTimes(1)
+  })
+
+  it('CookieNotice shows once when no consent exists and hides after a choice is saved', async () => {
+    const wrapper = mount(CookieNotice, {
+      global: { stubs: { NuxtLink: NuxtLinkStub } },
+    })
+
+    expect(wrapper.find('[data-testid="cookie-notice"]').exists()).toBe(true)
+    await wrapper.get('[data-testid="banner-essential-only"]').trigger('click')
+    expect(mockAcceptEssentialOnly).toHaveBeenCalledTimes(1)
+    expect(wrapper.find('[data-testid="cookie-notice"]').exists()).toBe(false)
+  })
+
+  it('CookiePreferencesModal toggles optional preferences and saves via the consent seam', async () => {
+    mockIsModalOpen.value = true
+    const wrapper = mount(CookiePreferencesModal)
+
+    expect(wrapper.find('[data-testid="cookie-modal"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Strictly Necessary')
+    expect(wrapper.text()).toContain('Always Active')
+
+    const checkbox = wrapper.get('[data-testid="modal-preferences-toggle"]')
+    await checkbox.setValue(true)
+    await wrapper.get('[data-testid="modal-save-preferences"]').trigger('click')
+
+    expect(mockSavePreferences).toHaveBeenCalledWith(true)
+    expect(mockIsModalOpen.value).toBe(false)
+  })
+
+  it('DataDeletionPage renders the prefilled mailto button and erasure breakdown', () => {
+    const wrapper = mount(DataDeletionPage, {
+      global: { stubs: { NuxtLink: NuxtLinkStub } },
+    })
+
+    const btn = wrapper.get('[data-testid="deletion-mailto-btn"]')
+    const href = btn.attributes('href') ?? ''
+    expect(href.startsWith('mailto:privacy@makersphere.ph?subject=')).toBe(true)
+    expect(wrapper.text()).toContain('Hard-deleted')
+    expect(wrapper.text()).toContain('Anonymous Contributor')
+  })
+})
