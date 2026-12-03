@@ -1,0 +1,312 @@
+/* ==========================================================================
+   BioMap Leyte — Base & Component Styles (Built exclusively from tokens.css)
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bm-bg-canvas);
+  color: var(--bm-ink-primary);
+  font-family: var(--bm-font-sans);
+  font-size: 16px;
+  line-height: var(--bm-leading-relaxed);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bm-bg-canvas);
+  color: var(--bm-ink-primary);
+}
+
+a {
+  color: var(--bm-brand-primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--bm-brand-primary-hover);
+}
+
+:focus-visible {
+  outline: 2px solid var(--bm-focus-ring);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--bm-ink-primary);
+  font-family: var(--bm-font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+p {
+  color: var(--bm-ink-secondary);
+  margin: 0;
+}
+
+/* Layout Shell */
+.bm-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.bm-main {
+  flex: 1;
+}
+
+.bm-container {
+  margin-inline: auto;
+  max-width: var(--bm-container-max);
+  padding-inline: var(--bm-space-6);
+  width: 100%;
+}
+
+/* Buttons */
+.bm-btn {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--bm-radius-md);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--bm-font-sans);
+  font-size: var(--bm-text-sm);
+  font-weight: 600;
+  gap: var(--bm-space-2);
+  justify-content: center;
+  line-height: 1.2;
+  min-height: 2.5rem;
+  padding: var(--bm-space-2) var(--bm-space-4);
+  text-decoration: none;
+  transition: background-color var(--bm-transition-fast),
+    border-color var(--bm-transition-fast),
+    color var(--bm-transition-fast);
+}
+
+.bm-btn--primary {
+  background-color: var(--bm-brand-primary);
+  color: var(--bm-ink-inverse);
+}
+
+.bm-btn--primary:hover {
+  background-color: var(--bm-brand-primary-hover);
+  color: var(--bm-ink-inverse);
+}
+
+.bm-btn--secondary {
+  background-color: var(--bm-bg-surface);
+  border-color: var(--bm-border-strong);
+  color: var(--bm-ink-primary);
+}
+
+.bm-btn--secondary:hover {
+  background-color: var(--bm-bg-subtle);
+  color: var(--bm-ink-primary);
+}
+
+.bm-btn--ghost {
+  background-color: transparent;
+  color: var(--bm-brand-primary);
+}
+
+.bm-btn--ghost:hover {
+  background-color: var(--bm-brand-soft);
+}
+
+/* Badges */
+.bm-badge {
+  align-items: center;
+  border-radius: var(--bm-radius-pill);
+  display: inline-flex;
+  font-size: var(--bm-text-xs);
+  font-weight: 600;
+  gap: var(--bm-space-1);
+  line-height: 1.2;
+  padding: var(--bm-space-1) var(--bm-space-3);
+  white-space: nowrap;
+}
+
+.bm-badge--active {
+  background-color: var(--bm-status-active-soft);
+  color: var(--bm-status-active);
+}
+
+.bm-badge--planned {
+  background-color: var(--bm-status-planned-soft);
+  color: var(--bm-status-planned);
+}
+
+.bm-badge--danger {
+  background-color: var(--bm-status-danger-soft);
+  color: var(--bm-status-danger);
+}
+
+.bm-badge--neutral {
+  background-color: var(--bm-bg-inset);
+  color: var(--bm-ink-secondary);
+}
+
+/* Cards */
+.bm-card {
+  background-color: var(--bm-bg-surface);
+  border: 1px solid var(--bm-border-subtle);
+  border-radius: var(--bm-radius-lg);
+  box-shadow: var(--bm-shadow-sm);
+  padding: var(--bm-space-6);
+}
+
+/* Callouts */
+.bm-callout {
+  background-color: var(--bm-bg-subtle);
+  border: 1px solid var(--bm-border-subtle);
+  border-left: 4px solid var(--bm-brand-primary);
+  border-radius: var(--bm-radius-md);
+  padding: var(--bm-space-4) var(--bm-space-5);
+}
+
+.bm-callout--planned {
+  background-color: var(--bm-status-planned-soft);
+  border-color: var(--bm-border-subtle);
+  border-left-color: var(--bm-status-planned);
+}
+
+.bm-callout--danger {
+  background-color: var(--bm-status-danger-soft);
+  border-color: var(--bm-border-subtle);
+  border-left-color: var(--bm-status-danger);
+}
+
+.bm-callout__title {
+  color: var(--bm-ink-primary);
+  font-family: var(--bm-font-sans);
+  font-size: var(--bm-text-sm);
+  font-weight: 700;
+  margin-bottom: var(--bm-space-1);
+}
+
+/* Code / Monospace Chips */
+.bm-code {
+  background-color: var(--bm-bg-subtle);
+  border: 1px solid var(--bm-border-subtle);
+  border-radius: var(--bm-radius-sm);
+  color: var(--bm-ink-primary);
+  font-family: var(--bm-font-mono);
+  font-size: 0.85em;
+  padding: 0.1em 0.35em;
+}
+
+/* Tables */
+.bm-table-wrap {
+  border: 1px solid var(--bm-border-subtle);
+  border-radius: var(--bm-radius-md);
+  overflow-x: auto;
+}
+
+.bm-table {
+  border-collapse: collapse;
+  font-size: var(--bm-text-sm);
+  min-width: 34rem;
+  text-align: left;
+  width: 100%;
+}
+
+.bm-table th {
+  background-color: var(--bm-bg-subtle);
+  border-bottom: 1px solid var(--bm-border-strong);
+  color: var(--bm-ink-primary);
+  font-weight: 600;
+  padding: var(--bm-space-3) var(--bm-space-4);
+}
+
+.bm-table td {
+  border-bottom: 1px solid var(--bm-border-subtle);
+  color: var(--bm-ink-secondary);
+  padding: var(--bm-space-3) var(--bm-space-4);
+  vertical-align: top;
+}
+
+.bm-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Legal Prose */
+.bm-prose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-6);
+  max-width: var(--bm-prose-max);
+}
+
+.bm-prose section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-3);
+}
+
+.bm-prose h2 {
+  font-size: var(--bm-text-xl);
+  line-height: var(--bm-leading-snug);
+  padding-top: var(--bm-space-2);
+}
+
+.bm-prose h3 {
+  font-family: var(--bm-font-sans);
+  font-size: var(--bm-text-base);
+  font-weight: 700;
+}
+
+.bm-prose ul,
+.bm-prose ol {
+  color: var(--bm-ink-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-2);
+  margin: 0;
+  padding-left: var(--bm-space-5);
+}
+
+.bm-eyebrow {
+  color: var(--bm-brand-primary);
+  font-family: var(--bm-font-sans);
+  font-size: var(--bm-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bm-sr-only {
+  border: 0;
+  clip: rect(0, 0, 0, 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .bm-container {
+    padding-inline: var(--bm-space-4);
+  }
+}
