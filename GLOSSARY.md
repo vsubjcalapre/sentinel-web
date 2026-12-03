@@ -1,0 +1,59 @@
+# BioMap Leyte Web
+
+Public web interface and regulatory compliance portal for BioMap Leyte, Makersphere's privacy-first wildlife observation platform for Leyte.
+
+## Language
+
+### Platform & Consent
+
+**BioMap Leyte**:
+The public-facing wildlife observation platform operated by Makersphere for Leyte.
+_Avoid_: Sentinel (internal project code name only)
+
+**Contributor Consent**:
+A signed-in user's explicit acceptance of the current Privacy Notice (RA 10173) and the CC BY-NC 4.0 license, required before submitting wildlife records.
+_Avoid_: Consent (unqualified), cookie consent
+
+**Cookie Consent**:
+A visitor's recorded choice regarding non-essential browser storage categories on the web application.
+_Avoid_: Consent (unqualified), privacy consent
+
+### People & Roles
+
+**Public Visitor**:
+An unauthenticated person who explores approved wildlife observations and reads public compliance notices.
+_Avoid_: Guest, anonymous user
+
+**Contributor**:
+A signed-in person who has given Contributor Consent and submits, tracks, edits, or withdraws their own wildlife observations.
+_Avoid_: Reporter, uploader, user
+
+**Reviewer**:
+A vetted researcher or faculty member who claims other Contributors' observations, verifies taxonomy and location sensitivity, and approves, rejects, or requests changes.
+_Avoid_: Moderator, validator
+
+**Administrator**:
+A designated operator who holds Reviewer capabilities, can unclaim any claimed observation, and views or exports privacy-thresholded aggregate reports.
+_Avoid_: Superuser, sysadmin (use System Administrator for console-level infrastructure operators)
+
+### Records & Privacy
+
+**Observation**:
+A single wildlife sighting submitted with photos, field notes, date, and location, progressing from submission through review to public approval or removal.
+_Avoid_: Sighting, post, entry
+
+**Sensitive Record**:
+An observation flagged as location-sensitive by a Contributor, Reviewer, or taxon default so its exact coordinates are never disclosed publicly.
+_Avoid_: Private post, hidden sighting
+
+**Exact Location**:
+The true GPS or map coordinates recorded for an observation, visible only to the submitting Contributor, Reviewers, and Administrators.
+_Avoid_: Raw coordinates, GPS pin
+
+**Public Location**:
+The location published for an approved observation: either the Exact Location for non-sensitive records or a deterministic ~5 km grid centroid for Sensitive Records.
+_Avoid_: Blurred location, map point
+
+**Erasure**:
+Fulfilling a person's data-deletion request by permanently removing their account, profile, and unapproved records while retaining already-approved observations anonymously as "Anonymous Contributor".
+_Avoid_: Full wipe, account deactivation
