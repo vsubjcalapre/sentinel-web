@@ -3,6 +3,10 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
 
   css: [
+    '@fontsource/newsreader/400.css',
+    '@fontsource/newsreader/400-italic.css',
+    '@fontsource/newsreader/500.css',
+    '@fontsource/newsreader/600.css',
     '~/assets/css/tokens.css',
     '~/assets/css/main.css',
   ],

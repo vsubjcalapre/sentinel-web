@@ -10,8 +10,8 @@ const { openModal } = useCookieConsent()
       <div class="bm-footer__brand">
         <p class="bm-footer__title">{{ COMPLIANCE_META.appName }}</p>
         <p class="bm-footer__desc">
-          Privacy-first wildlife observation platform for Leyte, built under
-          {{ COMPLIANCE_META.governingLaw }}.
+          Privacy-first wildlife observation platform for Leyte, operated by
+          {{ COMPLIANCE_META.operatorName }} under {{ COMPLIANCE_META.governingLaw }}.
         </p>
         <p class="bm-footer__contact">
           {{ COMPLIANCE_META.dataProtectionContactLabel }}:
@@ -20,7 +20,7 @@ const { openModal } = useCookieConsent()
       </div>
 
       <div class="bm-footer__links-col">
-        <p class="bm-footer__heading">Compliance &amp; Legal</p>
+        <p class="bm-footer__heading">Public Information</p>
         <ul class="bm-footer__list">
           <li v-for="item in COMPLIANCE_LINKS" :key="item.to">
             <NuxtLink :to="item.to" class="bm-footer__link">{{ item.label }}</NuxtLink>
@@ -54,24 +54,25 @@ const { openModal } = useCookieConsent()
 
 <style scoped>
 .bm-footer {
-  background-color: var(--bm-bg-surface);
+  background-color: var(--bm-bg-canvas);
   border-top: 1px solid var(--bm-border-subtle);
   margin-top: var(--bm-space-16);
 }
 
 .bm-footer__inner {
   display: grid;
-  gap: var(--bm-space-8);
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  padding-block: var(--bm-space-10);
+  gap: var(--bm-space-10);
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  padding-block: var(--bm-space-12);
 }
 
 .bm-footer__title {
   color: var(--bm-ink-primary);
   font-family: var(--bm-font-display);
-  font-size: var(--bm-text-lg);
-  font-weight: 700;
-  margin-bottom: var(--bm-space-2);
+  font-size: 1.375rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  margin-bottom: var(--bm-space-3);
 }
 
 .bm-footer__desc,
@@ -82,10 +83,10 @@ const { openModal } = useCookieConsent()
 }
 
 .bm-footer__heading {
-  color: var(--bm-ink-primary);
+  color: var(--bm-brand-primary);
   font-size: var(--bm-text-xs);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.11em;
   margin-bottom: var(--bm-space-3);
   text-transform: uppercase;
 }
@@ -111,7 +112,8 @@ const { openModal } = useCookieConsent()
   text-align: left;
   text-decoration: underline;
   text-decoration-color: var(--bm-border-strong);
-  text-underline-offset: 0.18em;
+  text-underline-offset: 0.2em;
+  transition: color var(--bm-transition-fast), text-decoration-color var(--bm-transition-fast);
 }
 
 .bm-footer__link:hover,
@@ -121,7 +123,6 @@ const { openModal } = useCookieConsent()
 }
 
 .bm-footer__bar {
-  background-color: var(--bm-bg-subtle);
   border-top: 1px solid var(--bm-border-subtle);
 }
 
@@ -131,7 +132,7 @@ const { openModal } = useCookieConsent()
   flex-wrap: wrap;
   gap: var(--bm-space-3);
   justify-content: space-between;
-  padding-block: var(--bm-space-4);
+  padding-block: var(--bm-space-5);
 }
 
 .bm-footer__copy,
@@ -140,9 +141,11 @@ const { openModal } = useCookieConsent()
   font-size: var(--bm-text-xs);
 }
 
-@media (max-width: 700px) {
+@media (max-width: 720px) {
   .bm-footer__inner {
     grid-template-columns: 1fr;
+    gap: var(--bm-space-8);
+    padding-block: var(--bm-space-10);
   }
 }
 </style>

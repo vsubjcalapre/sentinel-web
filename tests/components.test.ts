@@ -82,7 +82,7 @@ describe('shell, cookie consent UI, and data deletion page', () => {
     vi.clearAllMocks()
   })
 
-  it('SiteHeader renders product icon and name linking home', () => {
+  it('SiteHeader renders product icon and name linking home and toggles mobile menu', async () => {
     const wrapper = mount(SiteHeader, {
       global: { stubs: { NuxtLink: NuxtLinkStub } },
     })
@@ -92,6 +92,10 @@ describe('shell, cookie consent UI, and data deletion page', () => {
     expect(homeLink.attributes('href')).toBe('/')
     expect(homeLink.text()).toContain('BioMap Leyte')
     expect(homeLink.find('svg').exists()).toBe(true)
+
+    expect(wrapper.find('[data-testid="mobile-nav"]').exists()).toBe(false)
+    await wrapper.get('[data-testid="mobile-menu-toggle"]').trigger('click')
+    expect(wrapper.find('[data-testid="mobile-nav"]').exists()).toBe(true)
   })
 
   it('SiteFooter renders compliance links, copyright, and opens Manage Cookies modal', async () => {

@@ -2,81 +2,112 @@
 import { COMPLIANCE_LINKS, COMPLIANCE_META } from '~/data/compliance'
 
 useHead({
-  title: 'Privacy-First Wildlife Observation Map for Leyte',
+  title: 'Public Information & Privacy Center',
 })
 </script>
 
 <template>
-  <div class="bm-container bm-home">
-    <section class="bm-hero">
-      <span class="bm-badge bm-badge--planned">Field Map &amp; Sign-In Launching Soon</span>
-      <h1 class="bm-hero__title">
-        Community wildlife observations for Leyte, built with privacy by default.
-      </h1>
-      <p class="bm-hero__lead">
-        {{ COMPLIANCE_META.appName }} (operated by {{ COMPLIANCE_META.operatorName }}) enables
-        students, local guides, and researchers in Leyte to record wildlife observations with
-        Reviewer validation, automatic <strong>~5 km grid masking</strong> for Sensitive Records,
-        and full transparency under {{ COMPLIANCE_META.governingLaw }}.
-      </p>
-      <div class="bm-hero__actions">
-        <NuxtLink to="/privacy" class="bm-btn bm-btn--primary">Read Privacy Notice</NuxtLink>
-        <NuxtLink to="/data-deletion" class="bm-btn bm-btn--secondary">Data Deletion Guide</NuxtLink>
+  <div class="bm-home">
+    <section class="bm-hero-band" aria-labelledby="hero-heading">
+      <div class="bm-container bm-hero">
+        <div class="bm-hero__copy">
+          <p class="bm-eyebrow">Public Information</p>
+          <h1 id="hero-heading" class="bm-hero__title">
+            Clear policies.
+            <span class="bm-hero__title-italic">Thoughtful data care.</span>
+          </h1>
+          <p class="bm-hero__lead">
+            Find {{ COMPLIANCE_META.appName }}&rsquo;s privacy notice, terms, cookie information,
+            and instructions for making a personal data request.
+          </p>
+          <div class="bm-hero__actions">
+            <NuxtLink to="/privacy" class="bm-btn bm-btn--primary bm-hero__cta">
+              <span>Read the privacy notice</span>
+              <span class="bm-hero__cta-arrow" aria-hidden="true">&rarr;</span>
+            </NuxtLink>
+          </div>
+        </div>
+
+        <div class="bm-hero__visual">
+          <div class="bm-emblem" aria-hidden="true">
+            <svg
+              class="bm-emblem__svg"
+              viewBox="0 0 360 360"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <circle cx="180" cy="180" r="174" fill="var(--bm-emblem-ring)" />
+              <circle
+                cx="180"
+                cy="180"
+                r="142"
+                stroke="var(--bm-emblem-ring-stroke)"
+                stroke-width="1.25"
+              />
+              <circle
+                cx="180"
+                cy="180"
+                r="108"
+                stroke="var(--bm-emblem-ring-stroke)"
+                stroke-width="1.25"
+              />
+              <path
+                d="M185 84C244 84 282 120 280 182C278 244 234 282 178 282C122 282 82 240 84 180C86 120 126 84 185 84Z"
+                fill="var(--bm-brand-primary)"
+              />
+              <path
+                d="M138 228C132 182 162 140 222 134C220 188 188 223 138 228Z"
+                fill="var(--bm-emblem-leaf)"
+              />
+              <path
+                d="M138 228C168 202 198 172 222 134C220 188 188 223 138 228Z"
+                fill="var(--bm-emblem-leaf-shade)"
+                fill-opacity="0.32"
+              />
+              <path
+                d="M126 244C144 214 170 188 202 168"
+                stroke="var(--bm-bg-surface)"
+                stroke-width="7.5"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <span class="bm-emblem__pill">{{ COMPLIANCE_META.operatorName }}</span>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="bm-pillars" aria-label="Privacy and conservation principles">
-      <div class="bm-card">
-        <p class="bm-eyebrow">Location Protection</p>
-        <h2 class="bm-pillar__title">~5 km Grid for Sensitive Species</h2>
-        <p>
-          Sensitive Records never expose their Exact Location publicly. Coordinates snap to a
-          deterministic ~5 km grid centroid, EXIF/GPS metadata is stripped server-side, and photos
-          are served through short-lived signed URLs.
-        </p>
-      </div>
+    <section class="bm-policies-band" aria-labelledby="policies-heading">
+      <div class="bm-container bm-policies">
+        <div class="bm-policies__head">
+          <div class="bm-policies__title-group">
+            <p class="bm-eyebrow">Your Information, Explained</p>
+            <h2 id="policies-heading" class="bm-policies__title">Choose a policy</h2>
+          </div>
 
-      <div class="bm-card">
-        <p class="bm-eyebrow">Human Validation</p>
-        <h2 class="bm-pillar__title">AI Assists, Reviewers Decide</h2>
-        <p>
-          Gemini 2.5 Flash offers an unverified species suggestion visible only to the submitting
-          Contributor and Reviewers. Every public observation is validated by a human Reviewer
-          against a curated taxon list.
-        </p>
-      </div>
+          <p class="bm-policies__note">
+            These public pages are available without signing in. The legal information reflects the
+            current site and distinguishes it from service features that are specified but not yet
+            live.
+          </p>
+        </div>
 
-      <div class="bm-card">
-        <p class="bm-eyebrow">Zero Tracking</p>
-        <h2 class="bm-pillar__title">No Per-User Trails or Data Resale</h2>
-        <p>
-          Public records show only a display name or &ldquo;Anonymous Contributor&rdquo; with
-          date-only timestamps. No data is sold, and approved records are shared under CC BY-NC 4.0.
-        </p>
-      </div>
-    </section>
-
-    <section class="bm-compliance-hub" aria-labelledby="compliance-hub-heading">
-      <div class="bm-section-head">
-        <p class="bm-eyebrow">Regulatory Compliance</p>
-        <h2 id="compliance-hub-heading" class="bm-section-title">Public Legal &amp; Privacy Center</h2>
-        <p>
-          Every policy opens without signing in and reflects the exact database schema, retention
-          rules, browser storage keys, and third-party processors in our codebase and specifications.
-        </p>
-      </div>
-
-      <div class="bm-link-grid">
-        <NuxtLink
-          v-for="item in COMPLIANCE_LINKS"
-          :key="item.to"
-          :to="item.to"
-          class="bm-card bm-link-card"
-        >
-          <h3 class="bm-link-card__title">{{ item.label }}</h3>
-          <p class="bm-link-card__desc">{{ item.description }}</p>
-          <span class="bm-link-card__cta">Read policy &rarr;</span>
-        </NuxtLink>
+        <div class="bm-policy-grid">
+          <NuxtLink
+            v-for="item in COMPLIANCE_LINKS"
+            :key="item.to"
+            :to="item.to"
+            class="bm-policy-card"
+          >
+            <h3 class="bm-policy-card__title">{{ item.label }}</h3>
+            <p class="bm-policy-card__desc">{{ item.description }}</p>
+            <span class="bm-policy-card__cta">
+              <span>Read policy</span>
+              <span class="bm-policy-card__arrow" aria-hidden="true">&rarr;</span>
+            </span>
+          </NuxtLink>
+        </div>
       </div>
     </section>
   </div>
@@ -86,105 +117,236 @@ useHead({
 .bm-home {
   display: flex;
   flex-direction: column;
-  gap: var(--bm-space-12);
-  padding-top: var(--bm-space-12);
+}
+
+.bm-hero-band {
+  background-color: var(--bm-bg-canvas);
+  padding-block: clamp(3rem, 7vw, 5.75rem) clamp(3.5rem, 8vw, 6.25rem);
 }
 
 .bm-hero {
+  align-items: center;
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+}
+
+.bm-hero__copy {
   display: flex;
   flex-direction: column;
   gap: var(--bm-space-5);
-  max-width: 48rem;
-}
-
-.bm-hero .bm-badge {
-  align-self: flex-start;
+  max-width: 38rem;
 }
 
 .bm-hero__title {
-  font-size: var(--bm-text-3xl);
-  line-height: var(--bm-leading-tight);
+  color: var(--bm-ink-primary);
+  font-family: var(--bm-font-display);
+  font-size: var(--bm-text-hero);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
+}
+
+.bm-hero__title-italic {
+  color: var(--bm-brand-primary);
+  display: block;
+  font-style: italic;
+  font-weight: 400;
 }
 
 .bm-hero__lead {
-  font-size: var(--bm-text-lg);
+  color: var(--bm-ink-secondary);
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
   line-height: var(--bm-leading-relaxed);
+  max-width: 32rem;
 }
 
 .bm-hero__actions {
+  margin-top: var(--bm-space-2);
+}
+
+.bm-hero__cta {
+  min-height: 3.125rem;
+  padding: 0.85rem 1.75rem;
+}
+
+.bm-hero__cta-arrow {
+  transition: transform var(--bm-transition-fast);
+}
+
+.bm-hero__cta:hover .bm-hero__cta-arrow {
+  transform: translateX(3px);
+}
+
+.bm-hero__visual {
   display: flex;
-  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.bm-emblem {
+  aspect-ratio: 1;
+  max-width: 23rem;
+  position: relative;
+  width: 100%;
+}
+
+.bm-emblem__svg {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.bm-emblem__pill {
+  background-color: var(--bm-bg-surface);
+  border: 1px solid rgba(22, 45, 38, 0.06);
+  border-radius: var(--bm-radius-pill);
+  bottom: 13%;
+  box-shadow: var(--bm-shadow-pill);
+  color: var(--bm-ink-primary);
+  font-family: var(--bm-font-sans);
+  font-size: var(--bm-text-sm);
+  font-weight: 600;
+  padding: 0.55rem 1.15rem;
+  position: absolute;
+  right: 4%;
+}
+
+.bm-policies-band {
+  background-color: var(--bm-bg-surface);
+  padding-block: clamp(3.25rem, 6.5vw, 5.25rem) clamp(3.5rem, 7vw, 6rem);
+}
+
+.bm-policies {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2rem, 4vw, 3rem);
+}
+
+.bm-policies__head {
+  align-items: end;
+  display: grid;
+  gap: var(--bm-space-6) var(--bm-space-10);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.bm-policies__title-group {
+  display: flex;
+  flex-direction: column;
   gap: var(--bm-space-3);
 }
 
-.bm-pillars {
+.bm-policies__title {
+  font-size: var(--bm-text-2xl);
+  font-weight: 500;
+  line-height: var(--bm-leading-tight);
+}
+
+.bm-policies__note {
+  color: var(--bm-ink-secondary);
+  font-size: var(--bm-text-sm);
+  line-height: var(--bm-leading-relaxed);
+  max-width: 34rem;
+}
+
+.bm-policy-grid {
   display: grid;
   gap: var(--bm-space-5);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.bm-pillar__title {
-  font-size: var(--bm-text-lg);
-  margin-block: var(--bm-space-2);
-}
-
-.bm-compliance-hub {
+.bm-policy-card {
+  background-color: var(--bm-bg-surface);
+  border: 1px solid var(--bm-border-subtle);
+  border-radius: var(--bm-radius-lg);
   display: flex;
   flex-direction: column;
-  gap: var(--bm-space-6);
-}
-
-.bm-section-head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--bm-space-2);
-  max-width: 44rem;
-}
-
-.bm-section-title {
-  font-size: var(--bm-text-2xl);
-}
-
-.bm-link-grid {
-  display: grid;
-  gap: var(--bm-space-4);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.bm-link-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--bm-space-2);
+  gap: var(--bm-space-3);
+  min-height: 13.5rem;
+  padding: var(--bm-space-6);
   text-decoration: none;
-  transition: border-color var(--bm-transition-fast), box-shadow var(--bm-transition-fast);
+  transition: border-color var(--bm-transition-fast), background-color var(--bm-transition-fast);
 }
 
-.bm-link-card:hover {
+.bm-policy-card:hover {
+  background-color: #fafaf7;
   border-color: var(--bm-brand-border);
-  box-shadow: var(--bm-shadow-md);
 }
 
-.bm-link-card__title {
+.bm-policy-card__title {
   color: var(--bm-ink-primary);
-  font-size: var(--bm-text-lg);
+  font-family: var(--bm-font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: var(--bm-leading-snug);
 }
 
-.bm-link-card__desc {
+.bm-policy-card__desc {
+  color: var(--bm-ink-secondary);
   font-size: var(--bm-text-sm);
+  line-height: var(--bm-leading-normal);
 }
 
-.bm-link-card__cta {
+.bm-policy-card__cta {
+  align-items: center;
   color: var(--bm-brand-primary);
+  display: inline-flex;
   font-size: var(--bm-text-sm);
   font-weight: 600;
+  gap: var(--bm-space-2);
   margin-top: auto;
-  padding-top: var(--bm-space-2);
+  padding-top: var(--bm-space-3);
+}
+
+.bm-policy-card__arrow {
+  transition: transform var(--bm-transition-fast);
+}
+
+.bm-policy-card:hover .bm-policy-card__arrow {
+  transform: translateX(3px);
+}
+
+@media (max-width: 1024px) {
+  .bm-policy-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 900px) {
-  .bm-pillars,
-  .bm-link-grid {
+  .bm-hero {
     grid-template-columns: 1fr;
+    gap: var(--bm-space-10);
+  }
+
+  .bm-hero__copy {
+    max-width: 100%;
+  }
+
+  .bm-emblem {
+    max-width: 17.5rem;
+  }
+
+  .bm-policies__head {
+    align-items: start;
+    grid-template-columns: 1fr;
+    gap: var(--bm-space-4);
+  }
+}
+
+@media (max-width: 600px) {
+  .bm-policy-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bm-policy-card {
+    min-height: auto;
+  }
+
+  .bm-emblem {
+    max-width: 15rem;
+  }
+
+  .bm-hero__cta {
+    width: 100%;
   }
 }
 </style>

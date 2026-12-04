@@ -2,6 +2,28 @@
 import { COMPLIANCE_LINKS, COMPLIANCE_META } from '~/data/compliance'
 
 const route = useRoute()
+const isMenuOpen = ref(false)
+
+watch(
+  () => route.path,
+  () => {
+    isMenuOpen.value = false
+  },
+)
+
+const onKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && isMenuOpen.value) {
+    isMenuOpen.value = false
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+})
 </script>
 
 <template>
@@ -16,22 +38,18 @@ const route = useRoute()
           fill="none"
           aria-hidden="true"
         >
-          <rect width="36" height="36" rx="9" fill="var(--bm-brand-primary)" />
           <path
-            d="M18 7.5C12.75 7.5 8.5 11.75 8.5 17C8.5 23.4 16.35 28.45 17.48 29.14C17.8 29.33 18.2 29.33 18.52 29.14C19.65 28.45 27.5 23.4 27.5 17C27.5 11.75 23.25 7.5 18 7.5Z"
-            fill="var(--bm-bg-canvas)"
-            fill-opacity="0.18"
-            stroke="var(--bm-ink-inverse)"
-            stroke-width="1.6"
+            d="M18.6 3.5C27.2 3.5 32.5 8.8 32.2 17.8C31.9 26.8 25.8 32.5 17.6 32.5C9.4 32.5 3.6 26.4 3.8 17.6C4 8.8 10 3.5 18.6 3.5Z"
+            fill="var(--bm-brand-primary)"
           />
           <path
-            d="M18 22.5C18 17.6 20.3 14.3 23.2 12.6C18.6 12.6 14.8 14.8 14.2 19.2C14.0 20.6 15.2 22.5 18 22.5Z"
-            fill="var(--bm-ink-inverse)"
+            d="M12.2 24.4C11.4 17.5 15.8 11.4 24.5 10.6C24.2 18.4 19.6 23.6 12.2 24.4Z"
+            fill="var(--bm-emblem-leaf)"
           />
           <path
-            d="M18 22.5V16.8"
-            stroke="var(--bm-brand-primary)"
-            stroke-width="1.5"
+            d="M10.8 26.4C13.4 22.2 17.2 18.5 21.8 15.6"
+            stroke="var(--bm-bg-surface)"
+            stroke-width="1.8"
             stroke-linecap="round"
           />
         </svg>
@@ -41,7 +59,7 @@ const route = useRoute()
         </span>
       </NuxtLink>
 
-      <nav class="bm-nav" aria-label="Compliance navigation">
+      <nav class="bm-nav bm-nav--desktop" aria-label="Compliance navigation">
         <NuxtLink
           v-for="item in COMPLIANCE_LINKS"
           :key="item.to"
@@ -52,14 +70,54 @@ const route = useRoute()
           {{ item.shortLabel }}
         </NuxtLink>
       </nav>
+
+      <button
+        type="button"
+        class="bm-menu-btn"
+        :aria-expanded="isMenuOpen"
+        aria-controls="site-mobile-nav"
+        aria-label="Toggle navigation menu"
+        data-testid="mobile-menu-toggle"
+        @click="isMenuOpen = !isMenuOpen"
+      >
+        <svg v-if="!isMenuOpen" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M3 5.5H17M3 10H17M3 14.5H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        <svg v-else width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
     </div>
+
+    <nav
+      v-if="isMenuOpen"
+      id="site-mobile-nav"
+      class="bm-mobile-nav"
+      aria-label="Mobile compliance navigation"
+      data-testid="mobile-nav"
+    >
+      <div class="bm-container bm-mobile-nav__inner">
+        <NuxtLink
+          v-for="item in COMPLIANCE_LINKS"
+          :key="item.to"
+          :to="item.to"
+          class="bm-mobile-nav__link"
+          :class="{ 'bm-mobile-nav__link--active': route.path === item.to }"
+          @click="isMenuOpen = false"
+        >
+          <span>{{ item.label }}</span>
+          <span class="bm-mobile-nav__arrow" aria-hidden="true">&rarr;</span>
+        </NuxtLink>
+      </div>
+    </nav>
   </header>
 </template>
 
 <style scoped>
 .bm-header {
-  background-color: var(--bm-bg-surface);
-  border-bottom: 1px solid var(--bm-border-subtle);
+  background-color: rgba(244, 244, 238, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(22, 45, 38, 0.06);
   position: sticky;
   top: 0;
   z-index: var(--bm-z-header);
@@ -68,11 +126,9 @@ const route = useRoute()
 .bm-header__inner {
   align-items: center;
   display: flex;
-  flex-wrap: wrap;
   gap: var(--bm-space-4);
   justify-content: space-between;
   min-height: var(--bm-nav-height);
-  padding-block: var(--bm-space-2);
 }
 
 .bm-brand {
@@ -99,8 +155,9 @@ const route = useRoute()
 
 .bm-brand__name {
   font-family: var(--bm-font-display);
-  font-size: var(--bm-text-lg);
-  font-weight: 700;
+  font-size: 1.1875rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
 }
 
 .bm-brand__sub {
@@ -108,25 +165,24 @@ const route = useRoute()
   font-size: var(--bm-text-xs);
 }
 
-.bm-nav {
+.bm-nav--desktop {
   align-items: center;
   display: flex;
-  flex-wrap: wrap;
   gap: var(--bm-space-1);
 }
 
 .bm-nav__link {
-  border-radius: var(--bm-radius-sm);
+  border-radius: var(--bm-radius-pill);
   color: var(--bm-ink-secondary);
   font-size: var(--bm-text-sm);
   font-weight: 500;
-  padding: var(--bm-space-2) var(--bm-space-3);
+  padding: 0.45rem 0.9rem;
   text-decoration: none;
   transition: background-color var(--bm-transition-fast), color var(--bm-transition-fast);
 }
 
 .bm-nav__link:hover {
-  background-color: var(--bm-bg-subtle);
+  background-color: rgba(22, 59, 48, 0.06);
   color: var(--bm-ink-primary);
 }
 
@@ -134,5 +190,76 @@ const route = useRoute()
   background-color: var(--bm-brand-soft);
   color: var(--bm-brand-primary);
   font-weight: 600;
+}
+
+.bm-menu-btn {
+  align-items: center;
+  background-color: transparent;
+  border: 1px solid var(--bm-border-subtle);
+  border-radius: var(--bm-radius-pill);
+  color: var(--bm-ink-primary);
+  cursor: pointer;
+  display: none;
+  height: 2.5rem;
+  justify-content: center;
+  transition: background-color var(--bm-transition-fast), border-color var(--bm-transition-fast);
+  width: 2.5rem;
+}
+
+.bm-menu-btn:hover {
+  background-color: var(--bm-bg-surface);
+  border-color: var(--bm-border-strong);
+}
+
+.bm-mobile-nav {
+  background-color: var(--bm-bg-surface);
+  border-top: 1px solid var(--bm-border-subtle);
+  box-shadow: var(--bm-shadow-md);
+}
+
+.bm-mobile-nav__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-1);
+  padding-block: var(--bm-space-3);
+}
+
+.bm-mobile-nav__link {
+  align-items: center;
+  border-radius: var(--bm-radius-md);
+  color: var(--bm-ink-secondary);
+  display: flex;
+  font-size: var(--bm-text-base);
+  font-weight: 500;
+  justify-content: space-between;
+  padding: var(--bm-space-3) var(--bm-space-4);
+  text-decoration: none;
+  transition: background-color var(--bm-transition-fast), color var(--bm-transition-fast);
+}
+
+.bm-mobile-nav__link:hover {
+  background-color: var(--bm-bg-canvas);
+  color: var(--bm-ink-primary);
+}
+
+.bm-mobile-nav__link--active {
+  background-color: var(--bm-brand-soft);
+  color: var(--bm-brand-primary);
+  font-weight: 600;
+}
+
+.bm-mobile-nav__arrow {
+  font-size: var(--bm-text-sm);
+  opacity: 0.7;
+}
+
+@media (max-width: 768px) {
+  .bm-nav--desktop {
+    display: none;
+  }
+
+  .bm-menu-btn {
+    display: inline-flex;
+  }
 }
 </style>

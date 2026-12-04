@@ -17,54 +17,58 @@ const currentDoc = computed(
   <div class="bm-shell">
     <SiteHeader />
     <main class="bm-main">
-      <div class="bm-container bm-compliance-grid">
-        <aside class="bm-compliance-sidebar" aria-label="Legal documents">
-          <p class="bm-eyebrow">Compliance Center</p>
-          <ul class="bm-compliance-nav">
-            <li v-for="item in COMPLIANCE_LINKS" :key="item.to">
-              <NuxtLink
-                :to="item.to"
-                class="bm-compliance-nav__link"
-                :class="{ 'bm-compliance-nav__link--active': route.path === item.to }"
-              >
-                {{ item.label }}
-              </NuxtLink>
-            </li>
-          </ul>
+      <section class="bm-doc-hero">
+        <div class="bm-container bm-doc-hero__inner">
+          <p class="bm-eyebrow">{{ COMPLIANCE_META.appName }} &middot; Public Information</p>
+          <h1 class="bm-doc-hero__title">{{ currentDoc?.label }}</h1>
+          <p class="bm-doc-hero__subtitle">
+            Effective {{ COMPLIANCE_META.policyEffectiveDate }} &middot; Version
+            {{ COMPLIANCE_META.policyVersion }} &middot; Operated by {{ COMPLIANCE_META.operatorName }}
+          </p>
+        </div>
+      </section>
 
-          <div class="bm-compliance-meta">
-            <p class="bm-compliance-meta__row">
-              <strong>Policy version:</strong>
-              <code class="bm-code">v{{ COMPLIANCE_META.policyVersion }}</code>
-            </p>
-            <p class="bm-compliance-meta__row">
-              <strong>Effective:</strong> {{ COMPLIANCE_META.policyEffectiveDate }}
-            </p>
-            <p class="bm-compliance-meta__row">
-              <strong>Public access:</strong> Open without signing in
-            </p>
-            <p class="bm-compliance-meta__row">
-              <strong>Contact:</strong>
-              <a :href="`mailto:${COMPLIANCE_META.contactEmail}`">{{ COMPLIANCE_META.contactEmail }}</a>
-            </p>
-          </div>
-        </aside>
+      <section class="bm-doc-body">
+        <div class="bm-container bm-compliance-grid">
+          <aside class="bm-compliance-sidebar" aria-label="Legal documents">
+            <p class="bm-eyebrow">Policies</p>
+            <ul class="bm-compliance-nav">
+              <li v-for="item in COMPLIANCE_LINKS" :key="item.to">
+                <NuxtLink
+                  :to="item.to"
+                  class="bm-compliance-nav__link"
+                  :class="{ 'bm-compliance-nav__link--active': route.path === item.to }"
+                >
+                  {{ item.label }}
+                </NuxtLink>
+              </li>
+            </ul>
 
-        <article class="bm-card bm-compliance-paper">
-          <header class="bm-compliance-header">
-            <p class="bm-eyebrow">{{ COMPLIANCE_META.appName }} &middot; Legal &amp; Privacy</p>
-            <h1 class="bm-compliance-title">{{ currentDoc?.label }}</h1>
-            <p class="bm-compliance-subtitle">
-              Effective {{ COMPLIANCE_META.policyEffectiveDate }} &middot; Version
-              {{ COMPLIANCE_META.policyVersion }} &middot; Operated by {{ COMPLIANCE_META.operatorName }}
-            </p>
-          </header>
+            <div class="bm-compliance-meta">
+              <p class="bm-compliance-meta__row">
+                <strong>Policy version:</strong>
+                <code class="bm-code">v{{ COMPLIANCE_META.policyVersion }}</code>
+              </p>
+              <p class="bm-compliance-meta__row">
+                <strong>Effective:</strong> {{ COMPLIANCE_META.policyEffectiveDate }}
+              </p>
+              <p class="bm-compliance-meta__row">
+                <strong>Public access:</strong> Open without signing in
+              </p>
+              <p class="bm-compliance-meta__row">
+                <strong>Contact:</strong>
+                <a :href="`mailto:${COMPLIANCE_META.contactEmail}`">{{ COMPLIANCE_META.contactEmail }}</a>
+              </p>
+            </div>
+          </aside>
 
-          <div class="bm-prose">
-            <slot />
-          </div>
-        </article>
-      </div>
+          <article class="bm-compliance-paper">
+            <div class="bm-prose">
+              <slot />
+            </div>
+          </article>
+        </div>
+      </section>
     </main>
     <SiteFooter />
     <CookieNotice />
@@ -73,12 +77,39 @@ const currentDoc = computed(
 </template>
 
 <style scoped>
+.bm-doc-hero {
+  background-color: var(--bm-bg-canvas);
+  border-bottom: 1px solid var(--bm-border-subtle);
+  padding-block: clamp(2.25rem, 5vw, 3.75rem);
+}
+
+.bm-doc-hero__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-3);
+}
+
+.bm-doc-hero__title {
+  font-size: var(--bm-text-3xl);
+  font-weight: 500;
+  line-height: var(--bm-leading-tight);
+}
+
+.bm-doc-hero__subtitle {
+  color: var(--bm-ink-muted);
+  font-size: var(--bm-text-sm);
+}
+
+.bm-doc-body {
+  background-color: var(--bm-bg-surface);
+  padding-block: clamp(2.25rem, 5vw, 3.75rem);
+}
+
 .bm-compliance-grid {
   align-items: start;
   display: grid;
-  gap: var(--bm-space-8);
+  gap: var(--bm-space-10);
   grid-template-columns: 15.5rem minmax(0, 1fr);
-  padding-top: var(--bm-space-10);
 }
 
 .bm-compliance-sidebar {
@@ -99,31 +130,31 @@ const currentDoc = computed(
 }
 
 .bm-compliance-nav__link {
-  border-radius: var(--bm-radius-md);
+  border-radius: var(--bm-radius-pill);
   color: var(--bm-ink-secondary);
   display: block;
   font-size: var(--bm-text-sm);
   font-weight: 500;
-  padding: var(--bm-space-2) var(--bm-space-3);
+  padding: 0.5rem 0.9rem;
   text-decoration: none;
   transition: background-color var(--bm-transition-fast), color var(--bm-transition-fast);
 }
 
 .bm-compliance-nav__link:hover {
-  background-color: var(--bm-bg-subtle);
+  background-color: var(--bm-bg-canvas);
   color: var(--bm-ink-primary);
 }
 
 .bm-compliance-nav__link--active {
   background-color: var(--bm-brand-soft);
   color: var(--bm-brand-primary);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .bm-compliance-meta {
-  background-color: var(--bm-bg-subtle);
+  background-color: var(--bm-bg-canvas);
   border: 1px solid var(--bm-border-subtle);
-  border-radius: var(--bm-radius-md);
+  border-radius: var(--bm-radius-lg);
   display: flex;
   flex-direction: column;
   gap: var(--bm-space-2);
@@ -137,31 +168,13 @@ const currentDoc = computed(
 }
 
 .bm-compliance-paper {
-  padding: var(--bm-space-8);
-}
-
-.bm-compliance-header {
-  border-bottom: 1px solid var(--bm-border-subtle);
-  margin-bottom: var(--bm-space-6);
-  padding-bottom: var(--bm-space-5);
-}
-
-.bm-compliance-title {
-  font-size: var(--bm-text-2xl);
-  line-height: var(--bm-leading-tight);
-  margin-top: var(--bm-space-2);
-}
-
-.bm-compliance-subtitle {
-  color: var(--bm-ink-muted);
-  font-size: var(--bm-text-sm);
-  margin-top: var(--bm-space-2);
+  min-width: 0;
 }
 
 @media (max-width: 900px) {
   .bm-compliance-grid {
+    gap: var(--bm-space-8);
     grid-template-columns: 1fr;
-    padding-top: var(--bm-space-6);
   }
 
   .bm-compliance-sidebar {
@@ -171,10 +184,15 @@ const currentDoc = computed(
   .bm-compliance-nav {
     flex-direction: row;
     flex-wrap: wrap;
+    gap: var(--bm-space-2);
   }
 
-  .bm-compliance-paper {
-    padding: var(--bm-space-5);
+  .bm-compliance-nav__link {
+    border: 1px solid var(--bm-border-subtle);
+  }
+
+  .bm-compliance-nav__link--active {
+    border-color: transparent;
   }
 }
 </style>

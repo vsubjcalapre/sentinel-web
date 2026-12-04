@@ -56,7 +56,7 @@ const handleSave = async () => {
         </div>
         <button
           type="button"
-          class="bm-btn bm-btn--ghost"
+          class="bm-btn bm-btn--ghost bm-modal__close"
           aria-label="Close cookie preferences"
           data-testid="modal-close"
           @click="closeModal"
@@ -145,7 +145,8 @@ const handleSave = async () => {
 <style scoped>
 .bm-modal-backdrop {
   align-items: center;
-  background-color: rgba(23, 34, 29, 0.52);
+  background-color: rgba(22, 45, 38, 0.45);
+  backdrop-filter: blur(4px);
   display: flex;
   inset: 0;
   justify-content: center;
@@ -157,15 +158,15 @@ const handleSave = async () => {
 .bm-modal {
   background-color: var(--bm-bg-surface);
   border: 1px solid var(--bm-border-subtle);
-  border-radius: var(--bm-radius-lg);
+  border-radius: var(--bm-radius-xl);
   box-shadow: var(--bm-shadow-lg);
   display: flex;
   flex-direction: column;
   gap: var(--bm-space-5);
   max-height: 90vh;
-  max-width: 36rem;
+  max-width: 38rem;
   overflow-y: auto;
-  padding: var(--bm-space-6);
+  padding: var(--bm-space-8);
   width: 100%;
 }
 
@@ -177,8 +178,13 @@ const handleSave = async () => {
 }
 
 .bm-modal__title {
-  font-size: var(--bm-text-xl);
+  font-size: clamp(1.375rem, 2.5vw, 1.625rem);
   margin-top: var(--bm-space-1);
+}
+
+.bm-modal__close {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.9rem;
 }
 
 .bm-modal__intro {
@@ -194,8 +200,8 @@ const handleSave = async () => {
 .bm-category {
   background-color: var(--bm-bg-canvas);
   border: 1px solid var(--bm-border-subtle);
-  border-radius: var(--bm-radius-md);
-  padding: var(--bm-space-4);
+  border-radius: var(--bm-radius-lg);
+  padding: var(--bm-space-4) var(--bm-space-5);
 }
 
 .bm-category__head {
@@ -243,5 +249,24 @@ const handleSave = async () => {
   flex-wrap: wrap;
   gap: var(--bm-space-2);
   justify-content: flex-end;
+}
+
+@media (max-width: 560px) {
+  .bm-modal {
+    padding: var(--bm-space-5);
+  }
+
+  .bm-category__head {
+    flex-direction: column;
+    gap: var(--bm-space-3);
+  }
+
+  .bm-modal__actions {
+    flex-direction: column-reverse;
+  }
+
+  .bm-modal__actions .bm-btn {
+    width: 100%;
+  }
 }
 </style>
