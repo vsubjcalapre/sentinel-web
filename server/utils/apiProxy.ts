@@ -2,7 +2,48 @@ import { timingSafeEqual } from 'node:crypto'
 
 const API_PROXY_HEADER = 'x-code-name-api-proxy-key'
 const WEB_PROXY_HEADER = 'x-code-name-web-proxy-key'
-const ALLOWED_METHOD_PATHS = new Set(['GET /api/health'])
+const SYNC_TABLE_PATH =
+  /^\/api\/sync\/(?:privacy_notice|profile|taxon|observation|observation_media|ai_analysis|review_event)$/
+const UUID_PATH =
+  '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+const ALLOWED_METHOD_PATHS = new Set([
+  'GET /api/health',
+  'GET /api/privacy-notice',
+  'GET /api/taxa',
+  'GET /api/observations',
+  'GET /api/observations/mine',
+  'GET /api/profile',
+  'GET /api/review/queue',
+  'GET /api/reports',
+  'GET /api/reports/csv',
+  'GET /api/sync/full',
+  'GET /api/sync/observation/count',
+  'GET /api/sync/profile/count',
+  'GET /api/sync/observation_media/count',
+  'GET /api/sync/ai_analysis/count',
+  'GET /api/sync/privacy_notice/count',
+  'GET /api/sync/taxon/count',
+  'GET /api/sync/review_event/count',
+  'PATCH /api/profile',
+  'POST /api/onboarding/consent',
+  'POST /api/observations',
+  'POST /api/media/upload-url',
+])
+const UUID_METHOD_PATHS: Array<[string, RegExp]> = [
+  ['GET', new RegExp(`^/api/observations/${UUID_PATH}$`, 'i')],
+  ['GET', new RegExp(`^/api/my-observations/${UUID_PATH}$`, 'i')],
+  ['GET', new RegExp(`^/api/observations/${UUID_PATH}/media$`, 'i')],
+  ['GET', new RegExp(`^/api/review/observations/${UUID_PATH}$`, 'i')],
+  ['PATCH', new RegExp(`^/api/observations/${UUID_PATH}$`, 'i')],
+  ['POST', new RegExp(`^/api/observations/${UUID_PATH}/withdraw$`, 'i')],
+  ['POST', new RegExp(`^/api/observations/${UUID_PATH}/ai/retry$`, 'i')],
+  ['POST', new RegExp(`^/api/observations/${UUID_PATH}/claim$`, 'i')],
+  ['POST', new RegExp(`^/api/observations/${UUID_PATH}/unclaim$`, 'i')],
+  ['POST', new RegExp(`^/api/observations/${UUID_PATH}/decision$`, 'i')],
+  ['POST', new RegExp(`^/api/observations/${UUID_PATH}/sensitivity$`, 'i')],
+  ['POST', new RegExp(`^/api/media/${UUID_PATH}/complete$`, 'i')],
+  ['POST', new RegExp(`^/api/media/${UUID_PATH}/attach$`, 'i')],
+]
 const HOP_BY_HOP_HEADERS = new Set([
   'connection',
   'keep-alive',
@@ -28,6 +69,8 @@ export type ApiProxyOptions = {
   webProxyKey: string
   method: string
   path: string
+  query?: string
+  body?: string
   headers: Record<string, string | string[] | undefined>
   clientIp: string
   fetchImpl?: typeof fetch
@@ -102,7 +145,15 @@ export async function proxyApiRequest(
   options: ApiProxyOptions,
 ): Promise<ApiProxyResult> {
   const method = options.method.toUpperCase()
-  if (!ALLOWED_METHOD_PATHS.has(`${method} ${options.path}`)) {
+  const allowed =
+    ALLOWED_METHOD_PATHS.has(`${method} ${options.path}`) ||
+    UUID_METHOD_PATHS.some(
+      ([allowedMethod, pathPattern]) =>
+        method === allowedMethod && pathPattern.test(options.path),
+    ) ||
+    (method === 'GET' && SYNC_TABLE_PATH.test(options.path)) ||
+    (method === 'POST' && SYNC_TABLE_PATH.test(options.path))
+  if (!allowed) {
     return { kind: 'redirect' }
   }
   if (!options.apiBase || !options.webProxyKey || !options.apiProxyKey) {
@@ -113,9 +164,12 @@ export async function proxyApiRequest(
   let response: Response
   try {
     response = await fetchImpl(
-      new URL(options.path, options.apiBase),
+      new URL(`${options.path}${options.query || ''}`, options.apiBase),
       {
         method,
+        ...(method !== 'GET' && options.body !== undefined
+          ? { body: options.body }
+          : {}),
         headers: createForwardHeaders(
           options.headers,
           options.webProxyKey,

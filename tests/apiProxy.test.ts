@@ -81,6 +81,33 @@ describe('same-origin API proxy', () => {
     expect(requestInit?.redirect).toBe('manual')
   })
 
+  it('forwards allow-listed API bodies and query strings', async () => {
+    let target: RequestInfo | URL | undefined
+    let requestInit: RequestInit | undefined
+    const fetchImpl: typeof fetch = async (input, init) => {
+      target = input
+      requestInit = init
+      return healthResponse(API_KEY)
+    }
+
+    await proxyApiRequest(
+      proxyOptions({
+        method: 'POST',
+        path: '/api/sync/observation',
+        query: '?since=2026-06-01T00%3A00%3A00Z',
+        body: JSON.stringify({ rows: [] }),
+        fetchImpl,
+      }),
+    )
+
+    expect(target).toEqual(
+      new URL(
+        'https://api.example.test/api/sync/observation?since=2026-06-01T00%3A00%3A00Z',
+      ),
+    )
+    expect(requestInit?.body).toBe(JSON.stringify({ rows: [] }))
+  })
+
   it.each([null, 'wrong-api-key'])(
     'returns the unavailable envelope for a missing or wrong API key (%s)',
     async (responseKey) => {
@@ -175,6 +202,8 @@ describe('same-origin API proxy', () => {
   it.each([
     ['POST', '/api/health'],
     ['GET', '/api/not-allowed'],
+    ['GET', '/api/internal/retention/purge'],
+    ['GET', '/api/observations/not-a-uuid'],
   ])('redirects disallowed route/method pair %s %s', async (method, path) => {
     const fetchImpl = vi.fn<typeof fetch>()
 
