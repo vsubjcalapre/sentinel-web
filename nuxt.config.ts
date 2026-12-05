@@ -12,6 +12,9 @@ export default defineNuxtConfig({
   ],
 
   runtimeConfig: {
+    codeNameApiBase: process.env.CODE_NAME_API_BASE || '',
+    codeNameWebProxyKey: process.env.CODE_NAME_WEB_PROXY_KEY || '',
+    codeNameApiProxyKey: process.env.CODE_NAME_API_PROXY_KEY || '',
     public: {
       appName: 'BioMap Leyte',
       operatorName: 'Makersphere',
