@@ -5,8 +5,15 @@ import SiteHeader from '~/components/SiteHeader.vue'
 import SiteFooter from '~/components/SiteFooter.vue'
 import CookieNotice from '~/components/CookieNotice.vue'
 import CookiePreferencesModal from '~/components/CookiePreferencesModal.vue'
+import HomePage from '~/pages/index.vue'
 import DataDeletionPage from '~/pages/data-deletion.vue'
 import type { CookieConsentRecord } from '~/utils/cookieConsent'
+import type { UserProfile, UserRole } from '~/types/api'
+
+const mockUser = ref<UserProfile | null>(null)
+const mockAccessToken = ref<string | null>(null)
+const mockRole = computed<UserRole | null>(() => mockUser.value?.role ?? null)
+const mockIsAuthenticated = computed(() => mockUser.value !== null && Boolean(mockAccessToken.value))
 
 const mockConsent = ref<CookieConsentRecord | null>(null)
 const mockInitialized = ref(true)
@@ -55,6 +62,20 @@ Object.assign(globalThis, {
   definePageMeta: vi.fn(),
   useHead: vi.fn(),
   useRoute: () => ({ path: '/privacy' }),
+  useAuthSession: () => ({
+    user: mockUser,
+    accessToken: mockAccessToken,
+    role: mockRole,
+    isAuthenticated: mockIsAuthenticated,
+    setSession: (nextUser: UserProfile, token: string) => {
+      mockUser.value = nextUser
+      mockAccessToken.value = token
+    },
+    clearSession: () => {
+      mockUser.value = null
+      mockAccessToken.value = null
+    },
+  }),
   useCookieConsent: () => ({
     consent: mockConsent,
     initialized: mockInitialized,
@@ -76,6 +97,8 @@ const NuxtLinkStub = {
 
 describe('shell, cookie consent UI, and data deletion page', () => {
   beforeEach(() => {
+    mockUser.value = null
+    mockAccessToken.value = null
     mockConsent.value = null
     mockInitialized.value = true
     mockIsModalOpen.value = false
@@ -93,9 +116,69 @@ describe('shell, cookie consent UI, and data deletion page', () => {
     expect(homeLink.text()).toContain('BioMap Leyte')
     expect(homeLink.find('svg').exists()).toBe(true)
 
+    const desktopHrefs = wrapper.findAll('.bm-nav--desktop a').map((a) => a.attributes('href'))
+    expect(desktopHrefs).toContain('/explore')
+    expect(desktopHrefs).toContain('/sign-in')
+    expect(desktopHrefs).not.toContain('/submit')
+    expect(desktopHrefs).not.toContain('/review')
+    expect(desktopHrefs).not.toContain('/reports')
+
     expect(wrapper.find('[data-testid="mobile-nav"]').exists()).toBe(false)
     await wrapper.get('[data-testid="mobile-menu-toggle"]').trigger('click')
     expect(wrapper.find('[data-testid="mobile-nav"]').exists()).toBe(true)
+  })
+
+  it('SiteHeader adapts navigation links for Contributor, Reviewer, and Administrator roles', () => {
+    mockUser.value = {
+      displayName: 'Elena Santos',
+      role: 'contributor',
+      attributionPreference: 'display_name',
+      consentPolicyVersion: '1.0',
+      consentRecordedAt: '2026-11-10T08:00:00Z',
+    }
+    mockAccessToken.value = 'mock-contributor'
+
+    const contributorNav = mount(SiteHeader, {
+      global: { stubs: { NuxtLink: NuxtLinkStub } },
+    })
+      .findAll('.bm-nav--desktop a')
+      .map((a) => a.attributes('href'))
+    expect(contributorNav).toContain('/submit')
+    expect(contributorNav).toContain('/my-observations')
+    expect(contributorNav).toContain('/profile')
+    expect(contributorNav).not.toContain('/review')
+    expect(contributorNav).not.toContain('/reports')
+
+    mockUser.value = { ...mockUser.value, role: 'reviewer' }
+    const reviewerNav = mount(SiteHeader, {
+      global: { stubs: { NuxtLink: NuxtLinkStub } },
+    })
+      .findAll('.bm-nav--desktop a')
+      .map((a) => a.attributes('href'))
+    expect(reviewerNav).toContain('/review')
+    expect(reviewerNav).not.toContain('/reports')
+
+    mockUser.value = { ...mockUser.value, role: 'administrator' }
+    const adminNav = mount(SiteHeader, {
+      global: { stubs: { NuxtLink: NuxtLinkStub } },
+    })
+      .findAll('.bm-nav--desktop a')
+      .map((a) => a.attributes('href'))
+    expect(adminNav).toContain('/review')
+    expect(adminNav).toContain('/reports')
+  })
+
+  it('HomePage renders Explore CTA and all four compliance policy links', () => {
+    const wrapper = mount(HomePage, {
+      global: { stubs: { NuxtLink: NuxtLinkStub } },
+    })
+
+    const hrefs = wrapper.findAll('a').map((a) => a.attributes('href'))
+    expect(hrefs).toContain('/explore')
+    expect(hrefs).toContain('/privacy')
+    expect(hrefs).toContain('/terms')
+    expect(hrefs).toContain('/cookies')
+    expect(hrefs).toContain('/data-deletion')
   })
 
   it('SiteFooter renders compliance links, copyright, and opens Manage Cookies modal', async () => {

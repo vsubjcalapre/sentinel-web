@@ -19,6 +19,8 @@ export default defineNuxtConfig({
       contactEmail: 'privacy@makersphere.ph',
       policyVersion: '1.0',
       policyEffectiveDate: 'November 1, 2026',
+      apiBaseUrl: '',
+      apiMode: 'live',
     },
   },
 

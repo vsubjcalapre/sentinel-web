@@ -2,7 +2,7 @@
 import { COMPLIANCE_LINKS, COMPLIANCE_META } from '~/data/compliance'
 
 useHead({
-  title: 'Public Information & Privacy Center',
+  title: 'Wildlife Observation & Privacy Center',
 })
 </script>
 
@@ -11,19 +11,23 @@ useHead({
     <section class="bm-hero-band" aria-labelledby="hero-heading">
       <div class="bm-container bm-hero">
         <div class="bm-hero__copy">
-          <p class="bm-eyebrow">Public Information</p>
+          <p class="bm-eyebrow">Leyte Wildlife Atlas</p>
           <h1 id="hero-heading" class="bm-hero__title">
-            Clear policies.
+            Verified wildlife records.
             <span class="bm-hero__title-italic">Thoughtful data care.</span>
           </h1>
           <p class="bm-hero__lead">
-            Find {{ COMPLIANCE_META.appName }}&rsquo;s privacy notice, terms, cookie information,
-            and instructions for making a personal data request.
+            Explore Reviewer-verified wildlife observations across Leyte on
+            {{ COMPLIANCE_META.appName }}, with location protection for Sensitive Records and clear
+            RA 10173 privacy disclosures.
           </p>
           <div class="bm-hero__actions">
-            <NuxtLink to="/privacy" class="bm-btn bm-btn--primary bm-hero__cta">
-              <span>Read the privacy notice</span>
+            <NuxtLink to="/explore" class="bm-btn bm-btn--primary bm-hero__cta">
+              <span>Explore observations</span>
               <span class="bm-hero__cta-arrow" aria-hidden="true">&rarr;</span>
+            </NuxtLink>
+            <NuxtLink to="/privacy" class="bm-btn bm-btn--secondary">
+              <span>Read the privacy notice</span>
             </NuxtLink>
           </div>
         </div>

@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { COMPLIANCE_LINKS, COMPLIANCE_META } from '~/data/compliance'
+import { getAccountNavLink, getPrimaryNavLinks, isNavLinkActive } from '~/utils/navigation'
 
 const route = useRoute()
+const { role } = useAuthSession()
 const isMenuOpen = ref(false)
+
+const primaryLinks = computed(() => getPrimaryNavLinks(role.value))
+const accountLink = computed(() => getAccountNavLink(role.value))
 
 watch(
   () => route.path,
@@ -59,15 +64,34 @@ onBeforeUnmount(() => {
         </span>
       </NuxtLink>
 
-      <nav class="bm-nav bm-nav--desktop" aria-label="Compliance navigation">
+      <nav class="bm-nav bm-nav--desktop" aria-label="Primary navigation">
         <NuxtLink
-          v-for="item in COMPLIANCE_LINKS"
+          v-for="item in primaryLinks"
           :key="item.to"
           :to="item.to"
           class="bm-nav__link"
-          :class="{ 'bm-nav__link--active': route.path === item.to }"
+          :class="{ 'bm-nav__link--active': isNavLinkActive(route.path, item) }"
         >
-          {{ item.shortLabel }}
+          {{ item.label }}
+        </NuxtLink>
+
+        <span class="bm-nav__divider" aria-hidden="true" />
+
+        <NuxtLink
+          to="/privacy"
+          class="bm-nav__link"
+          :class="{ 'bm-nav__link--active': route.path === '/privacy' }"
+        >
+          Privacy
+        </NuxtLink>
+
+        <NuxtLink
+          :to="accountLink.to"
+          class="bm-nav__account"
+          :class="{ 'bm-nav__account--active': isNavLinkActive(route.path, accountLink) }"
+          data-testid="nav-account-link"
+        >
+          {{ accountLink.label }}
         </NuxtLink>
       </nav>
 
@@ -93,10 +117,34 @@ onBeforeUnmount(() => {
       v-if="isMenuOpen"
       id="site-mobile-nav"
       class="bm-mobile-nav"
-      aria-label="Mobile compliance navigation"
+      aria-label="Mobile navigation"
       data-testid="mobile-nav"
     >
       <div class="bm-container bm-mobile-nav__inner">
+        <NuxtLink
+          v-for="item in primaryLinks"
+          :key="item.to"
+          :to="item.to"
+          class="bm-mobile-nav__link"
+          :class="{ 'bm-mobile-nav__link--active': isNavLinkActive(route.path, item) }"
+          @click="isMenuOpen = false"
+        >
+          <span>{{ item.label }}</span>
+          <span class="bm-mobile-nav__arrow" aria-hidden="true">&rarr;</span>
+        </NuxtLink>
+
+        <NuxtLink
+          :to="accountLink.to"
+          class="bm-mobile-nav__link"
+          :class="{ 'bm-mobile-nav__link--active': isNavLinkActive(route.path, accountLink) }"
+          @click="isMenuOpen = false"
+        >
+          <span>{{ accountLink.label }}</span>
+          <span class="bm-mobile-nav__arrow" aria-hidden="true">&rarr;</span>
+        </NuxtLink>
+
+        <p class="bm-mobile-nav__section-label">Policies &amp; Privacy</p>
+
         <NuxtLink
           v-for="item in COMPLIANCE_LINKS"
           :key="item.to"
@@ -168,6 +216,7 @@ onBeforeUnmount(() => {
 .bm-nav--desktop {
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: var(--bm-space-1);
 }
 
@@ -190,6 +239,31 @@ onBeforeUnmount(() => {
   background-color: var(--bm-brand-soft);
   color: var(--bm-brand-primary);
   font-weight: 600;
+}
+
+.bm-nav__divider {
+  background-color: var(--bm-border-subtle);
+  height: 1.125rem;
+  margin-inline: var(--bm-space-1);
+  width: 1px;
+}
+
+.bm-nav__account {
+  border: 1px solid var(--bm-brand-primary);
+  border-radius: var(--bm-radius-pill);
+  color: var(--bm-brand-primary);
+  font-size: var(--bm-text-sm);
+  font-weight: 600;
+  margin-left: var(--bm-space-1);
+  padding: 0.4rem 0.95rem;
+  text-decoration: none;
+  transition: background-color var(--bm-transition-fast), color var(--bm-transition-fast);
+}
+
+.bm-nav__account:hover,
+.bm-nav__account--active {
+  background-color: var(--bm-brand-primary);
+  color: var(--bm-ink-inverse);
 }
 
 .bm-menu-btn {
@@ -222,6 +296,16 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: var(--bm-space-1);
   padding-block: var(--bm-space-3);
+}
+
+.bm-mobile-nav__section-label {
+  color: var(--bm-ink-muted);
+  font-size: var(--bm-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  margin: var(--bm-space-3) 0 var(--bm-space-1);
+  padding-inline: var(--bm-space-4);
+  text-transform: uppercase;
 }
 
 .bm-mobile-nav__link {
