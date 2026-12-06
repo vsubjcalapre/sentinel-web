@@ -151,6 +151,11 @@ onBeforeUnmount(() => {
   z-index: 0;
 }
 
+.bm-map-picker__canvas:focus-visible {
+  outline: 2px solid var(--bm-focus-ring);
+  outline-offset: 3px;
+}
+
 .bm-map-picker__caption {
   color: var(--bm-ink-muted);
   font-size: var(--bm-text-xs);
@@ -165,9 +170,13 @@ onBeforeUnmount(() => {
   background-color: var(--bm-brand-primary);
   border: 3px solid var(--bm-bg-surface);
   border-radius: 9999px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--bm-shadow-md);
   display: block;
   height: 1.25rem;
   width: 1.25rem;
+}
+
+:deep(.bm-map-pin:active) {
+  transform: scale(0.95);
 }
 </style>

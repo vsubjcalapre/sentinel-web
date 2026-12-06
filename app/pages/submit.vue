@@ -358,7 +358,6 @@ onBeforeUnmount(() => {
   <section class="bm-submit-page" aria-labelledby="submit-page-heading">
     <div class="bm-container bm-submit-wrap">
       <header class="bm-submit-header">
-        <p class="bm-submit-eyebrow">Contributor Submission</p>
         <h1 id="submit-page-heading" class="bm-submit-title">Submit an Observation</h1>
         <p class="bm-submit-lead">
           Record a Leyte wildlife Observation for human Reviewer verification. Photos have EXIF and
@@ -401,13 +400,16 @@ onBeforeUnmount(() => {
         aria-live="polite"
         data-testid="submit-confirmation-panel"
       >
-        <span class="bm-badge bm-badge--active">Submitted for Review</span>
         <h2 class="bm-submit-confirmation__title">Observation received</h2>
         <p class="bm-submit-confirmation__feedback" data-testid="submit-feedback-message">
           {{ submittedFeedbackMessage || 'Your Observation has been submitted to the Review Queue.' }}
         </p>
 
         <dl class="bm-submit-summary">
+          <div>
+            <dt>Status</dt>
+            <dd><span class="bm-badge bm-badge--active">Submitted for Review</span></dd>
+          </div>
           <div>
             <dt>Observation ID</dt>
             <dd><code class="bm-code">{{ submittedObservation.id }}</code></dd>
@@ -426,7 +428,7 @@ onBeforeUnmount(() => {
               <template v-else-if="submittedObservation.claimedName">
                 {{ submittedObservation.claimedName }} (Claimed Name)
               </template>
-              <template v-else>Unidentified — Reviewer will classify</template>
+              <template v-else>Unidentified (a Reviewer will classify)</template>
             </dd>
           </div>
           <div>
@@ -462,7 +464,7 @@ onBeforeUnmount(() => {
             data-testid="submit-another-btn"
             @click="resetForAnotherObservation"
           >
-            Submit another Observation
+            Submit another
           </button>
           <NuxtLink to="/" class="bm-btn bm-btn--secondary">
             Return home
@@ -623,10 +625,10 @@ onBeforeUnmount(() => {
               data-testid="gps-locate-btn"
               @click="onRequestBrowserGps"
             >
-              {{ isLocatingGps ? 'Reading GPS location…' : 'Use current browser location' }}
+              {{ isLocatingGps ? 'Locating…' : 'Use browser GPS' }}
             </button>
             <p class="bm-field__hint">
-              Location is read once in the foreground when you click this button — never tracked in
+              Location is read once in the foreground when you click this button, never tracked in
               the background.
             </p>
             <p v-if="gpsError" class="bm-field-error" role="alert" data-testid="gps-error">
@@ -819,7 +821,7 @@ onBeforeUnmount(() => {
                 </option>
                 <option v-for="taxon in taxa" :key="taxon.id" :value="taxon.id">
                   {{ taxon.commonName }} ({{ taxon.scientificName }}){{
-                    taxon.sensitiveByDefault ? ' — Sensitive by default' : ''
+                    taxon.sensitiveByDefault ? ' (Sensitive by default)' : ''
                   }}
                 </option>
               </select>
@@ -882,7 +884,7 @@ onBeforeUnmount(() => {
               </span>
             </label>
             <p class="bm-sensitive-box__desc">
-              When enabled, Public Visitors never see the Exact Location — only a deterministic
+              When enabled, Public Visitors never see the Exact Location: only a deterministic
               <strong>~5 km grid</strong> centroid (<code class="bm-code">0.045&deg;</code>) is
               published to protect vulnerable species from poaching or disturbance. Exact
               coordinates remain visible only to you, Reviewers, and Administrators.
@@ -917,8 +919,8 @@ onBeforeUnmount(() => {
             :disabled="isBusy"
             data-testid="submit-observation-btn"
           >
-            <template v-if="submitPhase === 'uploading'">Uploading photos…</template>
-            <template v-else-if="submitPhase === 'submitting'">Submitting Observation…</template>
+            <template v-if="submitPhase === 'uploading'">Uploading…</template>
+            <template v-else-if="submitPhase === 'submitting'">Submitting…</template>
             <template v-else>Submit Observation</template>
           </button>
           <p class="bm-submit-actions__note">
@@ -948,14 +950,6 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: var(--bm-space-2);
-}
-
-.bm-submit-eyebrow {
-  color: var(--bm-brand-primary);
-  font-size: var(--bm-text-xs);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .bm-submit-title {
@@ -1087,7 +1081,27 @@ onBeforeUnmount(() => {
   font-weight: 600;
   padding: var(--bm-space-2) var(--bm-space-4);
   transition: background-color var(--bm-transition-fast), color var(--bm-transition-fast),
-    border-color var(--bm-transition-fast);
+    border-color var(--bm-transition-fast), transform var(--bm-transition-fast);
+  white-space: nowrap;
+}
+
+.bm-mode-tab:hover:not(:disabled):not(.bm-mode-tab--active) {
+  border-color: var(--bm-brand-primary);
+  color: var(--bm-ink-primary);
+}
+
+.bm-mode-tab:focus-visible {
+  outline: 2px solid var(--bm-focus-ring);
+  outline-offset: 2px;
+}
+
+.bm-mode-tab:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.bm-mode-tab:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .bm-mode-tab--active {
@@ -1160,7 +1174,35 @@ onBeforeUnmount(() => {
   font-size: var(--bm-text-base);
   min-height: 2.75rem;
   padding: var(--bm-space-2) var(--bm-space-3);
+  transition: border-color var(--bm-transition-fast), background-color var(--bm-transition-fast);
   width: 100%;
+}
+
+.bm-field input[type='text']:hover:not(:disabled),
+.bm-field input[type='number']:hover:not(:disabled),
+.bm-field input[type='date']:hover:not(:disabled),
+.bm-field select:hover:not(:disabled),
+.bm-field textarea:hover:not(:disabled) {
+  border-color: var(--bm-brand-primary);
+}
+
+.bm-field input[type='text']:focus-visible,
+.bm-field input[type='number']:focus-visible,
+.bm-field input[type='date']:focus-visible,
+.bm-field select:focus-visible,
+.bm-field textarea:focus-visible {
+  outline: 2px solid var(--bm-focus-ring);
+  outline-offset: 2px;
+}
+
+.bm-field input[type='text']:disabled,
+.bm-field input[type='number']:disabled,
+.bm-field input[type='date']:disabled,
+.bm-field select:disabled,
+.bm-field textarea:disabled {
+  background-color: var(--bm-bg-canvas);
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .bm-field textarea {
@@ -1200,8 +1242,7 @@ onBeforeUnmount(() => {
 
 .bm-sensitive-box {
   background-color: var(--bm-bg-canvas);
-  border: 1px solid var(--bm-border-subtle);
-  border-radius: var(--bm-radius-md);
+  border-top: 1px solid var(--bm-border-subtle);
   display: flex;
   flex-direction: column;
   gap: var(--bm-space-2);
@@ -1271,7 +1312,6 @@ onBeforeUnmount(() => {
   color: var(--bm-ink-muted);
   font-size: var(--bm-text-xs);
   font-weight: 600;
-  text-transform: uppercase;
 }
 
 .bm-submit-summary dd {
@@ -1288,5 +1328,14 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   gap: var(--bm-space-3);
   padding-top: var(--bm-space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-mode-tab,
+  .bm-field input,
+  .bm-field select,
+  .bm-field textarea {
+    transition-duration: 0.01ms;
+  }
 }
 </style>

@@ -63,7 +63,6 @@ async function onAcceptConsent() {
     data-testid="contributor-consent-gate"
   >
     <div class="bm-consent-gate__header">
-      <span class="bm-badge bm-badge--planned">Contributor Consent Required</span>
       <h2 id="contributor-consent-heading" class="bm-consent-gate__title">
         Confirm Contributor Consent before submitting
       </h2>
@@ -92,7 +91,7 @@ async function onAcceptConsent() {
           data-testid="consent-display-name-input"
         />
         <span class="bm-field__hint">
-          Reviewers see your display name only — never your email address or account ID.
+          Reviewers see your display name only, never your email address or account ID.
         </span>
       </label>
 
@@ -141,7 +140,7 @@ async function onAcceptConsent() {
           :disabled="isSubmitting"
           data-testid="consent-submit-btn"
         >
-          {{ isSubmitting ? 'Recording consent…' : 'Give Contributor Consent & continue' }}
+          {{ isSubmitting ? 'Recording…' : 'Accept & continue' }}
         </button>
       </div>
     </form>
@@ -204,6 +203,28 @@ async function onAcceptConsent() {
   font-size: var(--bm-text-base);
   min-height: 2.75rem;
   padding: var(--bm-space-2) var(--bm-space-3);
+  transition: border-color var(--bm-transition-fast), background-color var(--bm-transition-fast);
+}
+
+.bm-field input[type='text']:hover:not(:disabled) {
+  border-color: var(--bm-brand-primary);
+}
+
+.bm-field input[type='text']:focus-visible,
+.bm-radio-row input:focus-visible,
+.bm-checkbox-row input:focus-visible {
+  outline: 2px solid var(--bm-focus-ring);
+  outline-offset: 2px;
+}
+
+.bm-field input[type='text']:disabled {
+  background-color: var(--bm-bg-canvas);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.bm-consent-gate button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .bm-fieldset {
