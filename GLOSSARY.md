@@ -57,3 +57,29 @@ _Avoid_: Blurred location, map point
 **Erasure**:
 Fulfilling a person's data-deletion request by permanently removing their account, profile, and unapproved records while retaining already-approved observations anonymously as "Anonymous Contributor".
 _Avoid_: Full wipe, account deactivation
+
+### Review & Classification
+
+**Taxon**:
+A curated organism classification in BioMap Leyte's reference list that a Reviewer links to an Observation.
+_Avoid_: Species tag, category label
+
+**Claimed Name**:
+A Contributor's optional free-text species guess submitted with an Observation when no curated Taxon is selected.
+_Avoid_: Common name, user species
+
+**AI Analysis**:
+An unverified species suggestion produced for a single Observation and visible only to the submitting Contributor, Reviewers, and Administrators — never to Public Visitors and never authoritative.
+_Avoid_: AI verdict, auto-identification
+
+**Review Queue**:
+The set of submitted Observations awaiting Reviewer triage and decision.
+_Avoid_: Moderation queue, pending inbox
+
+**Claim**:
+A Reviewer's exclusive lock on another Contributor's Observation during review so no two Reviewers decide on the same record at once; an Administrator may unclaim any locked record.
+_Avoid_: Assignment, checkout
+
+**Needs Changes**:
+An Observation status set by a Reviewer with a required reason indicating the submitting Contributor must revise and resubmit before approval.
+_Avoid_: Draft, revision requested
