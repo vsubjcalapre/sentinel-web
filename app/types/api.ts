@@ -1,4 +1,4 @@
-export type OperationCode =
+export type KnownOperationCode =
   | 'AUTH_NOT_CONFIGURED'
   | 'AUTH_REQUIRED'
   | 'BAD_REQUEST'
@@ -13,7 +13,8 @@ export type OperationCode =
   | 'PAYLOAD_TOO_LARGE'
   | 'RATE_LIMITED'
   | 'SERVICE_UNAVAILABLE'
-  | 'OK'
+
+export type OperationCode = KnownOperationCode | (string & {})
 
 export type ApiErrorCode = OperationCode | 'NETWORK_ERROR' | 'INVALID_RESPONSE'
 

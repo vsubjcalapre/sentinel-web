@@ -166,6 +166,10 @@ useHead({
 }
 
 .bm-hero__actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bm-space-3);
   margin-top: var(--bm-space-2);
 }
 

@@ -243,19 +243,22 @@ onBeforeUnmount(() => {
 
 .bm-nav__divider {
   background-color: var(--bm-border-subtle);
-  height: 1.125rem;
+  height: var(--bm-space-5);
   margin-inline: var(--bm-space-1);
   width: 1px;
 }
 
 .bm-nav__account {
+  align-items: center;
   border: 1px solid var(--bm-brand-primary);
   border-radius: var(--bm-radius-pill);
   color: var(--bm-brand-primary);
+  display: inline-flex;
   font-size: var(--bm-text-sm);
   font-weight: 600;
   margin-left: var(--bm-space-1);
-  padding: 0.4rem 0.95rem;
+  min-height: 2.5rem;
+  padding: var(--bm-space-2) var(--bm-space-4);
   text-decoration: none;
   transition: background-color var(--bm-transition-fast), color var(--bm-transition-fast);
 }

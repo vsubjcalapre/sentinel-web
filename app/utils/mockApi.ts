@@ -200,11 +200,25 @@ function resolveMockProfile(request: ResolvedApiRequest): UserProfile | null {
   }
   const token = authHeader.slice('Bearer '.length).trim()
   if (!token) return null
-  return MOCK_PROFILES_BY_TOKEN[token] ?? MOCK_PROFILES_BY_TOKEN['mock-contributor']!
+  return MOCK_PROFILES_BY_TOKEN[token] ?? null
+}
+
+function requireMockAuth(
+  request: ResolvedApiRequest,
+  allowedRoles?: readonly UserProfile['role'][],
+): { profile: UserProfile } | { error: MockTransportResponse } {
+  const profile = resolveMockProfile(request)
+  if (!profile) {
+    return { error: envelope(401, null, 'AUTH_REQUIRED', 'Authentication is required.') }
+  }
+  if (allowedRoles && !allowedRoles.includes(profile.role)) {
+    return { error: envelope(403, null, 'FORBIDDEN', 'This action is not allowed.') }
+  }
+  return { profile }
 }
 
 export const mockApiTransport: ApiTransport = (request) => {
-  const { method, path, query } = request
+  const { method, path, query, body } = request
 
   if (method === 'GET' && path === '/v1/health') {
     const data: HealthData = { status: 'ok', service: 'sentinel-api-mock' }
@@ -212,7 +226,7 @@ export const mockApiTransport: ApiTransport = (request) => {
   }
 
   if (method === 'GET' && path === '/v1/taxa') {
-    return envelope(200, [...MOCK_TAXA], 'OK', 'Taxa loaded.')
+    return envelope(200, [...MOCK_TAXA], 'TAXA_LISTED', 'Taxa loaded.')
   }
 
   if (method === 'GET' && path === '/v1/observations') {
@@ -223,7 +237,7 @@ export const mockApiTransport: ApiTransport = (request) => {
       return true
     }).map(({ fieldNotes: _notes, photoUrls: _photos, ...summary }) => summary)
 
-    return envelope(200, filtered, 'OK', 'Approved observations loaded.')
+    return envelope(200, filtered, 'OBSERVATIONS_LISTED', 'Approved observations loaded.')
   }
 
   if (method === 'GET' && path.startsWith('/v1/observations/')) {
@@ -232,45 +246,113 @@ export const mockApiTransport: ApiTransport = (request) => {
     if (!found) {
       return envelope(404, null, 'NOT_FOUND', 'The requested resource was not found.')
     }
-    return envelope(200, found, 'OK', 'Observation loaded.')
+    return envelope(200, found, 'OBSERVATION_LOADED', 'Observation loaded.')
   }
 
   if (method === 'GET' && path === '/v1/me') {
-    const profile = resolveMockProfile(request)
-    if (!profile) {
-      return envelope(401, null, 'AUTH_REQUIRED', 'Authentication is required.')
+    const auth = requireMockAuth(request)
+    if ('error' in auth) return auth.error
+    return envelope(200, auth.profile, 'PROFILE_LOADED', 'Profile loaded.')
+  }
+
+  if (method === 'PATCH' && path === '/v1/me') {
+    const auth = requireMockAuth(request)
+    if ('error' in auth) return auth.error
+    const patch = (body && typeof body === 'object' ? body : {}) as Partial<UserProfile>
+    const updated: UserProfile = {
+      ...auth.profile,
+      ...(patch.displayName ? { displayName: patch.displayName } : {}),
+      ...(patch.attributionPreference
+        ? { attributionPreference: patch.attributionPreference }
+        : {}),
     }
-    return envelope(200, profile, 'OK', 'Profile loaded.')
+    return envelope(200, updated, 'PROFILE_UPDATED', 'Profile updated.')
+  }
+
+  if (method === 'POST' && path === '/v1/me/consent') {
+    const auth = requireMockAuth(request)
+    if ('error' in auth) return auth.error
+    const payload = (body && typeof body === 'object' ? body : {}) as Partial<UserProfile>
+    const updated: UserProfile = {
+      ...auth.profile,
+      displayName: payload.displayName ?? auth.profile.displayName,
+      attributionPreference: payload.attributionPreference ?? auth.profile.attributionPreference,
+      consentPolicyVersion: payload.consentPolicyVersion ?? '1.0',
+      consentRecordedAt: '2026-12-06T00:00:00Z',
+    }
+    return envelope(200, updated, 'CONSENT_RECORDED', 'Contributor Consent recorded.')
   }
 
   if (method === 'GET' && path === '/v1/me/observations') {
-    const profile = resolveMockProfile(request)
-    if (!profile) {
-      return envelope(401, null, 'AUTH_REQUIRED', 'Authentication is required.')
+    const auth = requireMockAuth(request)
+    if ('error' in auth) return auth.error
+    return envelope(
+      200,
+      [...MOCK_CONTRIBUTOR_OBSERVATIONS],
+      'MY_OBSERVATIONS_LISTED',
+      'Contributor observations loaded.',
+    )
+  }
+
+  if (method === 'POST' && path === '/v1/observations') {
+    const auth = requireMockAuth(request)
+    if ('error' in auth) return auth.error
+    const draft = (body && typeof body === 'object' ? body : {}) as Partial<ContributorObservation>
+    const created: ContributorObservation = {
+      id: 'obs-mock-created',
+      status: 'pending',
+      taxon: draft.taxon ?? null,
+      claimedName: draft.claimedName ?? null,
+      observedOn: draft.observedOn ?? '2026-12-06',
+      exactLocation: draft.exactLocation ?? { latitude: 10.7445, longitude: 124.7912 },
+      isSensitive: Boolean(draft.isSensitive),
+      isClaimed: false,
+      fieldNotes: draft.fieldNotes ?? '',
+      reviewReason: null,
+      aiAnalysis: {
+        status: 'pending',
+        suggestedTaxonName: null,
+        confidenceLabel: null,
+        disclaimer: 'AI-assisted suggestion — not verified',
+      },
     }
-    return envelope(200, [...MOCK_CONTRIBUTOR_OBSERVATIONS], 'OK', 'Contributor observations loaded.')
+    return envelope(201, created, 'OBSERVATION_CREATED', 'Observation submitted.')
+  }
+
+  if (method === 'POST' && /^\/v1\/observations\/[^/]+\/withdraw$/.test(path)) {
+    const auth = requireMockAuth(request)
+    if ('error' in auth) return auth.error
+    return envelope(200, { status: 'withdrawn' }, 'OBSERVATION_WITHDRAWN', 'Observation withdrawn.')
   }
 
   if (method === 'GET' && path === '/v1/review/observations') {
-    const profile = resolveMockProfile(request)
-    if (!profile) {
-      return envelope(401, null, 'AUTH_REQUIRED', 'Authentication is required.')
-    }
-    if (profile.role !== 'reviewer' && profile.role !== 'administrator') {
-      return envelope(403, null, 'FORBIDDEN', 'This action is not allowed.')
-    }
-    return envelope(200, [...MOCK_REVIEW_QUEUE], 'OK', 'Review queue loaded.')
+    const auth = requireMockAuth(request, ['reviewer', 'administrator'])
+    if ('error' in auth) return auth.error
+    return envelope(200, [...MOCK_REVIEW_QUEUE], 'REVIEW_QUEUE_LISTED', 'Review queue loaded.')
+  }
+
+  if (method === 'POST' && /^\/v1\/observations\/[^/]+\/claim$/.test(path)) {
+    const auth = requireMockAuth(request, ['reviewer', 'administrator'])
+    if ('error' in auth) return auth.error
+    return envelope(200, { status: 'claimed' }, 'OBSERVATION_CLAIMED', 'Observation claimed.')
+  }
+
+  if (method === 'POST' && /^\/v1\/observations\/[^/]+\/unclaim$/.test(path)) {
+    const auth = requireMockAuth(request, ['administrator'])
+    if ('error' in auth) return auth.error
+    return envelope(200, { status: 'pending' }, 'OBSERVATION_UNCLAIMED', 'Observation unclaimed.')
+  }
+
+  if (method === 'POST' && /^\/v1\/observations\/[^/]+\/decision$/.test(path)) {
+    const auth = requireMockAuth(request, ['reviewer', 'administrator'])
+    if ('error' in auth) return auth.error
+    return envelope(200, { decided: true }, 'OBSERVATION_DECIDED', 'Review decision recorded.')
   }
 
   if (method === 'GET' && path === '/v1/reports') {
-    const profile = resolveMockProfile(request)
-    if (!profile) {
-      return envelope(401, null, 'AUTH_REQUIRED', 'Authentication is required.')
-    }
-    if (profile.role !== 'administrator') {
-      return envelope(403, null, 'FORBIDDEN', 'This action is not allowed.')
-    }
-    return envelope(200, MOCK_REPORT, 'OK', 'Report generated.')
+    const auth = requireMockAuth(request, ['administrator'])
+    if ('error' in auth) return auth.error
+    return envelope(200, MOCK_REPORT, 'REPORT_GENERATED', 'Report generated.')
   }
 
   return envelope(404, null, 'NOT_FOUND', 'The requested resource was not found.')

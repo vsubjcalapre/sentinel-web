@@ -1,7 +1,10 @@
+import { ref } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiClientError, createApiClient } from '~/utils/apiClient'
 import { mockApiTransport } from '~/utils/mockApi'
+import { useApiClient } from '~/composables/useApiClient'
 import type {
+  ContributorObservation,
   HealthData,
   PublicObservation,
   PublicObservationDetail,
@@ -123,6 +126,50 @@ describe('createApiClient (live mode)', () => {
       opCode: 'INVALID_RESPONSE',
     })
   })
+
+  it('maps non-JSON HTTP error responses using fallbackOpCodeForStatus', async () => {
+    const fetchMock = vi.fn(
+      async () => new Response('<html>503 Service Unavailable</html>', { status: 503, statusText: 'Service Unavailable' }),
+    )
+
+    const client = createApiClient({
+      baseUrl: 'https://api.biomap.test',
+      mode: 'live',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    })
+
+    await expect(client.get('/v1/health')).rejects.toMatchObject({
+      status: 503,
+      opCode: 'SERVICE_UNAVAILABLE',
+    })
+  })
+
+  it('throws SERVICE_UNAVAILABLE when mock mode has no mockTransport configured', async () => {
+    const client = createApiClient({ mode: 'mock' })
+    await expect(client.get('/v1/health')).rejects.toMatchObject({
+      status: 503,
+      opCode: 'SERVICE_UNAVAILABLE',
+    })
+  })
+})
+
+describe('useApiClient composable runtime toggle', () => {
+  it('switches between mock and live modes from runtimeConfig.public.apiMode', async () => {
+    const mockConfig = { public: { apiBaseUrl: 'https://api.biomap.test', apiMode: 'mock' } }
+    Object.assign(globalThis, {
+      useRuntimeConfig: () => mockConfig,
+      useAuthSession: () => ({ accessToken: ref<string | null>('mock-contributor') }),
+    })
+
+    const mockClient = useApiClient()
+    expect(mockClient.mode).toBe('mock')
+    const health = await mockClient.get<HealthData>('/v1/health')
+    expect(health.feedback.opCode).toBe('HEALTH_OK')
+
+    mockConfig.public.apiMode = 'live'
+    const liveClient = useApiClient()
+    expect(liveClient.mode).toBe('live')
+  })
 })
 
 describe('createApiClient (mock fixture mode)', () => {
@@ -174,13 +221,29 @@ describe('createApiClient (mock fixture mode)', () => {
       mockTransport: mockApiTransport,
     })
 
-    // Unauthenticated
+    // Unauthenticated & invalid token both return 401 AUTH_REQUIRED
+    await expect(client.get('/v1/me')).rejects.toMatchObject({ status: 401, opCode: 'AUTH_REQUIRED' })
+    token = 'unknown-invalid-token'
     await expect(client.get('/v1/me')).rejects.toMatchObject({ status: 401, opCode: 'AUTH_REQUIRED' })
 
-    // Contributor cannot access review queue or reports
+    // Contributor cannot access review queue or reports, but can submit & update profile
     token = 'mock-contributor'
     const contributor = await client.get<UserProfile>('/v1/me')
     expect(contributor.data.role).toBe('contributor')
+    const updatedProfile = await client.patch<UserProfile>('/v1/me', {
+      displayName: 'Elena S.',
+      attributionPreference: 'anonymous',
+    })
+    expect(updatedProfile.data.displayName).toBe('Elena S.')
+    expect(updatedProfile.data.attributionPreference).toBe('anonymous')
+
+    const created = await client.post<ContributorObservation>('/v1/observations', {
+      claimedName: 'Philippine Tarsier',
+      isSensitive: true,
+    })
+    expect(created.data.status).toBe('pending')
+    expect(created.data.isSensitive).toBe(true)
+
     await expect(client.get('/v1/review/observations')).rejects.toMatchObject({
       status: 403,
       opCode: 'FORBIDDEN',

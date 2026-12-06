@@ -105,6 +105,13 @@ describe('shell, cookie consent UI, and data deletion page', () => {
     vi.clearAllMocks()
   })
 
+  const getDesktopNavHrefs = () =>
+    mount(SiteHeader, {
+      global: { stubs: { NuxtLink: NuxtLinkStub } },
+    })
+      .findAll('.bm-nav--desktop a')
+      .map((a) => a.attributes('href'))
+
   it('SiteHeader renders product icon and name linking home and toggles mobile menu', async () => {
     const wrapper = mount(SiteHeader, {
       global: { stubs: { NuxtLink: NuxtLinkStub } },
@@ -116,7 +123,7 @@ describe('shell, cookie consent UI, and data deletion page', () => {
     expect(homeLink.text()).toContain('BioMap Leyte')
     expect(homeLink.find('svg').exists()).toBe(true)
 
-    const desktopHrefs = wrapper.findAll('.bm-nav--desktop a').map((a) => a.attributes('href'))
+    const desktopHrefs = getDesktopNavHrefs()
     expect(desktopHrefs).toContain('/explore')
     expect(desktopHrefs).toContain('/sign-in')
     expect(desktopHrefs).not.toContain('/submit')
@@ -138,11 +145,7 @@ describe('shell, cookie consent UI, and data deletion page', () => {
     }
     mockAccessToken.value = 'mock-contributor'
 
-    const contributorNav = mount(SiteHeader, {
-      global: { stubs: { NuxtLink: NuxtLinkStub } },
-    })
-      .findAll('.bm-nav--desktop a')
-      .map((a) => a.attributes('href'))
+    const contributorNav = getDesktopNavHrefs()
     expect(contributorNav).toContain('/submit')
     expect(contributorNav).toContain('/my-observations')
     expect(contributorNav).toContain('/profile')
@@ -150,20 +153,12 @@ describe('shell, cookie consent UI, and data deletion page', () => {
     expect(contributorNav).not.toContain('/reports')
 
     mockUser.value = { ...mockUser.value, role: 'reviewer' }
-    const reviewerNav = mount(SiteHeader, {
-      global: { stubs: { NuxtLink: NuxtLinkStub } },
-    })
-      .findAll('.bm-nav--desktop a')
-      .map((a) => a.attributes('href'))
+    const reviewerNav = getDesktopNavHrefs()
     expect(reviewerNav).toContain('/review')
     expect(reviewerNav).not.toContain('/reports')
 
     mockUser.value = { ...mockUser.value, role: 'administrator' }
-    const adminNav = mount(SiteHeader, {
-      global: { stubs: { NuxtLink: NuxtLinkStub } },
-    })
-      .findAll('.bm-nav--desktop a')
-      .map((a) => a.attributes('href'))
+    const adminNav = getDesktopNavHrefs()
     expect(adminNav).toContain('/review')
     expect(adminNav).toContain('/reports')
   })
