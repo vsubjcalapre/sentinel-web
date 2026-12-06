@@ -52,6 +52,7 @@ const mockSavePreferences = vi.fn(async (preferences: boolean) => {
   mockIsModalOpen.value = false
 })
 
+const mockRouteQuery = ref<Record<string, string>>({})
 const mockSignOut = vi.fn(async () => {
   mockUser.value = null
   mockAccessToken.value = null
@@ -68,7 +69,7 @@ Object.assign(globalThis, {
   definePageMeta: vi.fn(),
   useHead: vi.fn(),
   navigateTo: mockNavigateTo,
-  useRoute: () => ({ path: '/privacy', query: {} }),
+  useRoute: () => ({ path: '/privacy', query: mockRouteQuery.value }),
   useAuthSession: () => ({
     user: mockUser,
     accessToken: mockAccessToken,
@@ -110,6 +111,7 @@ describe('shell, cookie consent UI, and data deletion page', () => {
     mockConsent.value = null
     mockInitialized.value = true
     mockIsModalOpen.value = false
+    mockRouteQuery.value = {}
     vi.clearAllMocks()
   })
 
@@ -193,7 +195,8 @@ describe('shell, cookie consent UI, and data deletion page', () => {
     expect(mockNavigateTo).toHaveBeenCalledWith('/', { replace: true })
   })
 
-  it('HomePage renders Explore CTA and all four compliance policy links', () => {
+  it('HomePage renders Explore CTA, compliance links, and restricted-access notice when redirected', async () => {
+    mockRouteQuery.value = { notice: 'restricted' }
     const wrapper = mount(HomePage, {
       global: { stubs: { NuxtLink: NuxtLinkStub } },
     })
@@ -204,6 +207,7 @@ describe('shell, cookie consent UI, and data deletion page', () => {
     expect(hrefs).toContain('/terms')
     expect(hrefs).toContain('/cookies')
     expect(hrefs).toContain('/data-deletion')
+    expect(wrapper.find('[data-testid="restricted-access-notice"]').exists()).toBe(true)
   })
 
   it('SiteFooter renders compliance links, copyright, and opens Manage Cookies modal', async () => {

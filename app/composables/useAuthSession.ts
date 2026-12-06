@@ -331,12 +331,12 @@ export function useAuthSession() {
   ): Promise<void> {
     if (state.value.authProvider === 'mock') return
 
-    if (event === 'SIGNED_OUT' || !session?.access_token) {
+    if (event === 'SIGNED_OUT') {
       clearSession(null)
       return
     }
 
-    if (event === 'TOKEN_REFRESHED') {
+    if (event === 'TOKEN_REFRESHED' && session?.access_token) {
       if (state.value.user) {
         state.value = {
           ...state.value,

@@ -78,6 +78,11 @@ describe('compliance inventory & disclosures', () => {
     expect(tables).toContain('public.audit_log')
     expect(tables).toContain('public.cookie_consent')
 
+    const authProfileRow = SERVER_RECORDED_DATA.find((d) =>
+      d.tableOrSource.includes('auth.users'),
+    )
+    expect(authProfileRow?.status).toBe('active')
+
     expect(ERASURE_OUTCOMES.some((o) => o.action === 'Hard-deleted')).toBe(true)
     expect(
       ERASURE_OUTCOMES.some(

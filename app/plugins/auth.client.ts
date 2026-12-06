@@ -15,5 +15,7 @@ export default defineNuxtPlugin(() => {
     void auth.syncAuthStateChange(event, session)
   })
 
-  void auth.hydrateSession()
+  if (window.location.pathname !== '/auth/callback') {
+    void auth.hydrateSession()
+  }
 })

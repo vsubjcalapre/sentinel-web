@@ -133,9 +133,9 @@ export const SERVER_RECORDED_DATA: readonly ServerDataEntry[] = [
     tableOrSource: 'auth.users & public.profile',
     fieldsRecorded:
       'Google account identity (in Supabase Auth only — email is never copied to public.profile), display_name (pre-filled from Google given name), role, public_attribution_enabled, and Contributor Consent timestamps (consent_notice_uuid, consent_given_at, license_accepted_at).',
-    purpose: 'Authenticating Contributors, Reviewers, and Administrators and enforcing informed Contributor Consent before any submission.',
+    purpose: 'Authenticating Contributors, Reviewers, and Administrators via Supabase Auth (active now) and enforcing informed Contributor Consent before any submission.',
     retention: 'Kept while the account is active; hard-deleted upon Erasure request.',
-    status: 'planned',
+    status: 'active',
   },
   {
     tableOrSource: 'public.observation',

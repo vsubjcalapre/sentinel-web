@@ -233,4 +233,26 @@ describe('useAuthSession', () => {
     expect(auth.user.value).toBeNull()
     expect(auth.accessToken.value).toBeNull()
   })
+
+  it('ignores INITIAL_SESSION with null session so it cannot race with OAuth callback exchange', async () => {
+    const auth = useAuthSession()
+    auth.setSession(
+      {
+        displayName: 'Elena Santos',
+        role: 'contributor',
+        attributionPreference: 'display_name',
+        consentPolicyVersion: '1.0',
+        consentRecordedAt: '2026-11-10T08:00:00Z',
+      },
+      'fresh-token',
+      'supabase',
+    )
+
+    await auth.syncAuthStateChange('INITIAL_SESSION', null)
+    expect(auth.isAuthenticated.value).toBe(true)
+    expect(auth.accessToken.value).toBe('fresh-token')
+
+    await auth.syncAuthStateChange('SIGNED_OUT', null)
+    expect(auth.isAuthenticated.value).toBe(false)
+  })
 })

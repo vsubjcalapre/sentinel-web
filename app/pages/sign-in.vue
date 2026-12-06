@@ -15,75 +15,63 @@ const password = ref('')
 const isSubmitting = ref(false)
 const localError = ref<string | null>(null)
 
-const redirectTarget = computed(() =>
-  sanitizeRedirectPath(Array.isArray(route.query.redirect) ? route.query.redirect[0] : route.query.redirect),
-)
+const redirectTarget = computed(() => sanitizeRedirectPath(route.query.redirect))
 
 const displayError = computed(() => localError.value ?? auth.authError.value)
 
-async function onGoogleSignIn() {
+async function runSubmit(action: () => Promise<void>) {
   localError.value = null
   isSubmitting.value = true
   try {
-    await auth.signInWithGoogle(redirectTarget.value)
+    await action()
   } finally {
     isSubmitting.value = false
   }
 }
 
+async function onGoogleSignIn() {
+  await runSubmit(async () => {
+    await auth.signInWithGoogle(redirectTarget.value)
+  })
+}
+
 async function onPasswordSignIn() {
-  localError.value = null
   if (!email.value.trim() || !password.value) {
     localError.value = 'Enter both email and password for your seeded test account.'
     return
   }
 
-  isSubmitting.value = true
-  try {
+  await runSubmit(async () => {
     const ok = await auth.signInWithPassword(email.value, password.value)
     if (ok) {
       await navigateTo(redirectTarget.value, { replace: true })
     }
-  } finally {
-    isSubmitting.value = false
-  }
+  })
 }
 
 async function onMockRoleSignIn(role: UserRole) {
-  localError.value = null
-  isSubmitting.value = true
-  try {
+  await runSubmit(async () => {
     const ok = await auth.signInAsMockRole(role)
     if (ok) {
       await navigateTo(redirectTarget.value, { replace: true })
     }
-  } finally {
-    isSubmitting.value = false
-  }
+  })
 }
 
 async function onRetryProfile() {
-  localError.value = null
-  isSubmitting.value = true
-  try {
+  await runSubmit(async () => {
     const ok = await auth.refreshProfile()
     if (ok) {
       await navigateTo(redirectTarget.value, { replace: true })
     }
-  } finally {
-    isSubmitting.value = false
-  }
+  })
 }
 
 async function onSignOut() {
-  localError.value = null
-  isSubmitting.value = true
-  try {
+  await runSubmit(async () => {
     await auth.signOut()
     await navigateTo('/', { replace: true })
-  } finally {
-    isSubmitting.value = false
-  }
+  })
 }
 </script>
 

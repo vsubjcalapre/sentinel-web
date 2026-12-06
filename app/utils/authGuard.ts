@@ -27,8 +27,9 @@ function matchesPrefix(path: string, prefix: string): boolean {
 }
 
 export function sanitizeRedirectPath(raw: unknown, fallback = '/'): string {
-  if (typeof raw !== 'string') return fallback
-  const trimmed = raw.trim()
+  const candidate = Array.isArray(raw) ? raw[0] : raw
+  if (typeof candidate !== 'string') return fallback
+  const trimmed = candidate.trim()
   if (!trimmed.startsWith('/') || trimmed.startsWith('//')) return fallback
   if (/[\r\n]/.test(trimmed)) return fallback
 

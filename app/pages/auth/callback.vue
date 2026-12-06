@@ -12,9 +12,7 @@ const statusMessage = ref('Completing your Google Sign-In...')
 const callbackError = ref<string | null>(null)
 const isWorking = ref(true)
 
-const redirectTarget = computed(() =>
-  sanitizeRedirectPath(Array.isArray(route.query.redirect) ? route.query.redirect[0] : route.query.redirect),
-)
+const redirectTarget = computed(() => sanitizeRedirectPath(route.query.redirect))
 
 async function finishCallback() {
   isWorking.value = true

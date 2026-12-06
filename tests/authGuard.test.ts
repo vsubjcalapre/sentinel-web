@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { ref } from 'vue'
+import { describe, expect, it, vi } from 'vitest'
 import {
   evaluateRouteAccess,
   getRequiredRolesForPath,
@@ -175,6 +176,49 @@ describe('authGuard seam', () => {
         needsContributorConsent({ ...baseUser, consentPolicyVersion: null }, '1.0'),
       ).toBe(true)
       expect(needsContributorConsent(baseUser, '1.1')).toBe(true)
+    })
+  })
+
+  describe('auth.global middleware wiring', () => {
+    it('skips hydration on public routes and awaits hydration before redirecting protected routes', async () => {
+      const hydrateSession = vi.fn(async () => {
+        isHydrated.value = true
+      })
+      const navigateTo = vi.fn((to: string) => to)
+      const isHydrated = ref(false)
+      const isAuthenticated = ref(false)
+      const role = ref(null)
+
+      Object.assign(globalThis, {
+        defineNuxtRouteMiddleware: (fn: unknown) => fn,
+        navigateTo,
+        useAuthSession: () => ({
+          isHydrated,
+          isAuthenticated,
+          role,
+          hydrateSession,
+        }),
+      })
+
+      const { default: middleware } = await import('~/middleware/auth.global')
+
+      await (middleware as (to: { path: string; fullPath: string; meta: Record<string, unknown> }) => Promise<unknown>)({
+        path: '/privacy',
+        fullPath: '/privacy',
+        meta: {},
+      })
+      expect(hydrateSession).not.toHaveBeenCalled()
+      expect(navigateTo).not.toHaveBeenCalled()
+
+      await (middleware as (to: { path: string; fullPath: string; meta: Record<string, unknown> }) => Promise<unknown>)({
+        path: '/review',
+        fullPath: '/review?status=pending',
+        meta: {},
+      })
+      expect(hydrateSession).toHaveBeenCalledTimes(1)
+      expect(navigateTo).toHaveBeenCalledWith('/sign-in?redirect=%2Freview%3Fstatus%3Dpending', {
+        replace: true,
+      })
     })
   })
 })
