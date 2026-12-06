@@ -1,0 +1,137 @@
+export type KnownOperationCode =
+  | 'AUTH_NOT_CONFIGURED'
+  | 'AUTH_REQUIRED'
+  | 'BAD_REQUEST'
+  | 'CORS_ORIGIN_DENIED'
+  | 'CORS_PREFLIGHT_OK'
+  | 'DATABASE_UNAVAILABLE'
+  | 'FORBIDDEN'
+  | 'HEALTH_OK'
+  | 'INTERNAL_ERROR'
+  | 'METHOD_NOT_ALLOWED'
+  | 'NOT_FOUND'
+  | 'PAYLOAD_TOO_LARGE'
+  | 'RATE_LIMITED'
+  | 'SERVICE_UNAVAILABLE'
+
+export type OperationCode = KnownOperationCode | (string & {})
+
+export type ApiErrorCode = OperationCode | 'NETWORK_ERROR' | 'INVALID_RESPONSE'
+
+export interface ApiFeedback {
+  opCode: OperationCode
+  message: string
+}
+
+export interface ApiEnvelope<T> {
+  data: T
+  feedback: ApiFeedback
+}
+
+export type UserRole = 'contributor' | 'reviewer' | 'administrator'
+
+export type AttributionPreference = 'display_name' | 'anonymous'
+
+export type ObservationStatus =
+  | 'pending'
+  | 'claimed'
+  | 'needs_changes'
+  | 'approved'
+  | 'rejected'
+  | 'withdrawn'
+
+export type TaxonCategory = 'bird' | 'mammal' | 'reptile' | 'amphibian' | 'plant' | 'other'
+
+export interface PublicLocation {
+  latitude: number
+  longitude: number
+  isGridMasked: boolean
+  gridPrecisionKm: number | null
+}
+
+export interface ExactLocation {
+  latitude: number
+  longitude: number
+}
+
+export interface TaxonSummary {
+  id: string
+  scientificName: string
+  commonName: string
+  category: TaxonCategory
+  sensitiveByDefault: boolean
+}
+
+export interface AiAnalysisSummary {
+  status: 'completed' | 'failed' | 'pending'
+  suggestedTaxonName: string | null
+  confidenceLabel: string | null
+  disclaimer: 'AI-assisted suggestion — not verified'
+}
+
+export interface PublicObservation {
+  id: string
+  taxon: TaxonSummary
+  observedOn: string
+  publicLocation: PublicLocation
+  isSensitive: boolean
+  attribution: string
+  license: 'CC BY-NC 4.0'
+  thumbnailUrl: string | null
+}
+
+export interface PublicObservationDetail extends PublicObservation {
+  fieldNotes: string
+  photoUrls: string[]
+}
+
+export interface ContributorObservation {
+  id: string
+  status: ObservationStatus
+  taxon: TaxonSummary | null
+  claimedName: string | null
+  observedOn: string
+  exactLocation: ExactLocation
+  isSensitive: boolean
+  isClaimed: boolean
+  fieldNotes: string
+  reviewReason: string | null
+  aiAnalysis: AiAnalysisSummary
+}
+
+export interface ReviewQueueItem {
+  id: string
+  status: 'pending' | 'claimed'
+  contributorDisplayName: string
+  submittedAt: string
+  observedOn: string
+  taxon: TaxonSummary | null
+  claimedName: string | null
+  isSensitive: boolean
+  claimedByMe: boolean
+  claimedByDisplayName: string | null
+}
+
+export type ThresholdedCount = number | '<5'
+
+export interface ReportSummary {
+  dateFrom: string
+  dateTo: string
+  totalContributors: ThresholdedCount
+  byStatus: Record<ObservationStatus, ThresholdedCount>
+  byCategory: Record<TaxonCategory, ThresholdedCount>
+  byMonth: Array<{ month: string; count: ThresholdedCount }>
+}
+
+export interface UserProfile {
+  displayName: string
+  role: UserRole
+  attributionPreference: AttributionPreference
+  consentPolicyVersion: string | null
+  consentRecordedAt: string | null
+}
+
+export interface HealthData {
+  status: 'ok'
+  service: string
+}

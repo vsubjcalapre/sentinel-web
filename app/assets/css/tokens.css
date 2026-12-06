@@ -1,3 +1,6 @@
+/* Hallmark · checked: 2026-12-06 · genre: editorial (inferred) · copy: verbatim
+ * floor: 0 FAIL · fixed: 11 (1, 3, 7b, 20, 24a, 26b, 29, 34, 38ii, 48, 50, 54, 63, 67) · structural: 4 printed (42, 66, 78, 80)
+ * built: the project · redesign: polish · v2.0.0 */
 /* ==========================================================================
    BioMap Leyte — Design System Tokens (Single Source of Truth)
    Spec: sentinel-specs/design/UI/UX/design-system.md
@@ -6,9 +9,13 @@
 :root {
   /* Surfaces & Borders */
   --bm-bg-canvas: #f4f4ee;
-  --bm-bg-surface: #ffffff;
+  --bm-bg-surface: #fbfbf7;
+  --bm-bg-card-hover: #f7f7f2;
   --bm-bg-subtle: #eff0e9;
   --bm-bg-inset: #e5e7de;
+  --bm-bg-nav-hover: rgba(22, 59, 48, 0.06);
+  --bm-bg-backdrop: rgba(22, 45, 38, 0.45);
+  --bm-border-hairline: rgba(22, 45, 38, 0.06);
   --bm-border-subtle: #e4e5de;
   --bm-border-strong: #c8ccc2;
 

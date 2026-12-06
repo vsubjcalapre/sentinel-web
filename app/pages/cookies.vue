@@ -29,8 +29,8 @@ const { consent, openModal } = useCookieConsent()
     <section>
       <h2>2. Complete Inventory of Browser Storage Keys</h2>
       <p>
-        Below is every browser storage key used by {{ COMPLIANCE_META.appName }} today and planned
-        for Contributor authentication:
+        Below is every browser storage key used by {{ COMPLIANCE_META.appName }} for Cookie Consent
+        and Contributor, Reviewer, and Administrator authentication:
       </p>
 
       <div class="bm-table-wrap">
@@ -73,7 +73,7 @@ const { consent, openModal } = useCookieConsent()
         <li>
           <strong>Strictly Necessary (always active):</strong> Essential for remembering your
           one-time Cookie Consent choice (<code class="bm-code">{{ COOKIE_CONSENT_STORAGE_KEY }}</code>)
-          and, once Contributor sign-in launches, maintaining authenticated sessions securely.
+          and maintaining authenticated Supabase Auth (Google Sign-In PKCE) sessions securely.
         </li>
         <li>
           <strong>Preferences (optional, off by default):</strong> Reserved for optional UI and map

@@ -2,28 +2,54 @@
 import { COMPLIANCE_LINKS, COMPLIANCE_META } from '~/data/compliance'
 
 useHead({
-  title: 'Public Information & Privacy Center',
+  title: 'Wildlife Observation & Privacy Center',
 })
+
+const route = useRoute()
+const dismissedNotice = ref(false)
+const showRestrictedNotice = computed(
+  () => !dismissedNotice.value && route.query?.notice === 'restricted',
+)
 </script>
 
 <template>
   <div class="bm-home">
+    <div
+      v-if="showRestrictedNotice"
+      class="bm-restricted-banner"
+      role="status"
+      data-testid="restricted-access-notice"
+    >
+      <div class="bm-container bm-restricted-banner__inner">
+        <p>Your account does not have permission to access that section.</p>
+        <button
+          type="button"
+          class="bm-restricted-banner__dismiss"
+          @click="dismissedNotice = true"
+        >
+          Dismiss
+        </button>
+      </div>
+    </div>
+
     <section class="bm-hero-band" aria-labelledby="hero-heading">
       <div class="bm-container bm-hero">
         <div class="bm-hero__copy">
-          <p class="bm-eyebrow">Public Information</p>
           <h1 id="hero-heading" class="bm-hero__title">
-            Clear policies.
-            <span class="bm-hero__title-italic">Thoughtful data care.</span>
+            Verified wildlife records.
+            <span class="bm-hero__title-break">Thoughtful data care.</span>
           </h1>
           <p class="bm-hero__lead">
-            Find {{ COMPLIANCE_META.appName }}&rsquo;s privacy notice, terms, cookie information,
-            and instructions for making a personal data request.
+            Explore Reviewer-verified wildlife observations across Leyte on
+            {{ COMPLIANCE_META.appName }}, with location protection for Sensitive Records and clear
+            RA 10173 privacy disclosures.
           </p>
           <div class="bm-hero__actions">
-            <NuxtLink to="/privacy" class="bm-btn bm-btn--primary bm-hero__cta">
+            <NuxtLink to="/explore" class="bm-btn bm-btn--primary bm-hero__cta">
+              <span>Explore observations</span>
+            </NuxtLink>
+            <NuxtLink to="/privacy" class="bm-btn bm-btn--secondary">
               <span>Read the privacy notice</span>
-              <span class="bm-hero__cta-arrow" aria-hidden="true">&rarr;</span>
             </NuxtLink>
           </div>
         </div>
@@ -82,7 +108,6 @@ useHead({
       <div class="bm-container bm-policies">
         <div class="bm-policies__head">
           <div class="bm-policies__title-group">
-            <p class="bm-eyebrow">Your Information, Explained</p>
             <h2 id="policies-heading" class="bm-policies__title">Choose a policy</h2>
           </div>
 
@@ -104,7 +129,6 @@ useHead({
             <p class="bm-policy-card__desc">{{ item.description }}</p>
             <span class="bm-policy-card__cta">
               <span>Read policy</span>
-              <span class="bm-policy-card__arrow" aria-hidden="true">&rarr;</span>
             </span>
           </NuxtLink>
         </div>
@@ -117,6 +141,55 @@ useHead({
 .bm-home {
   display: flex;
   flex-direction: column;
+}
+
+.bm-restricted-banner {
+  background-color: var(--bm-brand-soft);
+  border-bottom: 1px solid var(--bm-border-subtle);
+  padding-block: var(--bm-space-3);
+}
+
+.bm-restricted-banner__inner {
+  align-items: center;
+  display: flex;
+  gap: var(--bm-space-4);
+  justify-content: space-between;
+}
+
+.bm-restricted-banner__inner p {
+  color: var(--bm-ink-primary);
+  font-size: var(--bm-text-sm);
+  font-weight: 500;
+}
+
+.bm-restricted-banner__dismiss {
+  background: transparent;
+  border: 1px solid var(--bm-border-strong);
+  border-radius: var(--bm-radius-pill);
+  color: var(--bm-ink-primary);
+  cursor: pointer;
+  font-family: var(--bm-font-sans);
+  font-size: var(--bm-text-xs);
+  font-weight: 600;
+  padding: var(--bm-space-1) var(--bm-space-3);
+  transition: background-color var(--bm-transition-fast), border-color var(--bm-transition-fast),
+    transform var(--bm-transition-fast);
+  white-space: nowrap;
+}
+
+.bm-restricted-banner__dismiss:hover {
+  background-color: var(--bm-bg-surface);
+  border-color: var(--bm-brand-primary);
+}
+
+.bm-restricted-banner__dismiss:active {
+  transform: translateY(1px);
+}
+
+.bm-restricted-banner__dismiss:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
 }
 
 .bm-hero-band {
@@ -147,11 +220,8 @@ useHead({
   line-height: 1.06;
 }
 
-.bm-hero__title-italic {
-  color: var(--bm-brand-primary);
+.bm-hero__title-break {
   display: block;
-  font-style: italic;
-  font-weight: 400;
 }
 
 .bm-hero__lead {
@@ -162,20 +232,16 @@ useHead({
 }
 
 .bm-hero__actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bm-space-3);
   margin-top: var(--bm-space-2);
 }
 
 .bm-hero__cta {
   min-height: 3.125rem;
-  padding: 0.85rem 1.75rem;
-}
-
-.bm-hero__cta-arrow {
-  transition: transform var(--bm-transition-fast);
-}
-
-.bm-hero__cta:hover .bm-hero__cta-arrow {
-  transform: translateX(3px);
+  padding: var(--bm-space-3) var(--bm-space-6);
 }
 
 .bm-hero__visual {
@@ -198,7 +264,7 @@ useHead({
 
 .bm-emblem__pill {
   background-color: var(--bm-bg-surface);
-  border: 1px solid rgba(22, 45, 38, 0.06);
+  border: 1px solid var(--bm-border-hairline);
   border-radius: var(--bm-radius-pill);
   bottom: 13%;
   box-shadow: var(--bm-shadow-pill);
@@ -206,7 +272,7 @@ useHead({
   font-family: var(--bm-font-sans);
   font-size: var(--bm-text-sm);
   font-weight: 600;
-  padding: 0.55rem 1.15rem;
+  padding: var(--bm-space-2) var(--bm-space-4);
   position: absolute;
   right: 4%;
 }
@@ -268,7 +334,7 @@ useHead({
 }
 
 .bm-policy-card:hover {
-  background-color: #fafaf7;
+  background-color: var(--bm-bg-card-hover);
   border-color: var(--bm-brand-border);
 }
 
@@ -295,14 +361,6 @@ useHead({
   gap: var(--bm-space-2);
   margin-top: auto;
   padding-top: var(--bm-space-3);
-}
-
-.bm-policy-card__arrow {
-  transition: transform var(--bm-transition-fast);
-}
-
-.bm-policy-card:hover .bm-policy-card__arrow {
-  transform: translateX(3px);
 }
 
 @media (max-width: 1024px) {

@@ -51,7 +51,6 @@ const handleSave = async () => {
     >
       <div class="bm-modal__header">
         <div>
-          <p class="bm-eyebrow">Browser Storage</p>
           <h2 id="cookie-modal-title" class="bm-modal__title">Manage Cookie Preferences</h2>
         </div>
         <button
@@ -145,7 +144,7 @@ const handleSave = async () => {
 <style scoped>
 .bm-modal-backdrop {
   align-items: center;
-  background-color: rgba(22, 45, 38, 0.45);
+  background-color: var(--bm-bg-backdrop);
   backdrop-filter: blur(4px);
   display: flex;
   inset: 0;
@@ -157,13 +156,12 @@ const handleSave = async () => {
 
 .bm-modal {
   background-color: var(--bm-bg-surface);
-  border: 1px solid var(--bm-border-subtle);
   border-radius: var(--bm-radius-xl);
   box-shadow: var(--bm-shadow-lg);
   display: flex;
   flex-direction: column;
   gap: var(--bm-space-5);
-  max-height: 90vh;
+  max-height: 90dvh;
   max-width: 38rem;
   overflow-y: auto;
   padding: var(--bm-space-8);
@@ -184,7 +182,7 @@ const handleSave = async () => {
 
 .bm-modal__close {
   min-height: 2.25rem;
-  padding: 0.4rem 0.9rem;
+  padding: var(--bm-space-2) var(--bm-space-4);
 }
 
 .bm-modal__intro {
@@ -212,9 +210,9 @@ const handleSave = async () => {
 }
 
 .bm-category__name {
-  font-family: var(--bm-font-sans);
-  font-size: var(--bm-text-base);
-  font-weight: 700;
+  font-family: var(--bm-font-display);
+  font-size: var(--bm-text-lg);
+  font-weight: 500;
   margin-bottom: var(--bm-space-1);
 }
 

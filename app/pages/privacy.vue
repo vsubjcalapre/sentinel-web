@@ -27,8 +27,8 @@ useHead({
         <span class="bm-badge bm-badge--active">Active now</span> operate in the live web
         application today; items labeled
         <span class="bm-badge bm-badge--planned">On launch</span> reflect our verified database
-        schema (<code class="bm-code">v1.0.0.sql</code>) and business logic and will activate when
-        Contributor sign-in and observation submissions go live.
+        schema (<code class="bm-code">v1.0.0.sql</code>) and business logic and will activate as
+        observation submissions and backend endpoints go live.
       </p>
     </div>
 

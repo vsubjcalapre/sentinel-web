@@ -1,8 +1,26 @@
 <script setup lang="ts">
 import { COMPLIANCE_LINKS, COMPLIANCE_META } from '~/data/compliance'
+import { getAccountNavLink, getPrimaryNavLinks, isNavLinkActive } from '~/utils/navigation'
 
 const route = useRoute()
+const { role, isAuthenticated, signOut } = useAuthSession()
 const isMenuOpen = ref(false)
+const isSigningOut = ref(false)
+
+const primaryLinks = computed(() => getPrimaryNavLinks(role.value))
+const accountLink = computed(() => getAccountNavLink(role.value))
+
+async function onSignOut() {
+  if (isSigningOut.value) return
+  isSigningOut.value = true
+  isMenuOpen.value = false
+  try {
+    await signOut()
+    await navigateTo('/', { replace: true })
+  } finally {
+    isSigningOut.value = false
+  }
+}
 
 watch(
   () => route.path,
@@ -59,16 +77,46 @@ onBeforeUnmount(() => {
         </span>
       </NuxtLink>
 
-      <nav class="bm-nav bm-nav--desktop" aria-label="Compliance navigation">
+      <nav class="bm-nav bm-nav--desktop" aria-label="Primary navigation">
         <NuxtLink
-          v-for="item in COMPLIANCE_LINKS"
+          v-for="item in primaryLinks"
           :key="item.to"
           :to="item.to"
           class="bm-nav__link"
-          :class="{ 'bm-nav__link--active': route.path === item.to }"
+          :class="{ 'bm-nav__link--active': isNavLinkActive(route.path, item) }"
         >
-          {{ item.shortLabel }}
+          {{ item.label }}
         </NuxtLink>
+
+        <span class="bm-nav__divider" aria-hidden="true" />
+
+        <NuxtLink
+          to="/privacy"
+          class="bm-nav__link"
+          :class="{ 'bm-nav__link--active': route.path === '/privacy' }"
+        >
+          Privacy
+        </NuxtLink>
+
+        <NuxtLink
+          :to="accountLink.to"
+          class="bm-nav__account"
+          :class="{ 'bm-nav__account--active': isNavLinkActive(route.path, accountLink) }"
+          data-testid="nav-account-link"
+        >
+          {{ accountLink.label }}
+        </NuxtLink>
+
+        <button
+          v-if="isAuthenticated"
+          type="button"
+          class="bm-nav__signout"
+          :disabled="isSigningOut"
+          data-testid="nav-sign-out-btn"
+          @click="onSignOut"
+        >
+          Sign out
+        </button>
       </nav>
 
       <button
@@ -93,10 +141,43 @@ onBeforeUnmount(() => {
       v-if="isMenuOpen"
       id="site-mobile-nav"
       class="bm-mobile-nav"
-      aria-label="Mobile compliance navigation"
+      aria-label="Mobile navigation"
       data-testid="mobile-nav"
     >
       <div class="bm-container bm-mobile-nav__inner">
+        <NuxtLink
+          v-for="item in primaryLinks"
+          :key="item.to"
+          :to="item.to"
+          class="bm-mobile-nav__link"
+          :class="{ 'bm-mobile-nav__link--active': isNavLinkActive(route.path, item) }"
+          @click="isMenuOpen = false"
+        >
+          <span>{{ item.label }}</span>
+        </NuxtLink>
+
+        <NuxtLink
+          :to="accountLink.to"
+          class="bm-mobile-nav__link"
+          :class="{ 'bm-mobile-nav__link--active': isNavLinkActive(route.path, accountLink) }"
+          @click="isMenuOpen = false"
+        >
+          <span>{{ accountLink.label }}</span>
+        </NuxtLink>
+
+        <button
+          v-if="isAuthenticated"
+          type="button"
+          class="bm-mobile-nav__link bm-mobile-nav__signout"
+          :disabled="isSigningOut"
+          data-testid="mobile-sign-out-btn"
+          @click="onSignOut"
+        >
+          <span>Sign out</span>
+        </button>
+
+        <p class="bm-mobile-nav__section-label">Policies &amp; Privacy</p>
+
         <NuxtLink
           v-for="item in COMPLIANCE_LINKS"
           :key="item.to"
@@ -106,7 +187,6 @@ onBeforeUnmount(() => {
           @click="isMenuOpen = false"
         >
           <span>{{ item.label }}</span>
-          <span class="bm-mobile-nav__arrow" aria-hidden="true">&rarr;</span>
         </NuxtLink>
       </div>
     </nav>
@@ -115,9 +195,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .bm-header {
-  background-color: rgba(244, 244, 238, 0.92);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(22, 45, 38, 0.06);
+  background-color: var(--bm-bg-canvas);
+  border-bottom: 1px solid var(--bm-border-hairline);
   position: sticky;
   top: 0;
   z-index: var(--bm-z-header);
@@ -168,6 +247,7 @@ onBeforeUnmount(() => {
 .bm-nav--desktop {
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: var(--bm-space-1);
 }
 
@@ -176,13 +256,14 @@ onBeforeUnmount(() => {
   color: var(--bm-ink-secondary);
   font-size: var(--bm-text-sm);
   font-weight: 500;
-  padding: 0.45rem 0.9rem;
+  padding: var(--bm-space-2) var(--bm-space-4);
   text-decoration: none;
   transition: background-color var(--bm-transition-fast), color var(--bm-transition-fast);
+  white-space: nowrap;
 }
 
 .bm-nav__link:hover {
-  background-color: rgba(22, 59, 48, 0.06);
+  background-color: var(--bm-bg-nav-hover);
   color: var(--bm-ink-primary);
 }
 
@@ -190,6 +271,75 @@ onBeforeUnmount(() => {
   background-color: var(--bm-brand-soft);
   color: var(--bm-brand-primary);
   font-weight: 600;
+}
+
+.bm-nav__divider {
+  background-color: var(--bm-border-subtle);
+  height: var(--bm-space-5);
+  margin-inline: var(--bm-space-1);
+  width: 1px;
+}
+
+.bm-nav__account {
+  align-items: center;
+  border: 1px solid var(--bm-brand-primary);
+  border-radius: var(--bm-radius-pill);
+  color: var(--bm-brand-primary);
+  display: inline-flex;
+  font-size: var(--bm-text-sm);
+  font-weight: 600;
+  margin-left: var(--bm-space-1);
+  min-height: 2.5rem;
+  padding: var(--bm-space-2) var(--bm-space-4);
+  text-decoration: none;
+  transition: background-color var(--bm-transition-fast), color var(--bm-transition-fast);
+}
+
+.bm-nav__account:hover,
+.bm-nav__account--active {
+  background-color: var(--bm-brand-primary);
+  color: var(--bm-ink-inverse);
+}
+
+.bm-nav__signout {
+  background-color: transparent;
+  border: 1px solid var(--bm-border-subtle);
+  border-radius: var(--bm-radius-pill);
+  color: var(--bm-ink-secondary);
+  cursor: pointer;
+  font-family: var(--bm-font-sans);
+  font-size: var(--bm-text-sm);
+  font-weight: 500;
+  min-height: 2.5rem;
+  padding: var(--bm-space-2) var(--bm-space-4);
+  transition: background-color var(--bm-transition-fast), color var(--bm-transition-fast),
+    border-color var(--bm-transition-fast);
+  white-space: nowrap;
+}
+
+.bm-nav__signout:hover {
+  background-color: var(--bm-bg-nav-hover);
+  border-color: var(--bm-border-strong);
+  color: var(--bm-ink-primary);
+}
+
+.bm-nav__signout:active {
+  transform: translateY(1px);
+}
+
+.bm-nav__signout:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.bm-mobile-nav__signout {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--bm-font-sans);
+  text-align: left;
+  width: 100%;
 }
 
 .bm-menu-btn {
@@ -211,6 +361,16 @@ onBeforeUnmount(() => {
   border-color: var(--bm-border-strong);
 }
 
+.bm-menu-btn:active {
+  transform: translateY(1px);
+}
+
+.bm-menu-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
 .bm-mobile-nav {
   background-color: var(--bm-bg-surface);
   border-top: 1px solid var(--bm-border-subtle);
@@ -222,6 +382,14 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: var(--bm-space-1);
   padding-block: var(--bm-space-3);
+}
+
+.bm-mobile-nav__section-label {
+  color: var(--bm-ink-muted);
+  font-size: var(--bm-text-sm);
+  font-weight: 600;
+  margin: var(--bm-space-3) 0 var(--bm-space-1);
+  padding-inline: var(--bm-space-4);
 }
 
 .bm-mobile-nav__link {
@@ -246,11 +414,6 @@ onBeforeUnmount(() => {
   background-color: var(--bm-brand-soft);
   color: var(--bm-brand-primary);
   font-weight: 600;
-}
-
-.bm-mobile-nav__arrow {
-  font-size: var(--bm-text-sm);
-  opacity: 0.7;
 }
 
 @media (max-width: 768px) {

@@ -38,7 +38,7 @@ const { showBanner, acceptEssentialOnly, openModal } = useCookieConsent()
           data-testid="banner-essential-only"
           @click="acceptEssentialOnly"
         >
-          Continue with essential storage
+          Essential storage only
         </button>
       </div>
     </div>
@@ -59,7 +59,6 @@ const { showBanner, acceptEssentialOnly, openModal } = useCookieConsent()
 .bm-cookie-card {
   align-items: center;
   background-color: var(--bm-bg-surface);
-  border: 1px solid rgba(22, 45, 38, 0.08);
   border-radius: var(--bm-radius-xl);
   box-shadow: var(--bm-shadow-floating);
   display: flex;
@@ -122,13 +121,22 @@ const { showBanner, acceptEssentialOnly, openModal } = useCookieConsent()
   text-decoration-color: var(--bm-brand-primary-hover);
 }
 
+.bm-cookie-card__link-btn:active {
+  opacity: 0.75;
+}
+
+.bm-cookie-card__link-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .bm-cookie-card__actions {
   flex-shrink: 0;
 }
 
 .bm-cookie-card__cta {
   min-height: 3.125rem;
-  padding-inline: 1.75rem;
+  padding-inline: var(--bm-space-6);
 }
 
 @media (max-width: 820px) {

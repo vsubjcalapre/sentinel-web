@@ -1,3 +1,6 @@
+/* Hallmark · checked: 2026-12-06 · genre: editorial (inferred) · copy: verbatim
+ * floor: 0 FAIL · fixed: 21 (1, 3, 4, 7b, 20, 24a, 26b, 29, 34, 38ii, 39a, 48, 49a, 50, 54, 63, 67, F2) · structural: 4 printed (42, 66, 78, 80)
+ * built: the project · redesign: polish · v2.0.0 */
 /* ==========================================================================
    BioMap Leyte — Base & Component Styles (Built exclusively from tokens.css)
    ========================================================================== */
@@ -10,10 +13,13 @@
 
 html {
   background-color: var(--bm-bg-surface);
+  caret-color: var(--bm-brand-primary);
   color: var(--bm-ink-primary);
   font-family: var(--bm-font-sans);
   font-size: 16px;
   line-height: var(--bm-leading-relaxed);
+  overflow-x: clip;
+  scrollbar-color: var(--bm-border-strong) var(--bm-bg-canvas);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -22,6 +28,12 @@ body {
   margin: 0;
   min-height: 100vh;
   background-color: var(--bm-bg-surface);
+  color: var(--bm-ink-primary);
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: var(--bm-brand-soft);
   color: var(--bm-ink-primary);
 }
 
@@ -49,6 +61,9 @@ h4 {
   font-weight: 500;
   letter-spacing: -0.02em;
   margin: 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 p {
@@ -88,12 +103,24 @@ p {
   justify-content: center;
   line-height: 1.2;
   min-height: 2.875rem;
-  padding: 0.75rem 1.5rem;
+  padding: var(--bm-space-3) var(--bm-space-6);
   text-decoration: none;
   transition: background-color var(--bm-transition-fast),
     border-color var(--bm-transition-fast),
-    color var(--bm-transition-fast);
+    color var(--bm-transition-fast),
+    transform var(--bm-transition-fast);
   white-space: nowrap;
+}
+
+.bm-btn:active {
+  transform: translateY(1px);
+}
+
+.bm-btn:disabled,
+.bm-btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
 }
 
 .bm-btn--primary {
@@ -170,29 +197,26 @@ p {
 /* Callouts */
 .bm-callout {
   background-color: var(--bm-bg-canvas);
-  border: 1px solid var(--bm-border-subtle);
-  border-left: 3px solid var(--bm-brand-primary);
+  border: 1px solid var(--bm-brand-border);
   border-radius: var(--bm-radius-md);
   padding: var(--bm-space-4) var(--bm-space-5);
 }
 
 .bm-callout--planned {
   background-color: var(--bm-status-planned-soft);
-  border-color: var(--bm-border-subtle);
-  border-left-color: var(--bm-status-planned);
+  border-color: var(--bm-border-strong);
 }
 
 .bm-callout--danger {
   background-color: var(--bm-status-danger-soft);
-  border-color: var(--bm-border-subtle);
-  border-left-color: var(--bm-status-danger);
+  border-color: var(--bm-border-strong);
 }
 
 .bm-callout__title {
   color: var(--bm-ink-primary);
-  font-family: var(--bm-font-sans);
-  font-size: var(--bm-text-sm);
-  font-weight: 700;
+  font-family: var(--bm-font-display);
+  font-size: var(--bm-text-lg);
+  font-weight: 500;
   margin-bottom: var(--bm-space-1);
 }
 
@@ -263,9 +287,9 @@ p {
 }
 
 .bm-prose h3 {
-  font-family: var(--bm-font-sans);
-  font-size: var(--bm-text-base);
-  font-weight: 700;
+  font-family: var(--bm-font-display);
+  font-size: var(--bm-text-lg);
+  font-weight: 500;
   letter-spacing: -0.01em;
 }
 
@@ -277,15 +301,6 @@ p {
   gap: var(--bm-space-2);
   margin: 0;
   padding-left: var(--bm-space-5);
-}
-
-.bm-eyebrow {
-  color: var(--bm-brand-primary);
-  font-family: var(--bm-font-sans);
-  font-size: var(--bm-text-xs);
-  font-weight: 700;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
 }
 
 .bm-sr-only {
