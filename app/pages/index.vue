@@ -172,6 +172,24 @@ const showRestrictedNotice = computed(
   font-size: var(--bm-text-xs);
   font-weight: 600;
   padding: var(--bm-space-1) var(--bm-space-3);
+  transition: background-color var(--bm-transition-fast), border-color var(--bm-transition-fast),
+    transform var(--bm-transition-fast);
+  white-space: nowrap;
+}
+
+.bm-restricted-banner__dismiss:hover {
+  background-color: var(--bm-bg-surface);
+  border-color: var(--bm-brand-primary);
+}
+
+.bm-restricted-banner__dismiss:active {
+  transform: translateY(1px);
+}
+
+.bm-restricted-banner__dismiss:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
 }
 
 .bm-hero-band {

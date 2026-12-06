@@ -323,9 +323,14 @@ onBeforeUnmount(() => {
   color: var(--bm-ink-primary);
 }
 
+.bm-nav__signout:active {
+  transform: translateY(1px);
+}
+
 .bm-nav__signout:disabled {
   cursor: not-allowed;
   opacity: 0.55;
+  transform: none;
 }
 
 .bm-mobile-nav__signout {

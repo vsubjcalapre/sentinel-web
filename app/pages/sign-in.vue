@@ -79,7 +79,6 @@ async function onSignOut() {
   <section class="bm-auth-section" aria-labelledby="sign-in-heading">
     <div class="bm-container bm-auth-wrap">
       <div class="bm-auth-card">
-        <p class="bm-auth-eyebrow">Contributor &amp; Reviewer Access</p>
         <h1 id="sign-in-heading" class="bm-auth-title">
           Sign in to {{ COMPLIANCE_META.appName }}
         </h1>
@@ -272,17 +271,11 @@ async function onSignOut() {
   width: 100%;
 }
 
-.bm-auth-eyebrow {
-  color: var(--bm-brand-primary);
-  font-size: var(--bm-text-xs);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
 .bm-auth-title {
   font-size: clamp(1.75rem, 3vw, 2.25rem);
   line-height: 1.15;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .bm-auth-lead {
@@ -292,8 +285,7 @@ async function onSignOut() {
 
 .bm-auth-alert {
   background-color: var(--bm-bg-canvas);
-  border: 1px solid var(--bm-border-strong);
-  border-radius: var(--bm-radius-md);
+  border-top: 1px solid var(--bm-border-strong);
   color: var(--bm-ink-primary);
   display: flex;
   flex-direction: column;
@@ -324,8 +316,7 @@ async function onSignOut() {
 
 .bm-auth-signed-in {
   background-color: var(--bm-bg-canvas);
-  border: 1px solid var(--bm-border-subtle);
-  border-radius: var(--bm-radius-md);
+  border-top: 1px solid var(--bm-border-subtle);
   display: flex;
   flex-direction: column;
   gap: var(--bm-space-4);
@@ -387,7 +378,19 @@ async function onSignOut() {
   color: var(--bm-ink-primary);
   font-family: var(--bm-font-sans);
   font-size: var(--bm-text-base);
+  min-height: 2.875rem;
   padding: var(--bm-space-3);
+  transition: border-color var(--bm-transition-fast), background-color var(--bm-transition-fast);
+}
+
+.bm-auth-field input:hover:not(:disabled) {
+  border-color: var(--bm-brand-primary);
+}
+
+.bm-auth-field input:disabled {
+  background-color: var(--bm-bg-canvas);
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .bm-auth-mock-actions {

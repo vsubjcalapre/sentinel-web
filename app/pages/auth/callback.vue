@@ -8,7 +8,7 @@ useHead({
 const route = useRoute()
 const auth = useAuthSession()
 
-const statusMessage = ref('Completing your Google Sign-In...')
+const statusMessage = ref('Completing your Google Sign-In\u2026')
 const callbackError = ref<string | null>(null)
 const isWorking = ref(true)
 
@@ -134,6 +134,8 @@ onMounted(() => {
 
 .bm-callback-title {
   font-size: 1.75rem;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .bm-callback-status {
