@@ -1,0 +1,171 @@
+<script setup lang="ts">
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+import type { ExactLocation } from '~/types/api'
+import { BAYBAY_CENTER } from '~/utils/observationSubmission'
+
+const props = withDefaults(
+  defineProps<{
+    latitude: number | null
+    longitude: number | null
+    defaultCenter?: ExactLocation
+    defaultZoom?: number
+  }>(),
+  {
+    defaultCenter: () => ({ ...BAYBAY_CENTER }),
+    defaultZoom: 12,
+  },
+)
+
+const emit = defineEmits<{
+  select: [location: ExactLocation]
+}>()
+
+const mapContainer = ref<HTMLElement | null>(null)
+let mapInstance: L.Map | null = null
+let markerInstance: L.Marker | null = null
+
+function roundCoord(value: number): number {
+  return Math.round(value * 1_000_000) / 1_000_000
+}
+
+function createPinIcon(): L.DivIcon {
+  return L.divIcon({
+    className: 'bm-map-pin-wrapper',
+    html: '<span class="bm-map-pin" aria-hidden="true"></span>',
+    iconSize: [24, 24],
+    iconAnchor: [12, 12],
+  })
+}
+
+function setOrMoveMarker(lat: number, lng: number, panToLocation = false) {
+  if (!mapInstance) return
+
+  if (!markerInstance) {
+    markerInstance = L.marker([lat, lng], {
+      draggable: true,
+      icon: createPinIcon(),
+    }).addTo(mapInstance)
+
+    markerInstance.on('dragend', () => {
+      if (!markerInstance) return
+      const pos = markerInstance.getLatLng()
+      emit('select', {
+        latitude: roundCoord(pos.lat),
+        longitude: roundCoord(pos.lng),
+      })
+    })
+  } else {
+    markerInstance.setLatLng([lat, lng])
+  }
+
+  if (panToLocation) {
+    mapInstance.panTo([lat, lng], { animate: true })
+  }
+}
+
+onMounted(() => {
+  if (!mapContainer.value) return
+
+  const initialLat = props.latitude ?? props.defaultCenter.latitude
+  const initialLng = props.longitude ?? props.defaultCenter.longitude
+
+  mapInstance = L.map(mapContainer.value, {
+    center: [initialLat, initialLng],
+    zoom: props.defaultZoom,
+    scrollWheelZoom: true,
+  })
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19,
+  }).addTo(mapInstance)
+
+  if (props.latitude !== null && props.longitude !== null) {
+    setOrMoveMarker(props.latitude, props.longitude, false)
+  }
+
+  mapInstance.on('click', (event: L.LeafletMouseEvent) => {
+    const latitude = roundCoord(event.latlng.lat)
+    const longitude = roundCoord(event.latlng.lng)
+    setOrMoveMarker(latitude, longitude, false)
+    emit('select', { latitude, longitude })
+  })
+})
+
+watch(
+  () => [props.latitude, props.longitude] as const,
+  ([lat, lng]) => {
+    if (!mapInstance) return
+    if (lat === null || lng === null) {
+      if (markerInstance) {
+        markerInstance.remove()
+        markerInstance = null
+      }
+      return
+    }
+    setOrMoveMarker(lat, lng, true)
+  },
+)
+
+onBeforeUnmount(() => {
+  if (mapInstance) {
+    mapInstance.remove()
+    mapInstance = null
+    markerInstance = null
+  }
+})
+</script>
+
+<template>
+  <div class="bm-map-picker">
+    <div
+      ref="mapContainer"
+      class="bm-map-picker__canvas"
+      role="application"
+      aria-label="Interactive Leyte map for selecting an Observation location. Click anywhere to place a pin."
+      data-testid="location-picker-map"
+    />
+    <p class="bm-map-picker__caption">
+      Click anywhere on the map to place your Observation pin, or drag the pin to adjust. Map tiles
+      are loaded from OpenStreetMap.
+    </p>
+  </div>
+</template>
+
+<style scoped>
+.bm-map-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-2);
+}
+
+.bm-map-picker__canvas {
+  border: 1px solid var(--bm-border-strong);
+  border-radius: var(--bm-radius-md);
+  height: 20rem;
+  overflow: hidden;
+  width: 100%;
+  z-index: 0;
+}
+
+.bm-map-picker__caption {
+  color: var(--bm-ink-muted);
+  font-size: var(--bm-text-xs);
+}
+
+:deep(.bm-map-pin-wrapper) {
+  background: transparent;
+  border: none;
+}
+
+:deep(.bm-map-pin) {
+  background-color: var(--bm-brand-primary);
+  border: 3px solid var(--bm-bg-surface);
+  border-radius: 9999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  display: block;
+  height: 1.25rem;
+  width: 1.25rem;
+}
+</style>

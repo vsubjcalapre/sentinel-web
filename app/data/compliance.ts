@@ -208,6 +208,15 @@ export const THIRD_PARTY_PROCESSORS: readonly ThirdPartyEntry[] = [
     notes: 'Public Visitors do not sign in and do not interact with Google Sign-In. Public registration is strictly Google-only.',
   },
   {
+    name: 'OpenStreetMap Foundation (Tile Servers)',
+    role: 'Interactive Map Raster Tiles for Leaflet location pickers and wildlife maps',
+    dataShared:
+      'Browser IP address and standard HTTP request headers sent when loading OpenStreetMap raster map tiles.',
+    status: 'active',
+    notes:
+      'No OpenStreetMap cookies or tracking scripts are set by BioMap Leyte. Tile requests occur only on pages displaying an interactive map (such as /submit).',
+  },
+  {
     name: 'Google LLC (Gemini 2.5 Flash)',
     role: 'AI-Assisted Species Suggestion (decision support only)',
     dataShared: 'Observation photo and notes submitted by signed-in Contributors for unverified species suggestions.',
