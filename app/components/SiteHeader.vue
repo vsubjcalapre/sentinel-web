@@ -3,11 +3,24 @@ import { COMPLIANCE_LINKS, COMPLIANCE_META } from '~/data/compliance'
 import { getAccountNavLink, getPrimaryNavLinks, isNavLinkActive } from '~/utils/navigation'
 
 const route = useRoute()
-const { role } = useAuthSession()
+const { role, isAuthenticated, signOut } = useAuthSession()
 const isMenuOpen = ref(false)
+const isSigningOut = ref(false)
 
 const primaryLinks = computed(() => getPrimaryNavLinks(role.value))
 const accountLink = computed(() => getAccountNavLink(role.value))
+
+async function onSignOut() {
+  if (isSigningOut.value) return
+  isSigningOut.value = true
+  isMenuOpen.value = false
+  try {
+    await signOut()
+    await navigateTo('/', { replace: true })
+  } finally {
+    isSigningOut.value = false
+  }
+}
 
 watch(
   () => route.path,
@@ -93,6 +106,17 @@ onBeforeUnmount(() => {
         >
           {{ accountLink.label }}
         </NuxtLink>
+
+        <button
+          v-if="isAuthenticated"
+          type="button"
+          class="bm-nav__signout"
+          :disabled="isSigningOut"
+          data-testid="nav-sign-out-btn"
+          @click="onSignOut"
+        >
+          Sign out
+        </button>
       </nav>
 
       <button
@@ -140,6 +164,17 @@ onBeforeUnmount(() => {
         >
           <span>{{ accountLink.label }}</span>
         </NuxtLink>
+
+        <button
+          v-if="isAuthenticated"
+          type="button"
+          class="bm-mobile-nav__link bm-mobile-nav__signout"
+          :disabled="isSigningOut"
+          data-testid="mobile-sign-out-btn"
+          @click="onSignOut"
+        >
+          <span>Sign out</span>
+        </button>
 
         <p class="bm-mobile-nav__section-label">Policies &amp; Privacy</p>
 
@@ -264,6 +299,42 @@ onBeforeUnmount(() => {
 .bm-nav__account--active {
   background-color: var(--bm-brand-primary);
   color: var(--bm-ink-inverse);
+}
+
+.bm-nav__signout {
+  background-color: transparent;
+  border: 1px solid var(--bm-border-subtle);
+  border-radius: var(--bm-radius-pill);
+  color: var(--bm-ink-secondary);
+  cursor: pointer;
+  font-family: var(--bm-font-sans);
+  font-size: var(--bm-text-sm);
+  font-weight: 500;
+  min-height: 2.5rem;
+  padding: var(--bm-space-2) var(--bm-space-4);
+  transition: background-color var(--bm-transition-fast), color var(--bm-transition-fast),
+    border-color var(--bm-transition-fast);
+  white-space: nowrap;
+}
+
+.bm-nav__signout:hover {
+  background-color: var(--bm-bg-nav-hover);
+  border-color: var(--bm-border-strong);
+  color: var(--bm-ink-primary);
+}
+
+.bm-nav__signout:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.bm-mobile-nav__signout {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--bm-font-sans);
+  text-align: left;
+  width: 100%;
 }
 
 .bm-menu-btn {

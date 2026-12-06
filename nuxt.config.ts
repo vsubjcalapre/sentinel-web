@@ -21,6 +21,10 @@ export default defineNuxtConfig({
       policyEffectiveDate: 'November 1, 2026',
       apiBaseUrl: '',
       apiMode: 'live',
+      appEnv: 'production',
+      enableTestPasswordAuth: false,
+      supabaseUrl: '',
+      supabaseAnonKey: '',
     },
   },
 

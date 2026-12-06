@@ -4,10 +4,34 @@ import { COMPLIANCE_LINKS, COMPLIANCE_META } from '~/data/compliance'
 useHead({
   title: 'Wildlife Observation & Privacy Center',
 })
+
+const route = useRoute()
+const dismissedNotice = ref(false)
+const showRestrictedNotice = computed(
+  () => !dismissedNotice.value && route.query?.notice === 'restricted',
+)
 </script>
 
 <template>
   <div class="bm-home">
+    <div
+      v-if="showRestrictedNotice"
+      class="bm-restricted-banner"
+      role="status"
+      data-testid="restricted-access-notice"
+    >
+      <div class="bm-container bm-restricted-banner__inner">
+        <p>Your account does not have permission to access that section.</p>
+        <button
+          type="button"
+          class="bm-restricted-banner__dismiss"
+          @click="dismissedNotice = true"
+        >
+          Dismiss
+        </button>
+      </div>
+    </div>
+
     <section class="bm-hero-band" aria-labelledby="hero-heading">
       <div class="bm-container bm-hero">
         <div class="bm-hero__copy">
@@ -117,6 +141,37 @@ useHead({
 .bm-home {
   display: flex;
   flex-direction: column;
+}
+
+.bm-restricted-banner {
+  background-color: var(--bm-brand-soft);
+  border-bottom: 1px solid var(--bm-border-subtle);
+  padding-block: var(--bm-space-3);
+}
+
+.bm-restricted-banner__inner {
+  align-items: center;
+  display: flex;
+  gap: var(--bm-space-4);
+  justify-content: space-between;
+}
+
+.bm-restricted-banner__inner p {
+  color: var(--bm-ink-primary);
+  font-size: var(--bm-text-sm);
+  font-weight: 500;
+}
+
+.bm-restricted-banner__dismiss {
+  background: transparent;
+  border: 1px solid var(--bm-border-strong);
+  border-radius: var(--bm-radius-pill);
+  color: var(--bm-ink-primary);
+  cursor: pointer;
+  font-family: var(--bm-font-sans);
+  font-size: var(--bm-text-xs);
+  font-weight: 600;
+  padding: var(--bm-space-1) var(--bm-space-3);
 }
 
 .bm-hero-band {

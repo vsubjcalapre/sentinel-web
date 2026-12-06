@@ -52,6 +52,12 @@ const mockSavePreferences = vi.fn(async (preferences: boolean) => {
   mockIsModalOpen.value = false
 })
 
+const mockSignOut = vi.fn(async () => {
+  mockUser.value = null
+  mockAccessToken.value = null
+})
+const mockNavigateTo = vi.fn(async () => {})
+
 // Provide Nuxt auto-imports in Vitest component tests
 Object.assign(globalThis, {
   ref,
@@ -61,12 +67,14 @@ Object.assign(globalThis, {
   onBeforeUnmount,
   definePageMeta: vi.fn(),
   useHead: vi.fn(),
-  useRoute: () => ({ path: '/privacy' }),
+  navigateTo: mockNavigateTo,
+  useRoute: () => ({ path: '/privacy', query: {} }),
   useAuthSession: () => ({
     user: mockUser,
     accessToken: mockAccessToken,
     role: mockRole,
     isAuthenticated: mockIsAuthenticated,
+    signOut: mockSignOut,
     setSession: (nextUser: UserProfile, token: string) => {
       mockUser.value = nextUser
       mockAccessToken.value = token
@@ -161,6 +169,28 @@ describe('shell, cookie consent UI, and data deletion page', () => {
     const adminNav = getDesktopNavHrefs()
     expect(adminNav).toContain('/review')
     expect(adminNav).toContain('/reports')
+  })
+
+  it('SiteHeader shows Sign out when authenticated and clears session safely', async () => {
+    mockUser.value = {
+      displayName: 'Elena Santos',
+      role: 'contributor',
+      attributionPreference: 'display_name',
+      consentPolicyVersion: '1.0',
+      consentRecordedAt: '2026-11-10T08:00:00Z',
+    }
+    mockAccessToken.value = 'mock-contributor'
+
+    const wrapper = mount(SiteHeader, {
+      global: { stubs: { NuxtLink: NuxtLinkStub } },
+    })
+
+    const signOutBtn = wrapper.find('[data-testid="nav-sign-out-btn"]')
+    expect(signOutBtn.exists()).toBe(true)
+
+    await signOutBtn.trigger('click')
+    expect(mockSignOut).toHaveBeenCalledTimes(1)
+    expect(mockNavigateTo).toHaveBeenCalledWith('/', { replace: true })
   })
 
   it('HomePage renders Explore CTA and all four compliance policy links', () => {

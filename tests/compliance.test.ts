@@ -29,16 +29,32 @@ describe('compliance inventory & disclosures', () => {
     ])
   })
 
-  it('documents the active browser storage key used by cookieConsent.ts', () => {
+  it('documents the active browser storage keys for cookieConsent.ts and Supabase Auth PKCE', () => {
     const consentEntry = BROWSER_STORAGE_INVENTORY.find(
       (entry) => entry.key === COOKIE_CONSENT_STORAGE_KEY,
     )
     expect(consentEntry).toBeDefined()
     expect(consentEntry?.status).toBe('active')
     expect(consentEntry?.mechanism).toBe('localStorage')
+
+    const authTokenEntry = BROWSER_STORAGE_INVENTORY.find(
+      (entry) => entry.key === 'sb-<project-ref>-auth-token',
+    )
+    expect(authTokenEntry).toBeDefined()
+    expect(authTokenEntry?.status).toBe('active')
+    expect(authTokenEntry?.mechanism).toBe('localStorage')
+    expect(authTokenEntry?.category).toBe('Strictly Necessary')
+
+    const pkceVerifierEntry = BROWSER_STORAGE_INVENTORY.find(
+      (entry) => entry.key === 'sb-<project-ref>-auth-token-code-verifier',
+    )
+    expect(pkceVerifierEntry).toBeDefined()
+    expect(pkceVerifierEntry?.status).toBe('active')
+    expect(pkceVerifierEntry?.mechanism).toBe('localStorage')
+    expect(pkceVerifierEntry?.category).toBe('Strictly Necessary')
   })
 
-  it('discloses Vercel (active) plus planned Supabase, Google Sign-In, and Gemini 2.5 Flash', () => {
+  it('discloses Vercel, Supabase, and Google Sign-In as active plus planned Gemini 2.5 Flash', () => {
     const names = THIRD_PARTY_PROCESSORS.map((tp) => tp.name)
     expect(names).toContain('Vercel Inc.')
     expect(names).toContain('Supabase Inc.')
@@ -46,7 +62,14 @@ describe('compliance inventory & disclosures', () => {
     expect(names.some((n) => n.includes('Gemini 2.5 Flash'))).toBe(true)
 
     const vercel = THIRD_PARTY_PROCESSORS.find((tp) => tp.name === 'Vercel Inc.')
+    const supabase = THIRD_PARTY_PROCESSORS.find((tp) => tp.name === 'Supabase Inc.')
+    const googleAuth = THIRD_PARTY_PROCESSORS.find((tp) => tp.name.includes('Google Sign-In'))
+    const gemini = THIRD_PARTY_PROCESSORS.find((tp) => tp.name.includes('Gemini 2.5 Flash'))
+
     expect(vercel?.status).toBe('active')
+    expect(supabase?.status).toBe('active')
+    expect(googleAuth?.status).toBe('active')
+    expect(gemini?.status).toBe('planned')
   })
 
   it('documents server-recorded tables and erasure outcomes accurately', () => {

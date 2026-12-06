@@ -103,12 +103,21 @@ export const BROWSER_STORAGE_INVENTORY: readonly BrowserStorageEntry[] = [
   },
   {
     key: 'sb-<project-ref>-auth-token',
-    mechanism: 'HTTP Cookie / Session Storage',
+    mechanism: 'localStorage',
     category: 'Strictly Necessary',
-    status: 'planned',
+    status: 'active',
     purpose:
-      'Used by Supabase Auth after Google Sign-In launches to maintain your authenticated Contributor, Reviewer, or Administrator session and attach bearer tokens to API requests.',
-    retention: 'Session-bound; cleared on sign-out or token expiration.',
+      'Used by Supabase Auth after Google Sign-In (PKCE) to maintain your authenticated Contributor, Reviewer, or Administrator session and attach Bearer JWTs to BioMap Leyte API requests.',
+    retention: 'Session-bound; cleared immediately on sign-out or token expiration.',
+  },
+  {
+    key: 'sb-<project-ref>-auth-token-code-verifier',
+    mechanism: 'localStorage',
+    category: 'Strictly Necessary',
+    status: 'active',
+    purpose:
+      'Temporary PKCE code verifier written by Supabase Auth during the Google Sign-In redirect handshake to protect the OAuth callback exchange.',
+    retention: 'Transient; removed automatically when /auth/callback completes the code exchange.',
   },
 ] as const
 
@@ -186,17 +195,17 @@ export const THIRD_PARTY_PROCESSORS: readonly ThirdPartyEntry[] = [
   },
   {
     name: 'Supabase Inc.',
-    role: 'Managed PostgreSQL (PostGIS + RLS), Auth, and Private Object Storage',
-    dataShared: 'Account profiles, Contributor Consent records, wildlife Observations, stripped photos, and Audit Logs.',
-    status: 'planned',
-    notes: 'Referenced in sentinel-api configuration; not yet connected to sentinel-web.',
+    role: 'Managed Auth (PKCE + Bearer JWTs), PostgreSQL (PostGIS + RLS), and Private Object Storage',
+    dataShared: 'OAuth session tokens and account identity now; account profiles, Contributor Consent records, wildlife Observations, stripped photos, and Audit Logs as API endpoints connect.',
+    status: 'active',
+    notes: 'Client-side Supabase Auth is active for sign-in; database and private object storage tables activate as sentinel-api endpoints launch.',
   },
   {
     name: 'Google LLC (Google Sign-In / OAuth)',
     role: 'Identity Provider for Contributor, Reviewer, and Administrator sign-in',
-    dataShared: 'OAuth authentication tokens, email address (kept in Auth only), and Google given name for initial display_name.',
-    status: 'planned',
-    notes: 'Public Visitors do not sign in and do not interact with Google Sign-In.',
+    dataShared: 'OAuth authentication tokens, email address (kept in Supabase Auth only), and Google given name for initial display_name.',
+    status: 'active',
+    notes: 'Public Visitors do not sign in and do not interact with Google Sign-In. Public registration is strictly Google-only.',
   },
   {
     name: 'Google LLC (Gemini 2.5 Flash)',

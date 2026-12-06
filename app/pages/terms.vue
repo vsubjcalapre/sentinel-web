@@ -26,7 +26,7 @@ useHead({
     <section>
       <h2>2. Accounts &amp; Contributor Consent</h2>
       <p>
-        When Contributor sign-in launches, public registration will use Google Sign-In only. Before
+        Public registration uses Google Sign-In via Supabase Auth only. Before
         submitting any wildlife Observation, every Contributor must provide explicit
         <strong>Contributor Consent</strong> by accepting the current Privacy Notice version and the
         {{ COMPLIANCE_META.contentLicense }} license, and choosing a display name and public
