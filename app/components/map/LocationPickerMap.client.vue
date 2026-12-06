@@ -2,12 +2,11 @@
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { ExactLocation } from '~/types/api'
-import { BAYBAY_CENTER } from '~/utils/observationSubmission'
+import { BAYBAY_CENTER, roundCoord, validateCoordinates } from '~/utils/observationSubmission'
 
 const props = withDefaults(
   defineProps<{
-    latitude: number | null
-    longitude: number | null
+    location: ExactLocation | null
     defaultCenter?: ExactLocation
     defaultZoom?: number
   }>(),
@@ -25,8 +24,9 @@ const mapContainer = ref<HTMLElement | null>(null)
 let mapInstance: L.Map | null = null
 let markerInstance: L.Marker | null = null
 
-function roundCoord(value: number): number {
-  return Math.round(value * 1_000_000) / 1_000_000
+function getValidLocation(loc: ExactLocation | null): ExactLocation | null {
+  if (!loc) return null
+  return validateCoordinates(loc.latitude, loc.longitude).valid ? loc : null
 }
 
 function createPinIcon(): L.DivIcon {
@@ -67,8 +67,9 @@ function setOrMoveMarker(lat: number, lng: number, panToLocation = false) {
 onMounted(() => {
   if (!mapContainer.value) return
 
-  const initialLat = props.latitude ?? props.defaultCenter.latitude
-  const initialLng = props.longitude ?? props.defaultCenter.longitude
+  const initialValid = getValidLocation(props.location)
+  const initialLat = initialValid?.latitude ?? props.defaultCenter.latitude
+  const initialLng = initialValid?.longitude ?? props.defaultCenter.longitude
 
   mapInstance = L.map(mapContainer.value, {
     center: [initialLat, initialLng],
@@ -81,8 +82,8 @@ onMounted(() => {
     maxZoom: 19,
   }).addTo(mapInstance)
 
-  if (props.latitude !== null && props.longitude !== null) {
-    setOrMoveMarker(props.latitude, props.longitude, false)
+  if (initialValid) {
+    setOrMoveMarker(initialValid.latitude, initialValid.longitude, false)
   }
 
   mapInstance.on('click', (event: L.LeafletMouseEvent) => {
@@ -94,17 +95,18 @@ onMounted(() => {
 })
 
 watch(
-  () => [props.latitude, props.longitude] as const,
-  ([lat, lng]) => {
+  () => props.location,
+  (nextLocation) => {
     if (!mapInstance) return
-    if (lat === null || lng === null) {
+    const valid = getValidLocation(nextLocation)
+    if (!valid) {
       if (markerInstance) {
         markerInstance.remove()
         markerInstance = null
       }
       return
     }
-    setOrMoveMarker(lat, lng, true)
+    setOrMoveMarker(valid.latitude, valid.longitude, true)
   },
 )
 

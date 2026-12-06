@@ -13,6 +13,7 @@ import type {
   UserProfile,
 } from '~/types/api'
 import type { ApiTransport, MockTransportResponse, ResolvedApiRequest } from '~/utils/apiClient'
+import { ALLOWED_PHOTO_MIME_TYPES, MAX_PHOTO_SIZE_BYTES } from '~/utils/observationSubmission'
 
 function envelope<T>(
   status: number,
@@ -363,14 +364,16 @@ export const mockApiTransport: ApiTransport = (request) => {
     const auth = requireMockAuth(request)
     if ('error' in auth) return auth.error
     const payload = (body && typeof body === 'object' ? body : {}) as Partial<UploadSignedUrlRequest>
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
-    if (!payload.fileType || !allowedTypes.includes(payload.fileType)) {
+    if (
+      !payload.fileType ||
+      !(ALLOWED_PHOTO_MIME_TYPES as readonly string[]).includes(payload.fileType)
+    ) {
       return envelope(400, null, 'BAD_REQUEST', 'Only JPEG, PNG, and WebP photos are supported.')
     }
     if (typeof payload.fileSize !== 'number' || payload.fileSize <= 0) {
       return envelope(400, null, 'BAD_REQUEST', 'Photo file size must be greater than zero.')
     }
-    if (payload.fileSize > 10 * 1024 * 1024) {
+    if (payload.fileSize > MAX_PHOTO_SIZE_BYTES) {
       return envelope(413, null, 'PAYLOAD_TOO_LARGE', 'Each photo must be 10 MB or smaller.')
     }
     const mediaId =

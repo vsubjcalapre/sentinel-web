@@ -14,11 +14,13 @@ import {
   WILDLIFE_CATEGORY_OPTIONS,
   createClientObservationUuid,
   describeAiAnalysisStatus,
-  formatFileSizeMb,
+  formatFileSize,
   getLocalTodayIsoDate,
   mapGeolocationError,
   parseCoordinateInput,
   resolveEffectiveSensitivity,
+  revokePhotoPreviews,
+  roundCoord,
   uploadObservationPhotos,
   validateCoordinates,
   validateObservationForm,
@@ -84,6 +86,13 @@ const effectiveSensitivity = computed(() =>
 
 const coordinateState = computed(() => validateCoordinates(latitude.value, longitude.value))
 
+const validMapLocation = computed<ExactLocation | null>(() => {
+  if (!coordinateState.value.valid || latitude.value === null || longitude.value === null) {
+    return null
+  }
+  return { latitude: latitude.value, longitude: longitude.value }
+})
+
 const aiDisplay = computed(() =>
   submittedObservation.value
     ? describeAiAnalysisStatus(submittedObservation.value.aiAnalysis)
@@ -137,8 +146,8 @@ function onRequestBrowserGps() {
   navigator.geolocation.getCurrentPosition(
     (position) => {
       isLocatingGps.value = false
-      const lat = Math.round(position.coords.latitude * 1_000_000) / 1_000_000
-      const lng = Math.round(position.coords.longitude * 1_000_000) / 1_000_000
+      const lat = roundCoord(position.coords.latitude)
+      const lng = roundCoord(position.coords.longitude)
       const accuracy = Number.isFinite(position.coords.accuracy)
         ? Math.round(position.coords.accuracy)
         : null
@@ -215,8 +224,8 @@ function removePhoto(localId: string) {
   const index = photos.value.findIndex((item) => item.localId === localId)
   if (index === -1) return
   const [removed] = photos.value.splice(index, 1)
-  if (removed?.previewUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-    URL.revokeObjectURL(removed.previewUrl)
+  if (removed) {
+    revokePhotoPreviews([removed])
   }
 }
 
@@ -312,11 +321,7 @@ async function onSubmitObservation() {
 }
 
 function resetForAnotherObservation() {
-  for (const item of photos.value) {
-    if (item.previewUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-      URL.revokeObjectURL(item.previewUrl)
-    }
-  }
+  revokePhotoPreviews(photos.value)
   clientUuid.value = createClientObservationUuid()
   latitude.value = null
   longitude.value = null
@@ -345,11 +350,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  for (const item of photos.value) {
-    if (item.previewUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-      URL.revokeObjectURL(item.previewUrl)
-    }
-  }
+  revokePhotoPreviews(photos.value)
 })
 </script>
 
@@ -360,14 +361,31 @@ onBeforeUnmount(() => {
         <p class="bm-submit-eyebrow">Contributor Submission</p>
         <h1 id="submit-page-heading" class="bm-submit-title">Submit an Observation</h1>
         <p class="bm-submit-lead">
-          Record a Leyte wildlife sighting for human Reviewer verification. Photos have EXIF and GPS
-          metadata stripped on the server, and Sensitive Records publish only a ~5 km grid location.
+          Record a Leyte wildlife Observation for human Reviewer verification. Photos have EXIF and
+          GPS metadata stripped on the server, and Sensitive Records publish only a ~5 km grid
+          location.
         </p>
       </header>
 
       <div v-if="!auth.isHydrated.value" class="bm-card" data-testid="submit-hydrating">
         <p>Checking your Contributor session…</p>
       </div>
+
+      <section
+        v-else-if="!auth.isAuthenticated.value"
+        class="bm-card bm-submit-auth-required"
+        data-testid="submit-auth-required"
+      >
+        <h2 class="bm-form-section__title">Sign in required</h2>
+        <p>
+          You must be signed in as a Contributor to submit an Observation.
+        </p>
+        <div>
+          <NuxtLink to="/sign-in?redirect=/submit" class="bm-btn bm-btn--primary">
+            Sign in to continue
+          </NuxtLink>
+        </div>
+      </section>
 
       <SubmitContributorConsentGate
         v-else-if="auth.needsConsent.value"
@@ -516,7 +534,7 @@ onBeforeUnmount(() => {
               <div class="bm-photo-item__meta">
                 <p class="bm-photo-item__name">{{ item.file.name }}</p>
                 <p class="bm-photo-item__size">
-                  {{ formatFileSizeMb(item.file.size) }}
+                  {{ formatFileSize(item.file.size) }}
                   <span
                     v-if="item.uploadStatus === 'uploaded'"
                     class="bm-badge bm-badge--active"
@@ -619,8 +637,7 @@ onBeforeUnmount(() => {
           <div v-else-if="locationMode === 'map'" class="bm-location-panel" data-testid="location-panel-map">
             <ClientOnly>
               <MapLocationPickerMap
-                :latitude="latitude"
-                :longitude="longitude"
+                :location="validMapLocation"
                 :default-center="BAYBAY_CENTER"
                 @select="onMapSelect"
               />
@@ -1218,6 +1235,13 @@ onBeforeUnmount(() => {
   flex: 1;
   font-size: var(--bm-text-xs);
   min-width: 14rem;
+}
+
+.bm-submit-auth-required {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-3);
+  align-items: flex-start;
 }
 
 .bm-submit-confirmation {

@@ -110,14 +110,33 @@ export function validatePhotoFile(file: Pick<File, 'name' | 'type' | 'size'>): s
   return null
 }
 
-export function formatFileSizeMb(bytes: number): string {
+export function roundCoord(value: number): number {
+  return Math.round(value * 1_000_000) / 1_000_000
+}
+
+export function revokePhotoPreviews(
+  items: readonly Pick<PendingPhotoItem, 'previewUrl'>[],
+): void {
+  if (typeof URL === 'undefined' || typeof URL.revokeObjectURL !== 'function') return
+  for (const item of items) {
+    if (item.previewUrl) {
+      URL.revokeObjectURL(item.previewUrl)
+    }
+  }
+}
+
+export function formatFileSize(bytes: number): string {
   if (bytes < 1024 * 1024) {
     return `${Math.max(1, Math.round(bytes / 1024))} KB`
   }
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-export function parseCoordinateInput(raw: string): number | null {
+export function parseCoordinateInput(raw: string | number | null | undefined): number | null {
+  if (raw === null || raw === undefined) return null
+  if (typeof raw === 'number') {
+    return Number.isFinite(raw) ? raw : null
+  }
   const trimmed = raw.trim()
   if (!trimmed) return null
   const parsed = Number(trimmed)
