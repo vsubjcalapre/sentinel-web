@@ -19,11 +19,11 @@ const currentDoc = computed(
     <main class="bm-main">
       <section class="bm-doc-hero">
         <div class="bm-container bm-doc-hero__inner">
-          <p class="bm-eyebrow">{{ COMPLIANCE_META.appName }} &middot; Public Information</p>
           <h1 class="bm-doc-hero__title">{{ currentDoc?.label }}</h1>
           <p class="bm-doc-hero__subtitle">
-            Effective {{ COMPLIANCE_META.policyEffectiveDate }} &middot; Version
-            {{ COMPLIANCE_META.policyVersion }} &middot; Operated by {{ COMPLIANCE_META.operatorName }}
+            <span>Effective {{ COMPLIANCE_META.policyEffectiveDate }}</span>
+            <span>Version {{ COMPLIANCE_META.policyVersion }}</span>
+            <span>Operated by {{ COMPLIANCE_META.operatorName }}</span>
           </p>
         </div>
       </section>
@@ -31,7 +31,7 @@ const currentDoc = computed(
       <section class="bm-doc-body">
         <div class="bm-container bm-compliance-grid">
           <aside class="bm-compliance-sidebar" aria-label="Legal documents">
-            <p class="bm-eyebrow">Policies</p>
+            <p class="bm-compliance-sidebar__label">Policies</p>
             <ul class="bm-compliance-nav">
               <li v-for="item in COMPLIANCE_LINKS" :key="item.to">
                 <NuxtLink
@@ -97,7 +97,10 @@ const currentDoc = computed(
 
 .bm-doc-hero__subtitle {
   color: var(--bm-ink-muted);
+  display: flex;
+  flex-wrap: wrap;
   font-size: var(--bm-text-sm);
+  gap: var(--bm-space-2) var(--bm-space-5);
 }
 
 .bm-doc-body {
@@ -120,6 +123,12 @@ const currentDoc = computed(
   top: calc(var(--bm-nav-height) + var(--bm-space-6));
 }
 
+.bm-compliance-sidebar__label {
+  color: var(--bm-brand-primary);
+  font-size: var(--bm-text-sm);
+  font-weight: 600;
+}
+
 .bm-compliance-nav {
   display: flex;
   flex-direction: column;
@@ -135,7 +144,7 @@ const currentDoc = computed(
   display: block;
   font-size: var(--bm-text-sm);
   font-weight: 500;
-  padding: 0.5rem 0.9rem;
+  padding: var(--bm-space-2) var(--bm-space-4);
   text-decoration: none;
   transition: background-color var(--bm-transition-fast), color var(--bm-transition-fast);
 }

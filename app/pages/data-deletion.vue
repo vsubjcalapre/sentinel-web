@@ -59,7 +59,7 @@ const copyTemplate = async () => {
             class="bm-btn bm-btn--primary"
             data-testid="deletion-mailto-btn"
           >
-            Request Data Deletion via Email
+            Email deletion request
           </a>
           <button
             type="button"
@@ -67,7 +67,7 @@ const copyTemplate = async () => {
             data-testid="deletion-copy-template"
             @click="copyTemplate"
           >
-            {{ copied ? 'Template Copied' : 'Copy Email Template' }}
+            {{ copied ? 'Copied' : 'Copy template' }}
           </button>
         </div>
       </div>
@@ -138,6 +138,10 @@ const copyTemplate = async () => {
   flex-wrap: wrap;
   gap: var(--bm-space-3);
   margin-top: var(--bm-space-4);
+}
+
+.bm-deletion-actions .bm-btn {
+  white-space: nowrap;
 }
 
 .bm-template-box {

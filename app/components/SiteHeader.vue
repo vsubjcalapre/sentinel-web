@@ -130,7 +130,6 @@ onBeforeUnmount(() => {
           @click="isMenuOpen = false"
         >
           <span>{{ item.label }}</span>
-          <span class="bm-mobile-nav__arrow" aria-hidden="true">&rarr;</span>
         </NuxtLink>
 
         <NuxtLink
@@ -140,7 +139,6 @@ onBeforeUnmount(() => {
           @click="isMenuOpen = false"
         >
           <span>{{ accountLink.label }}</span>
-          <span class="bm-mobile-nav__arrow" aria-hidden="true">&rarr;</span>
         </NuxtLink>
 
         <p class="bm-mobile-nav__section-label">Policies &amp; Privacy</p>
@@ -154,7 +152,6 @@ onBeforeUnmount(() => {
           @click="isMenuOpen = false"
         >
           <span>{{ item.label }}</span>
-          <span class="bm-mobile-nav__arrow" aria-hidden="true">&rarr;</span>
         </NuxtLink>
       </div>
     </nav>
@@ -163,9 +160,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .bm-header {
-  background-color: rgba(244, 244, 238, 0.92);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(22, 45, 38, 0.06);
+  background-color: var(--bm-bg-canvas);
+  border-bottom: 1px solid var(--bm-border-hairline);
   position: sticky;
   top: 0;
   z-index: var(--bm-z-header);
@@ -225,13 +221,14 @@ onBeforeUnmount(() => {
   color: var(--bm-ink-secondary);
   font-size: var(--bm-text-sm);
   font-weight: 500;
-  padding: 0.45rem 0.9rem;
+  padding: var(--bm-space-2) var(--bm-space-4);
   text-decoration: none;
   transition: background-color var(--bm-transition-fast), color var(--bm-transition-fast);
+  white-space: nowrap;
 }
 
 .bm-nav__link:hover {
-  background-color: rgba(22, 59, 48, 0.06);
+  background-color: var(--bm-bg-nav-hover);
   color: var(--bm-ink-primary);
 }
 
@@ -288,6 +285,16 @@ onBeforeUnmount(() => {
   border-color: var(--bm-border-strong);
 }
 
+.bm-menu-btn:active {
+  transform: translateY(1px);
+}
+
+.bm-menu-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
 .bm-mobile-nav {
   background-color: var(--bm-bg-surface);
   border-top: 1px solid var(--bm-border-subtle);
@@ -303,12 +310,10 @@ onBeforeUnmount(() => {
 
 .bm-mobile-nav__section-label {
   color: var(--bm-ink-muted);
-  font-size: var(--bm-text-xs);
+  font-size: var(--bm-text-sm);
   font-weight: 600;
-  letter-spacing: 0.06em;
   margin: var(--bm-space-3) 0 var(--bm-space-1);
   padding-inline: var(--bm-space-4);
-  text-transform: uppercase;
 }
 
 .bm-mobile-nav__link {
@@ -333,11 +338,6 @@ onBeforeUnmount(() => {
   background-color: var(--bm-brand-soft);
   color: var(--bm-brand-primary);
   font-weight: 600;
-}
-
-.bm-mobile-nav__arrow {
-  font-size: var(--bm-text-sm);
-  opacity: 0.7;
 }
 
 @media (max-width: 768px) {

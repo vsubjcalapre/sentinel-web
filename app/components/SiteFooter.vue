@@ -84,11 +84,9 @@ const { openModal } = useCookieConsent()
 
 .bm-footer__heading {
   color: var(--bm-brand-primary);
-  font-size: var(--bm-text-xs);
-  font-weight: 700;
-  letter-spacing: 0.11em;
+  font-size: var(--bm-text-sm);
+  font-weight: 600;
   margin-bottom: var(--bm-space-3);
-  text-transform: uppercase;
 }
 
 .bm-footer__list {
@@ -120,6 +118,15 @@ const { openModal } = useCookieConsent()
 .bm-footer__manage-btn:hover {
   color: var(--bm-brand-primary);
   text-decoration-color: var(--bm-brand-primary);
+}
+
+.bm-footer__manage-btn:active {
+  opacity: 0.75;
+}
+
+.bm-footer__manage-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .bm-footer__bar {
