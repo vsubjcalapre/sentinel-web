@@ -61,7 +61,7 @@ _Avoid_: Full wipe, account deactivation
 ### Review & Classification
 
 **Taxon**:
-A curated organism classification in BioMap Leyte's reference list that a Reviewer links to an Observation.
+A curated organism classification in BioMap Leyte's reference list that a Contributor may suggest on submission and a Reviewer confirms on an Observation.
 _Avoid_: Species tag, category label
 
 **Claimed Name**:

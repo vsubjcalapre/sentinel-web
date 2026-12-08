@@ -54,21 +54,24 @@ describe('compliance inventory & disclosures', () => {
     expect(pkceVerifierEntry?.category).toBe('Strictly Necessary')
   })
 
-  it('discloses Vercel, Supabase, and Google Sign-In as active plus planned Gemini 2.5 Flash', () => {
+  it('discloses Vercel, Supabase, Google Sign-In, and OpenStreetMap as active plus planned Gemini 2.5 Flash', () => {
     const names = THIRD_PARTY_PROCESSORS.map((tp) => tp.name)
     expect(names).toContain('Vercel Inc.')
     expect(names).toContain('Supabase Inc.')
     expect(names.some((n) => n.includes('Google Sign-In'))).toBe(true)
+    expect(names.some((n) => n.includes('OpenStreetMap'))).toBe(true)
     expect(names.some((n) => n.includes('Gemini 2.5 Flash'))).toBe(true)
 
     const vercel = THIRD_PARTY_PROCESSORS.find((tp) => tp.name === 'Vercel Inc.')
     const supabase = THIRD_PARTY_PROCESSORS.find((tp) => tp.name === 'Supabase Inc.')
     const googleAuth = THIRD_PARTY_PROCESSORS.find((tp) => tp.name.includes('Google Sign-In'))
+    const osm = THIRD_PARTY_PROCESSORS.find((tp) => tp.name.includes('OpenStreetMap'))
     const gemini = THIRD_PARTY_PROCESSORS.find((tp) => tp.name.includes('Gemini 2.5 Flash'))
 
     expect(vercel?.status).toBe('active')
     expect(supabase?.status).toBe('active')
     expect(googleAuth?.status).toBe('active')
+    expect(osm?.status).toBe('active')
     expect(gemini?.status).toBe('planned')
   })
 

@@ -1,15 +1,19 @@
 import type {
   ApiEnvelope,
   ContributorObservation,
+  CreateObservationRequest,
   HealthData,
   OperationCode,
   PublicObservationDetail,
   ReportSummary,
   ReviewQueueItem,
   TaxonSummary,
+  UploadSignedUrlRequest,
+  UploadSignedUrlResponse,
   UserProfile,
 } from '~/types/api'
 import type { ApiTransport, MockTransportResponse, ResolvedApiRequest } from '~/utils/apiClient'
+import { ALLOWED_PHOTO_MIME_TYPES, MAX_PHOTO_SIZE_BYTES } from '~/utils/observationSubmission'
 
 function envelope<T>(
   status: number,
@@ -193,28 +197,84 @@ const MOCK_PROFILES_BY_TOKEN: Record<string, UserProfile> = {
   },
 }
 
-function resolveMockProfile(request: ResolvedApiRequest): UserProfile | null {
+const mockProfilesBySubject = new Map<string, UserProfile>()
+
+function decodeJwtPayload(token: string): Record<string, unknown> | null {
+  const parts = token.split('.')
+  if (parts.length !== 3 || !parts[1]) return null
+  try {
+    if (typeof atob !== 'function') return null
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/')
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=')
+    const json = decodeURIComponent(
+      Array.from(atob(padded))
+        .map((c) => `%${c.charCodeAt(0).toString(16).padStart(2, '0')}`)
+        .join(''),
+    )
+    const parsed = JSON.parse(json) as unknown
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null
+  } catch {
+    return null
+  }
+}
+
+function resolveMockProfile(request: ResolvedApiRequest): { key: string; profile: UserProfile } | null {
   const authHeader = request.headers.Authorization
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return null
   }
   const token = authHeader.slice('Bearer '.length).trim()
   if (!token) return null
-  return MOCK_PROFILES_BY_TOKEN[token] ?? null
+
+  const staticProfile = MOCK_PROFILES_BY_TOKEN[token]
+  if (staticProfile) {
+    return { key: token, profile: mockProfilesBySubject.get(token) ?? staticProfile }
+  }
+
+  const jwtPayload = decodeJwtPayload(token)
+  if (!jwtPayload || typeof jwtPayload.sub !== 'string' || !jwtPayload.sub.trim()) {
+    return null
+  }
+
+  const subjectKey = `jwt:${jwtPayload.sub}`
+  const existing = mockProfilesBySubject.get(subjectKey)
+  if (existing) {
+    return { key: subjectKey, profile: existing }
+  }
+
+  const metadata =
+    jwtPayload.user_metadata && typeof jwtPayload.user_metadata === 'object'
+      ? (jwtPayload.user_metadata as Record<string, unknown>)
+      : {}
+  const candidateName =
+    (typeof metadata.given_name === 'string' && metadata.given_name.trim()) ||
+    (typeof metadata.full_name === 'string' && metadata.full_name.trim()) ||
+    (typeof metadata.name === 'string' && metadata.name.trim()) ||
+    'Contributor'
+
+  const created: UserProfile = {
+    displayName: candidateName,
+    role: 'contributor',
+    attributionPreference: 'display_name',
+    consentPolicyVersion: null,
+    consentRecordedAt: null,
+  }
+  mockProfilesBySubject.set(subjectKey, created)
+  return { key: subjectKey, profile: created }
 }
 
 function requireMockAuth(
   request: ResolvedApiRequest,
   allowedRoles?: readonly UserProfile['role'][],
-): { profile: UserProfile } | { error: MockTransportResponse } {
-  const profile = resolveMockProfile(request)
-  if (!profile) {
+): { key: string; profile: UserProfile } | { error: MockTransportResponse } {
+  const resolved = resolveMockProfile(request)
+  if (!resolved) {
     return { error: envelope(401, null, 'AUTH_REQUIRED', 'Authentication is required.') }
   }
-  if (allowedRoles && !allowedRoles.includes(profile.role)) {
+  if (allowedRoles && !allowedRoles.includes(resolved.profile.role)) {
     return { error: envelope(403, null, 'FORBIDDEN', 'This action is not allowed.') }
   }
-  return { profile }
+  return resolved
 }
 
 export const mockApiTransport: ApiTransport = (request) => {
@@ -266,6 +326,9 @@ export const mockApiTransport: ApiTransport = (request) => {
         ? { attributionPreference: patch.attributionPreference }
         : {}),
     }
+    if (auth.key.startsWith('jwt:')) {
+      mockProfilesBySubject.set(auth.key, updated)
+    }
     return envelope(200, updated, 'PROFILE_UPDATED', 'Profile updated.')
   }
 
@@ -278,7 +341,10 @@ export const mockApiTransport: ApiTransport = (request) => {
       displayName: payload.displayName ?? auth.profile.displayName,
       attributionPreference: payload.attributionPreference ?? auth.profile.attributionPreference,
       consentPolicyVersion: payload.consentPolicyVersion ?? '1.0',
-      consentRecordedAt: '2026-12-06T00:00:00Z',
+      consentRecordedAt: new Date().toISOString(),
+    }
+    if (auth.key.startsWith('jwt:')) {
+      mockProfilesBySubject.set(auth.key, updated)
     }
     return envelope(200, updated, 'CONSENT_RECORDED', 'Contributor Consent recorded.')
   }
@@ -294,18 +360,54 @@ export const mockApiTransport: ApiTransport = (request) => {
     )
   }
 
+  if (method === 'POST' && path === '/v1/uploads') {
+    const auth = requireMockAuth(request)
+    if ('error' in auth) return auth.error
+    const payload = (body && typeof body === 'object' ? body : {}) as Partial<UploadSignedUrlRequest>
+    if (
+      !payload.fileType ||
+      !(ALLOWED_PHOTO_MIME_TYPES as readonly string[]).includes(payload.fileType)
+    ) {
+      return envelope(400, null, 'BAD_REQUEST', 'Only JPEG, PNG, and WebP photos are supported.')
+    }
+    if (typeof payload.fileSize !== 'number' || payload.fileSize <= 0) {
+      return envelope(400, null, 'BAD_REQUEST', 'Photo file size must be greater than zero.')
+    }
+    if (payload.fileSize > MAX_PHOTO_SIZE_BYTES) {
+      return envelope(413, null, 'PAYLOAD_TOO_LARGE', 'Each photo must be 10 MB or smaller.')
+    }
+    const mediaId =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `mock-media-${Date.now()}`
+    const data: UploadSignedUrlResponse = {
+      mediaId,
+      uploadUrl: `mock://storage/observations/${mediaId}`,
+      storagePath: `observations/${mediaId}`,
+      expiresAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+    }
+    return envelope(201, data, 'UPLOAD_URL_ISSUED', 'Signed upload URL issued.')
+  }
+
   if (method === 'POST' && path === '/v1/observations') {
     const auth = requireMockAuth(request)
     if ('error' in auth) return auth.error
-    const draft = (body && typeof body === 'object' ? body : {}) as Partial<ContributorObservation>
+    const draft = (body && typeof body === 'object' ? body : {}) as Partial<
+      CreateObservationRequest & ContributorObservation
+    >
+    const matchedTaxon =
+      draft.taxon ??
+      (draft.taxonId ? (MOCK_TAXA.find((t) => t.id === draft.taxonId) ?? null) : null)
     const created: ContributorObservation = {
-      id: 'obs-mock-created',
+      id: draft.clientUuid || 'obs-mock-created',
       status: 'pending',
-      taxon: draft.taxon ?? null,
-      claimedName: draft.claimedName ?? null,
+      taxon: matchedTaxon,
+      claimedName: matchedTaxon ? null : (draft.claimedName ?? null),
+      wildlifeCategory: draft.wildlifeCategory ?? matchedTaxon?.category ?? 'other',
       observedOn: draft.observedOn ?? '2026-12-06',
       exactLocation: draft.exactLocation ?? { latitude: 10.7445, longitude: 124.7912 },
-      isSensitive: Boolean(draft.isSensitive),
+      locationAccuracyM: draft.locationAccuracyM ?? null,
+      isSensitive: Boolean(draft.isSensitive || matchedTaxon?.sensitiveByDefault),
       isClaimed: false,
       fieldNotes: draft.fieldNotes ?? '',
       reviewReason: null,
@@ -316,7 +418,7 @@ export const mockApiTransport: ApiTransport = (request) => {
         disclaimer: 'AI-assisted suggestion — not verified',
       },
     }
-    return envelope(201, created, 'OBSERVATION_CREATED', 'Observation submitted.')
+    return envelope(201, created, 'OBSERVATION_CREATED', 'Observation submitted for review.')
   }
 
   if (method === 'POST' && /^\/v1\/observations\/[^/]+\/withdraw$/.test(path)) {

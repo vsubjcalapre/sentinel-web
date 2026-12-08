@@ -19,7 +19,10 @@ const { consent, openModal } = useCookieConsent()
       <h2>1. Minimal, Privacy-First Browser Storage</h2>
       <p>
         <strong>{{ COMPLIANCE_META.appName }}</strong> is designed with zero advertising cookies,
-        zero third-party analytics trackers, and zero external web-font CDNs. We distinguish
+        zero third-party analytics trackers, and zero external web-font CDNs. Interactive map pages
+        (such as the Observation location picker on <code class="bm-code">/submit</code>) load
+        raster map tiles directly from OpenStreetMap, which receives your browser&rsquo;s IP address
+        without setting cookies or writing browser storage keys. We distinguish
         <strong>Cookie Consent</strong> (your browser-storage preferences described on this page)
         from <strong>Contributor Consent</strong> (accepting the Privacy Notice and CC BY-NC 4.0
         license when signing in to submit Observations).

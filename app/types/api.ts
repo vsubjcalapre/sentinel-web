@@ -42,6 +42,33 @@ export type ObservationStatus =
 
 export type TaxonCategory = 'bird' | 'mammal' | 'reptile' | 'amphibian' | 'plant' | 'other'
 
+export type AllowedPhotoMimeType = 'image/jpeg' | 'image/png' | 'image/webp'
+
+export interface UploadSignedUrlRequest {
+  fileType: AllowedPhotoMimeType
+  fileSize: number
+}
+
+export interface UploadSignedUrlResponse {
+  mediaId: string
+  uploadUrl: string
+  storagePath: string
+  expiresAt: string
+}
+
+export interface CreateObservationRequest {
+  clientUuid: string
+  taxonId: string | null
+  claimedName: string | null
+  wildlifeCategory: TaxonCategory
+  observedOn: string
+  exactLocation: ExactLocation
+  locationAccuracyM: number | null
+  isSensitive: boolean
+  fieldNotes: string
+  mediaIds: string[]
+}
+
 export interface PublicLocation {
   latitude: number
   longitude: number
@@ -90,13 +117,15 @@ export interface ContributorObservation {
   status: ObservationStatus
   taxon: TaxonSummary | null
   claimedName: string | null
+  wildlifeCategory?: TaxonCategory
   observedOn: string
   exactLocation: ExactLocation
+  locationAccuracyM?: number | null
   isSensitive: boolean
   isClaimed: boolean
   fieldNotes: string
   reviewReason: string | null
-  aiAnalysis: AiAnalysisSummary
+  aiAnalysis: AiAnalysisSummary | null
 }
 
 export interface ReviewQueueItem {
