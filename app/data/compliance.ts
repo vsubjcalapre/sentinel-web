@@ -217,7 +217,7 @@ export const THIRD_PARTY_PROCESSORS: readonly ThirdPartyEntry[] = [
       'Browser IP address and standard HTTP request headers sent when loading OpenStreetMap raster map tiles.',
     status: 'active',
     notes:
-      'No OpenStreetMap cookies or tracking scripts are set by BioMap Leyte. Tile requests occur only on pages displaying an interactive map (such as /submit).',
+      'No OpenStreetMap cookies or tracking scripts are set by BioMap Leyte. Tile requests occur only on pages displaying an interactive map (such as /explore and /submit).',
   },
   {
     name: 'Google LLC (Gemini 2.5 Flash)',

@@ -36,7 +36,7 @@ export const WILDLIFE_CATEGORY_OPTIONS: readonly { value: TaxonCategory; label: 
   { value: 'mammal', label: 'Mammal' },
   { value: 'reptile', label: 'Reptile' },
   { value: 'amphibian', label: 'Amphibian' },
-  { value: 'plant', label: 'Plant' },
+  { value: 'insect', label: 'Insect' },
   { value: 'other', label: 'Other' },
 ] as const
 

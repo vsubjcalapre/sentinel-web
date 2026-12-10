@@ -61,6 +61,36 @@
   --bm-status-danger-soft: #fcebeb;
   --bm-focus-ring: #d49b38;
 
+  /* Map & Wildlife Category Pins */
+  --bm-map-water: #dbe4ea;
+  --bm-cat-bird: #7c5323;
+  --bm-cat-bird-soft: #e6cfaa;
+  --bm-cat-bird-ink: #5b401b;
+  --bm-cat-mammal: #3b2618;
+  --bm-cat-mammal-soft: #d6c7b4;
+  --bm-cat-mammal-ink: #4a3726;
+  --bm-cat-reptile: #3c5b3b;
+  --bm-cat-reptile-soft: #c5cfb8;
+  --bm-cat-reptile-ink: #38472b;
+  --bm-cat-amphibian: #4e6233;
+  --bm-cat-amphibian-soft: #d8d4b3;
+  --bm-cat-amphibian-ink: #4a4622;
+  --bm-cat-insect: #8d4631;
+  --bm-cat-insect-soft: #e5c4b4;
+  --bm-cat-insect-ink: #613524;
+  --bm-cat-other: #534b44;
+  --bm-cat-other-soft: #d9d3c9;
+  --bm-cat-other-ink: #48423a;
+
+  /* Map Marker Shadows */
+  --bm-shadow-pin: 0 3px 8px rgba(44, 29, 19, 0.34);
+  --bm-shadow-pin-sm: 0 1px 3px rgba(44, 29, 19, 0.28);
+  --bm-shadow-pin-active: 0 0 0 4px rgba(212, 155, 56, 0.32), 0 4px 12px rgba(44, 29, 19, 0.36);
+  --bm-shadow-sensitive-tag: 0 2px 6px rgba(132, 84, 16, 0.22);
+  --bm-shadow-sensitive-tag-active: 0 0 0 4px rgba(212, 155, 56, 0.34);
+  --bm-shadow-cluster: 0 4px 12px rgba(44, 29, 19, 0.36), 0 0 0 4px rgba(59, 38, 24, 0.14);
+  --bm-shadow-cluster-hover: 0 6px 16px rgba(44, 29, 19, 0.42), 0 0 0 5px rgba(212, 155, 56, 0.28);
+
   /* Typography — Self-hosted Newsreader + Finger Paint wordmark + System Sans (zero third-party CDNs) */
   --bm-font-display: 'Newsreader', Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
   --bm-font-wordmark: 'Finger Paint', var(--bm-font-display);

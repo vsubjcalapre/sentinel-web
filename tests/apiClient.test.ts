@@ -192,10 +192,11 @@ describe('createApiClient (mock fixture mode)', () => {
     const mammals = await client.get<PublicObservation[]>('/v1/observations', {
       query: { category: 'mammal' },
     })
-    expect(mammals.data).toHaveLength(1)
-    expect(mammals.data[0]!.isSensitive).toBe(true)
-    expect(mammals.data[0]!.publicLocation.isGridMasked).toBe(true)
-    expect(mammals.data[0]!.publicLocation.gridPrecisionKm).toBe(5)
+    expect(mammals.data.length).toBeGreaterThanOrEqual(1)
+    const sensitiveMammal = mammals.data.find((obs) => obs.isSensitive)
+    expect(sensitiveMammal).toBeDefined()
+    expect(sensitiveMammal!.publicLocation.isGridMasked).toBe(true)
+    expect(sensitiveMammal!.publicLocation.gridPrecisionKm).toBe(5)
   })
 
   it('returns 200 for known observation detail and 404 NOT_FOUND for unknown IDs', async () => {

@@ -43,7 +43,7 @@ export type ObservationStatus =
   | 'rejected'
   | 'withdrawn'
 
-export type TaxonCategory = 'bird' | 'mammal' | 'reptile' | 'amphibian' | 'plant' | 'other'
+export type TaxonCategory = 'bird' | 'mammal' | 'reptile' | 'amphibian' | 'insect' | 'other'
 
 export type AllowedPhotoMimeType = 'image/jpeg' | 'image/png' | 'image/webp'
 

@@ -76,6 +76,10 @@ _Avoid_: Full wipe, account deactivation
 A curated organism classification in BioMap Leyte's reference list that a Contributor may suggest on submission and a Reviewer confirms on an Observation.
 _Avoid_: Species tag, category label
 
+**Wildlife Category**:
+One of BioMap Leyte's six broad organism groupings — birds, mammals, reptiles, amphibians, insects, or other — assigned to every Taxon and Observation for public filtering.
+_Avoid_: Animal type, species group, taxon category
+
 **Claimed Name**:
 A Contributor's optional free-text species guess submitted with an Observation when no curated Taxon is selected.
 _Avoid_: Common name, user species
