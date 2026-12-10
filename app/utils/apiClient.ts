@@ -28,6 +28,7 @@ export interface ResolvedApiRequest {
 export interface MockTransportResponse {
   status: number
   body: unknown
+  headers?: Record<string, string>
 }
 
 export type ApiTransport = (
@@ -48,18 +49,21 @@ export class ApiClientError extends Error {
   readonly status: number
   readonly opCode: ApiErrorCode
   readonly raw?: unknown
+  readonly retryAfterSeconds: number | null
 
   constructor(params: {
     status: number
     opCode: ApiErrorCode
     message: string
     raw?: unknown
+    retryAfterSeconds?: number | null
   }) {
     super(params.message)
     this.name = 'ApiClientError'
     this.status = params.status
     this.opCode = params.opCode
     this.raw = params.raw
+    this.retryAfterSeconds = params.retryAfterSeconds ?? null
   }
 }
 
@@ -114,6 +118,14 @@ export function isApiEnvelope<T = unknown>(value: unknown): value is ApiEnvelope
   }
   const feedback = record.feedback as Record<string, unknown>
   return typeof feedback.opCode === 'string' && typeof feedback.message === 'string'
+}
+
+function parseRetryAfterHeader(value: string | null | undefined): number | null {
+  if (!value) return null
+  const trimmed = value.trim()
+  if (!/^\d+$/.test(trimmed)) return null
+  const parsed = Number.parseInt(trimmed, 10)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null
 }
 
 function fallbackOpCodeForStatus(status: number): OperationCode {
@@ -190,6 +202,7 @@ export function createApiClient(options: CreateApiClientOptions = {}): ApiClient
 
     let status: number
     let payload: unknown
+    let retryAfterSeconds: number | null = null
 
     if (mode === 'mock') {
       if (!options.mockTransport) {
@@ -202,6 +215,9 @@ export function createApiClient(options: CreateApiClientOptions = {}): ApiClient
       const mockResponse = await options.mockTransport(resolved)
       status = mockResponse.status
       payload = mockResponse.body
+      retryAfterSeconds = parseRetryAfterHeader(
+        mockResponse.headers?.['Retry-After'] ?? mockResponse.headers?.['retry-after'],
+      )
     } else {
       const url = buildUrl(baseUrl, normalizedPath, query)
       let response: Response
@@ -222,6 +238,7 @@ export function createApiClient(options: CreateApiClientOptions = {}): ApiClient
       }
 
       status = response.status
+      retryAfterSeconds = parseRetryAfterHeader(response.headers.get('Retry-After'))
       try {
         payload = await response.json()
       } catch (error) {
@@ -231,6 +248,7 @@ export function createApiClient(options: CreateApiClientOptions = {}): ApiClient
             opCode: fallbackOpCodeForStatus(status),
             message: response.statusText || 'Request failed.',
             raw: error,
+            retryAfterSeconds,
           })
         }
         throw new ApiClientError({
@@ -248,6 +266,7 @@ export function createApiClient(options: CreateApiClientOptions = {}): ApiClient
         opCode: status >= 400 ? fallbackOpCodeForStatus(status) : 'INVALID_RESPONSE',
         message: 'Unexpected response format from the BioMap Leyte API.',
         raw: payload,
+        retryAfterSeconds,
       })
     }
 
@@ -257,6 +276,7 @@ export function createApiClient(options: CreateApiClientOptions = {}): ApiClient
         opCode: payload.feedback.opCode,
         message: payload.feedback.message,
         raw: payload,
+        retryAfterSeconds,
       })
     }
 

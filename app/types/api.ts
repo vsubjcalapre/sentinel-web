@@ -1,7 +1,11 @@
 export type KnownOperationCode =
+  | 'AI_ANALYSIS_COMPLETED'
+  | 'AI_ANALYSIS_UNAVAILABLE'
+  | 'ALREADY_CLAIMED'
   | 'AUTH_NOT_CONFIGURED'
   | 'AUTH_REQUIRED'
   | 'BAD_REQUEST'
+  | 'CONFLICT'
   | 'CONSENT_RECORDED'
   | 'CONSENT_REQUIRED'
   | 'CORS_ORIGIN_DENIED'
@@ -10,8 +14,12 @@ export type KnownOperationCode =
   | 'FORBIDDEN'
   | 'HEALTH_OK'
   | 'INTERNAL_ERROR'
+  | 'INVALID_STATUS_TRANSITION'
   | 'METHOD_NOT_ALLOWED'
   | 'NOT_FOUND'
+  | 'OBSERVATION_UPDATED'
+  | 'OBSERVATION_WITHDRAWN'
+  | 'OBSERVATIONS_LISTED'
   | 'PAYLOAD_TOO_LARGE'
   | 'PRIVACY_NOTICE_OK'
   | 'RATE_LIMITED'
@@ -72,6 +80,18 @@ export interface CreateObservationRequest {
   mediaIds: string[]
 }
 
+export interface UpdateObservationRequest {
+  taxonId?: string | null
+  claimedName?: string | null
+  wildlifeCategory?: TaxonCategory
+  observedOn?: string
+  exactLocation?: ExactLocation
+  locationAccuracyM?: number | null
+  isSensitive?: boolean
+  fieldNotes?: string
+  mediaIds?: string[]
+}
+
 export interface PublicLocation {
   latitude: number
   longitude: number
@@ -92,11 +112,25 @@ export interface TaxonSummary {
   sensitiveByDefault: boolean
 }
 
+export interface AiSuggestion {
+  commonName: string
+  scientificName: string | null
+  confidence: number
+  rationale: string
+}
+
 export interface AiAnalysisSummary {
-  status: 'completed' | 'failed' | 'pending'
-  suggestedTaxonName: string | null
-  confidenceLabel: string | null
+  id?: string
+  observationId?: string
+  analysisType?: 'species_suggestion'
+  status: 'completed' | 'failed' | 'pending' | 'processing'
+  provider?: string
+  model?: string
+  suggestions?: AiSuggestion[]
+  suggestedTaxonName?: string | null
+  confidenceLabel?: string | null
   disclaimer: 'AI-assisted suggestion — not verified'
+  updatedAt?: string | null
 }
 
 export interface PublicObservation {
@@ -129,6 +163,12 @@ export interface ContributorObservation {
   fieldNotes: string
   reviewReason: string | null
   aiAnalysis: AiAnalysisSummary | null
+  thumbnailUrl?: string | null
+  photoUrls?: string[]
+  mediaIds?: string[]
+  source?: 'web' | 'android'
+  submittedAt?: string
+  statusChangedAt?: string
 }
 
 export interface ReviewQueueItem {

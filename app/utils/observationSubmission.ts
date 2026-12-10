@@ -352,15 +352,27 @@ export function describeAiAnalysisStatus(
     }
   }
 
-  if (ai.status === 'completed' && ai.suggestedTaxonName) {
+  const firstSuggestion = ai.suggestions?.[0]
+  const suggestedName =
+    ai.suggestedTaxonName ??
+    (firstSuggestion
+      ? firstSuggestion.scientificName
+        ? `${firstSuggestion.commonName} (${firstSuggestion.scientificName})`
+        : firstSuggestion.commonName
+      : null)
+  const confidenceLabel =
+    ai.confidenceLabel ??
+    (firstSuggestion ? `${Math.round(firstSuggestion.confidence * 100)}%` : null)
+
+  if (ai.status === 'completed' && suggestedName) {
     return {
       statusLabel: 'AI Analysis ready',
-      detail: ai.confidenceLabel
-        ? `Suggested species: ${ai.suggestedTaxonName} (${ai.confidenceLabel} confidence). Only visible to you and Reviewers.`
-        : `Suggested species: ${ai.suggestedTaxonName}. Only visible to you and Reviewers.`,
+      detail: confidenceLabel
+        ? `Suggested species: ${suggestedName} (${confidenceLabel} confidence). Only visible to you and Reviewers.`
+        : `Suggested species: ${suggestedName}. Only visible to you and Reviewers.`,
       disclaimer,
-      suggestedTaxonName: ai.suggestedTaxonName,
-      confidenceLabel: ai.confidenceLabel,
+      suggestedTaxonName: suggestedName,
+      confidenceLabel,
     }
   }
 

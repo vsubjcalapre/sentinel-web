@@ -1,9 +1,10 @@
 import { ref } from 'vue'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiClientError, createApiClient } from '~/utils/apiClient'
-import { mockApiTransport } from '~/utils/mockApi'
+import { mockApiTransport, resetMockApiState } from '~/utils/mockApi'
 import { useApiClient } from '~/composables/useApiClient'
 import type {
+  AiAnalysisSummary,
   ApiUserProfile,
   ContributorObservation,
   HealthData,
@@ -151,6 +152,37 @@ describe('createApiClient (live mode)', () => {
       opCode: 'SERVICE_UNAVAILABLE',
     })
   })
+
+  it('parses Retry-After seconds onto ApiClientError for 429 RATE_LIMITED responses', async () => {
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            data: null,
+            feedback: { opCode: 'RATE_LIMITED', message: 'Please wait before retrying AI Analysis.' },
+          }),
+          {
+            status: 429,
+            headers: {
+              'Content-Type': 'application/json',
+              'Retry-After': '45',
+            },
+          },
+        ),
+    )
+
+    const client = createApiClient({
+      baseUrl: 'https://api.biomap.test',
+      mode: 'live',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    })
+
+    await expect(client.post('/v1/me/observations/obs-1/ai/retry')).rejects.toMatchObject({
+      status: 429,
+      opCode: 'RATE_LIMITED',
+      retryAfterSeconds: 45,
+    })
+  })
 })
 
 describe('useApiClient composable runtime toggle', () => {
@@ -268,4 +300,82 @@ describe('createApiClient (mock fixture mode)', () => {
     const report = await client.get<ReportSummary>('/v1/reports')
     expect(report.data.byStatus.pending).toBe('<5')
   })
+
+  it('supports stateful edit, withdraw, and AI retry lifecycle on Contributor observations', async () => {
+    resetMockApiState()
+    const client = createApiClient({
+      mode: 'mock',
+      getAccessToken: () => 'mock-contributor',
+      mockTransport: mockApiTransport,
+    })
+
+    const listed = await client.get<ContributorObservation[]>('/v1/me/observations')
+    const needsChanges = listed.data.find((obs) => obs.status === 'needs_changes')
+    const pendingFailedAi = listed.data.find(
+      (obs) => obs.status === 'pending' && obs.aiAnalysis?.status === 'failed',
+    )
+    const claimed = listed.data.find((obs) => obs.status === 'claimed')
+
+    expect(needsChanges).toBeDefined()
+    expect(pendingFailedAi).toBeDefined()
+    expect(claimed).toBeDefined()
+
+    // Edit allowed in needs_changes and transitions back to pending
+    const edited = await client.patch<ContributorObservation>(
+      `/v1/observations/${needsChanges!.id}`,
+      {
+        taxonId: null,
+        claimedName: 'Collared Kingfisher (clearer wing photo)',
+        fieldNotes: 'Updated with clear wing plumage note.',
+      },
+    )
+    expect(edited.data.status).toBe('pending')
+    expect(edited.data.reviewReason).toBeNull()
+    expect(edited.data.claimedName).toBe('Collared Kingfisher (clearer wing photo)')
+
+    // Edit blocked once no longer in needs_changes
+    await expect(
+      client.patch(`/v1/observations/${needsChanges!.id}`, { fieldNotes: 'Second edit' }),
+    ).rejects.toMatchObject({
+      status: 409,
+      opCode: 'INVALID_STATUS_TRANSITION',
+    })
+
+    // AI retry succeeds on failed AI analysis and returns full suggestions[] shape
+    const retried = await client.post<AiAnalysisSummary>(
+      `/v1/me/observations/${pendingFailedAi!.id}/ai/retry`,
+    )
+    expect(retried.feedback.opCode).toBe('AI_ANALYSIS_COMPLETED')
+    expect(retried.data.status).toBe('completed')
+    expect(retried.data.disclaimer).toBe('AI-assisted suggestion — not verified')
+    expect(retried.data.suggestions?.length).toBeGreaterThan(0)
+
+    // Retrying again when already completed returns 409 CONFLICT
+    await expect(
+      client.post(`/v1/me/observations/${pendingFailedAi!.id}/ai/retry`),
+    ).rejects.toMatchObject({
+      status: 409,
+      opCode: 'CONFLICT',
+    })
+
+    // Withdraw succeeds on unclaimed pending observation
+    const withdrawn = await client.post<{ status: string }>(
+      `/v1/observations/${pendingFailedAi!.id}/withdraw`,
+    )
+    expect(withdrawn.data.status).toBe('withdrawn')
+
+    // Withdraw blocked on claimed observation with 409 ALREADY_CLAIMED
+    await expect(
+      client.post(`/v1/observations/${claimed!.id}/withdraw`),
+    ).rejects.toMatchObject({
+      status: 409,
+      opCode: 'ALREADY_CLAIMED',
+    })
+
+    resetMockApiState()
+  })
+})
+
+afterEach(() => {
+  resetMockApiState()
 })
