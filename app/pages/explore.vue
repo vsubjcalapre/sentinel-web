@@ -20,6 +20,10 @@ import {
 } from '~/utils/explore'
 import { getWildlifeCategoryIconSvg } from '~/utils/wildlifeIcons'
 
+definePageMeta({
+  layout: 'workspace',
+})
+
 useHead({
   title: 'Explore Observations',
 })

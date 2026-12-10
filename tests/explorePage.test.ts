@@ -24,6 +24,7 @@ Object.assign(globalThis, {
   watch,
   onMounted,
   onBeforeUnmount,
+  definePageMeta: vi.fn(),
   useHead: vi.fn(),
   useRoute: () => mockRoute,
   useRouter: () => ({

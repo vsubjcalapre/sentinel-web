@@ -2,6 +2,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import SiteHeader from '~/components/SiteHeader.vue'
+import AppSidebar from '~/components/AppSidebar.vue'
 import SiteFooter from '~/components/SiteFooter.vue'
 import CookieNotice from '~/components/CookieNotice.vue'
 import CookiePreferencesModal from '~/components/CookiePreferencesModal.vue'
@@ -264,8 +265,51 @@ describe('shell, cookie consent UI, and data deletion page', () => {
 
     const btn = wrapper.get('[data-testid="deletion-mailto-btn"]')
     const href = btn.attributes('href') ?? ''
-    expect(href.startsWith('mailto:privacy@makersphere.ph?subject=')).toBe(true)
+    expect(btn.attributes('href')?.startsWith('mailto:privacy@makersphere.ph?subject=')).toBe(true)
     expect(wrapper.text()).toContain('Hard-deleted')
     expect(wrapper.text()).toContain('Anonymous Contributor')
+  })
+
+  it('AppSidebar renders brand, New observation CTA, role-aware links, Privacy Notice, and mobile drawer toggle', async () => {
+    const publicWrapper = mount(AppSidebar, {
+      global: { stubs: { NuxtLink: NuxtLinkStub } },
+    })
+
+    expect(publicWrapper.get('[data-testid="sidebar-new-observation-cta"]').attributes('href')).toBe(
+      '/submit',
+    )
+    expect(publicWrapper.get('[data-testid="sidebar-privacy-link"]').attributes('href')).toBe(
+      '/privacy',
+    )
+
+    const publicHrefs = publicWrapper.findAll('aside a').map((a) => a.attributes('href'))
+    expect(publicHrefs).toContain('/explore')
+    expect(publicHrefs).toContain('/sign-in')
+    expect(publicHrefs).not.toContain('/my-observations')
+    expect(publicHrefs).not.toContain('/review')
+    expect(publicHrefs).not.toContain('/reports')
+
+    await publicWrapper.get('[data-testid="sidebar-mobile-toggle"]').trigger('click')
+    expect(publicWrapper.get('[data-testid="app-sidebar"]').classes()).toContain('bm-sidebar--open')
+
+    mockUser.value = {
+      displayName: 'Lina Cruz',
+      role: 'administrator',
+      attributionPreference: 'display_name',
+      consentRequired: false,
+      consentNoticeVersion: '1.0',
+      consentGivenAt: '2026-11-01T08:00:00Z',
+      licenseAcceptedAt: '2026-11-01T08:00:00Z',
+    }
+    mockAccessToken.value = 'mock-administrator'
+
+    const adminWrapper = mount(AppSidebar, {
+      global: { stubs: { NuxtLink: NuxtLinkStub } },
+    })
+    const adminHrefs = adminWrapper.findAll('aside a').map((a) => a.attributes('href'))
+    expect(adminHrefs).toContain('/my-observations')
+    expect(adminHrefs).toContain('/review')
+    expect(adminHrefs).toContain('/reports')
+    expect(adminHrefs).toContain('/profile')
   })
 })
