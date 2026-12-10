@@ -297,7 +297,7 @@ async function handleSubmit() {
       <div>
         <h2 class="bm-edit-form__title">Edit and resubmit</h2>
         <p class="bm-edit-form__subtitle">
-          Address the Reviewer's feedback below. Saving returns this observation to Submitted in the
+          Address the Reviewer’s feedback below. Saving returns this observation to Submitted in the
           Review Queue.
         </p>
       </div>
@@ -315,7 +315,7 @@ async function handleSubmit() {
     <UiCallout
       v-if="observation.reviewReason"
       tone="warning"
-      title="Reviewer's reason"
+      title="Reviewer’s reason"
       data-testid="edit-reviewer-reason"
     >
       {{ observation.reviewReason }}
@@ -683,8 +683,8 @@ async function handleSubmit() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bm-bg-sunken);
-  color: var(--bm-ink-muted);
+  background: var(--bm-bg-subtle);
+  color: var(--bm-ink-secondary);
   font-size: 0.78rem;
   font-weight: 600;
 }
@@ -716,6 +716,16 @@ async function handleSubmit() {
   flex-shrink: 0;
 }
 
+.bm-edit-photo__remove:focus-visible {
+  outline: 2px solid var(--bm-focus-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.bm-edit-photo__remove:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
 .bm-edit-photo__remove:disabled {
   opacity: 0.45;
   cursor: not-allowed;
@@ -733,8 +743,8 @@ async function handleSubmit() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bm-bg-sunken);
-  color: var(--bm-ink-muted);
+  background: var(--bm-bg-subtle);
+  color: var(--bm-ink-secondary);
   font-size: 0.88rem;
 }
 
@@ -748,7 +758,7 @@ async function handleSubmit() {
 
 @media (max-width: 640px) {
   .bm-edit-form__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

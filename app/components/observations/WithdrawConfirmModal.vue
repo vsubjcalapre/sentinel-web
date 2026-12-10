@@ -131,6 +131,15 @@ onBeforeUnmount(() => {
   border-color: var(--bm-border-strong);
 }
 
+.bm-withdraw-modal__close:focus-visible {
+  outline: 2px solid var(--bm-focus-ring);
+  outline-offset: 2px;
+}
+
+.bm-withdraw-modal__close:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
 .bm-withdraw-modal__body {
   display: flex;
   flex-direction: column;
@@ -142,8 +151,8 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 0.75rem 0.9rem;
   border-radius: var(--bm-radius-sm);
-  background: var(--bm-bg-sunken);
-  color: var(--bm-ink-muted);
+  background: var(--bm-bg-subtle);
+  color: var(--bm-ink-secondary);
   font-size: 0.86rem;
   line-height: 1.5;
 }
@@ -162,7 +171,7 @@ onBeforeUnmount(() => {
 }
 
 .bm-withdraw-modal__confirm-btn:hover:not(:disabled) {
-  background: #842822;
-  border-color: #842822;
+  background: var(--bm-status-danger-hover);
+  border-color: var(--bm-status-danger-hover);
 }
 </style>

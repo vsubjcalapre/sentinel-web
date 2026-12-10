@@ -41,6 +41,7 @@ const route = useRoute()
 const router = useRouter()
 const api = useApiClient()
 const auth = useAuthSession()
+const aiDisclaimer = AI_SUGGESTION_DISCLAIMER
 
 const observations = ref<ContributorObservation[]>([])
 const taxa = ref<TaxonSummary[]>([])
@@ -400,7 +401,7 @@ onBeforeUnmount(() => {
       <div>
         <h1 class="bm-myobs-header__title">My Observations</h1>
         <p class="bm-myobs-header__subtitle">
-          Everything you've sent from the web and the Android app. Select one to see its status.
+          Everything you’ve sent from the web and the Android app. Select one to see its status.
         </p>
       </div>
       <div class="bm-myobs-header__actions">
@@ -550,7 +551,7 @@ onBeforeUnmount(() => {
                 <span class="bm-myobs-row__meta">
                   <span>{{ formatObservationDate(obs.observedOn) }}</span>
                   <span v-if="getSourceLabel(obs.source)" class="bm-myobs-row__source">
-                    · {{ getSourceLabel(obs.source) }}
+                    {{ getSourceLabel(obs.source) }}
                   </span>
                 </span>
               </span>
@@ -621,9 +622,9 @@ onBeforeUnmount(() => {
               </p>
               <p class="bm-myobs-detail__meta">
                 <span>{{ getCategoryLabel(getObservationCategory(selectedObservation)) }}</span>
-                <span>· seen {{ formatObservationDate(selectedObservation.observedOn) }}</span>
+                <span>Seen {{ formatObservationDate(selectedObservation.observedOn) }}</span>
                 <span v-if="getSourceLabel(selectedObservation.source)">
-                  · {{ getSourceLabel(selectedObservation.source) }}
+                  {{ getSourceLabel(selectedObservation.source) }}
                 </span>
               </p>
             </div>
@@ -646,7 +647,7 @@ onBeforeUnmount(() => {
             }"
             data-testid="detail-reviewer-reason"
           >
-            <div class="bm-myobs-reason__label">Reviewer's reason</div>
+            <div class="bm-myobs-reason__label">Reviewer’s reason</div>
             <p class="bm-myobs-reason__text">{{ selectedObservation.reviewReason }}</p>
           </div>
 
@@ -689,7 +690,7 @@ onBeforeUnmount(() => {
           <div class="bm-ai-box bm-myobs-ai" data-testid="detail-ai-box">
             <div class="bm-myobs-ai__head">
               <span class="bm-myobs-ai__disclaimer" data-testid="detail-ai-disclaimer">
-                {{ AI_SUGGESTION_DISCLAIMER }}
+                {{ aiDisclaimer }}
               </span>
               <span class="bm-myobs-ai__pill">Not verified</span>
             </div>
@@ -706,7 +707,7 @@ onBeforeUnmount(() => {
                     <strong>{{ suggestion.commonName }}</strong>
                     <em v-if="suggestion.scientificName"> ({{ suggestion.scientificName }})</em>
                     <span v-if="suggestion.confidenceLabel" class="bm-myobs-ai__confidence">
-                      — {{ suggestion.confidenceLabel }}
+                      ({{ suggestion.confidenceLabel }})
                     </span>
                   </div>
                   <p v-if="suggestion.rationale" class="bm-myobs-ai__rationale">
@@ -827,6 +828,8 @@ onBeforeUnmount(() => {
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--bm-ink-primary);
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .bm-myobs-header__subtitle {
@@ -878,10 +881,19 @@ onBeforeUnmount(() => {
   color: var(--bm-ink-primary);
 }
 
+.bm-myobs-chip:focus-visible {
+  outline: 2px solid var(--bm-focus-ring);
+  outline-offset: 2px;
+}
+
+.bm-myobs-chip:active {
+  transform: translateY(1px);
+}
+
 .bm-myobs-chip--active {
   background: var(--bm-brand-primary);
   border-color: var(--bm-brand-primary);
-  color: #fdfbf7;
+  color: var(--bm-ink-inverse);
 }
 
 .bm-myobs-chip__count {
@@ -939,8 +951,12 @@ onBeforeUnmount(() => {
 }
 
 .bm-myobs-row:focus-visible {
-  outline: 2px solid var(--bm-cta-gold);
+  outline: 2px solid var(--bm-focus-ring);
   outline-offset: 2px;
+}
+
+.bm-myobs-row:active {
+  transform: translateY(1px);
 }
 
 .bm-myobs-thumb {
@@ -967,33 +983,33 @@ onBeforeUnmount(() => {
 }
 
 .bm-myobs-thumb--bird {
-  background: #ead2b5;
-  color: #5a3818;
+  background: var(--bm-cat-bird-soft);
+  color: var(--bm-cat-bird-ink);
 }
 
 .bm-myobs-thumb--mammal {
-  background: #d8cdb8;
-  color: #463724;
+  background: var(--bm-cat-mammal-soft);
+  color: var(--bm-cat-mammal-ink);
 }
 
 .bm-myobs-thumb--reptile {
-  background: #cdd9c6;
-  color: #29462d;
+  background: var(--bm-cat-reptile-soft);
+  color: var(--bm-cat-reptile-ink);
 }
 
 .bm-myobs-thumb--amphibian {
-  background: #d6dab7;
-  color: #3f4820;
+  background: var(--bm-cat-amphibian-soft);
+  color: var(--bm-cat-amphibian-ink);
 }
 
 .bm-myobs-thumb--insect {
-  background: #e5c6b9;
-  color: #672f22;
+  background: var(--bm-cat-insect-soft);
+  color: var(--bm-cat-insect-ink);
 }
 
 .bm-myobs-thumb--other {
-  background: var(--bm-bg-sunken);
-  color: var(--bm-ink-muted);
+  background: var(--bm-cat-other-soft);
+  color: var(--bm-cat-other-ink);
 }
 
 .bm-myobs-row__body {
@@ -1013,7 +1029,14 @@ onBeforeUnmount(() => {
 }
 
 .bm-myobs-row__meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   font-size: 0.79rem;
+  color: var(--bm-ink-secondary);
+}
+
+.bm-myobs-row__source {
   color: var(--bm-ink-muted);
 }
 
@@ -1030,12 +1053,10 @@ onBeforeUnmount(() => {
 .bm-myobs-pill {
   display: inline-flex;
   align-items: center;
-  padding: 0.22rem 0.58rem;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  padding: 0.22rem 0.62rem;
+  border-radius: var(--bm-radius-pill);
+  font-size: 0.76rem;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -1045,8 +1066,8 @@ onBeforeUnmount(() => {
 }
 
 .bm-myobs-pill--neutral {
-  background: var(--bm-bg-sunken);
-  color: var(--bm-ink-muted);
+  background: var(--bm-bg-subtle);
+  color: var(--bm-ink-secondary);
 }
 
 .bm-myobs-pill--review {
@@ -1056,7 +1077,7 @@ onBeforeUnmount(() => {
 
 .bm-myobs-pill--active {
   background: var(--bm-brand-primary);
-  color: #fdfbf7;
+  color: var(--bm-ink-inverse);
 }
 
 .bm-myobs-pill--danger {
@@ -1109,22 +1130,24 @@ onBeforeUnmount(() => {
   font-weight: 700;
   color: var(--bm-ink-primary);
   line-height: 1.25;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .bm-myobs-detail__scientific {
   margin: 0;
   font-size: 0.9rem;
   font-style: italic;
-  color: var(--bm-ink-muted);
+  color: var(--bm-ink-secondary);
 }
 
 .bm-myobs-detail__meta {
-  margin: 0.1rem 0 0;
+  margin: 0.15rem 0 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  gap: 0.65rem;
   font-size: 0.84rem;
-  color: var(--bm-ink-muted);
+  color: var(--bm-ink-secondary);
 }
 
 .bm-myobs-detail__explanation {
@@ -1140,19 +1163,16 @@ onBeforeUnmount(() => {
   padding: 0.95rem 1.05rem;
   border-radius: var(--bm-radius-md);
   background: var(--bm-status-planned-soft);
-  border-left: 3px solid var(--bm-status-planned);
+  border: 1px solid var(--bm-border-subtle);
 }
 
 .bm-myobs-reason--rejected {
   background: var(--bm-status-danger-soft);
-  border-left-color: var(--bm-status-danger);
 }
 
 .bm-myobs-reason__label {
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--bm-status-planned);
   margin-bottom: 0.3rem;
 }
@@ -1253,14 +1273,12 @@ onBeforeUnmount(() => {
 
 .bm-myobs-ai__pill {
   display: inline-flex;
-  padding: 0.15rem 0.48rem;
-  border-radius: 999px;
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--bm-radius-pill);
   background: var(--bm-status-planned-soft);
   color: var(--bm-status-planned);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 0.74rem;
+  font-weight: 600;
 }
 
 .bm-myobs-ai__list {
@@ -1363,11 +1381,23 @@ onBeforeUnmount(() => {
 
 @media (max-width: 960px) {
   .bm-myobs-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .bm-myobs-header__mobile-cta {
     display: inline-flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-myobs-chip,
+  .bm-myobs-row {
+    transition: none;
+  }
+
+  .bm-myobs-chip:active,
+  .bm-myobs-row:active {
+    transform: none;
   }
 }
 
