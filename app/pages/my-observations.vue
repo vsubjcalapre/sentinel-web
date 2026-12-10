@@ -897,7 +897,8 @@ onBeforeUnmount(() => {
     color var(--bm-transition-fast);
 }
 
-.bm-myobs-chip:hover {
+.bm-myobs-chip:hover:not(.bm-myobs-chip--active):not(:disabled) {
+  background: var(--bm-bg-card-hover);
   border-color: var(--bm-border-strong);
   color: var(--bm-ink-primary);
 }
@@ -920,6 +921,12 @@ onBeforeUnmount(() => {
 .bm-myobs-chip--active {
   background: var(--bm-brand-primary);
   border-color: var(--bm-brand-primary);
+  color: var(--bm-ink-inverse);
+}
+
+.bm-myobs-chip--active:hover:not(:disabled) {
+  background: var(--bm-brand-primary-hover);
+  border-color: var(--bm-brand-primary-hover);
   color: var(--bm-ink-inverse);
 }
 
