@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioMap Leyte — Design System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* ========================================================================
+       BioMap Leyte — Design System Tokens (Derived from docs/design/*.png)
+       ======================================================================== */
+    :root {
+      /* Surfaces */
+      --bm-canvas: #F7F4ED;          /* Warm parchment page background */
+      --bm-surface: #FFFFFF;         /* Crisp paper cards & sidebar */
+      --bm-surface-tint: #EFE9DC;    /* Active nav pill, subtle fills */
+      --bm-surface-muted: #F3EFE6;   /* Inset strips, secondary wells */
+      --bm-surface-dark: #3B2618;    /* Espresso anchor cards (Reports hero, Android promo, What happens next) */
+      --bm-surface-dark-deep: #2B1B11;
+
+      /* Borders & Tactile Lips */
+      --bm-border: #E5DED0;
+      --bm-border-strong: #CFC5B4;
+      --bm-lip-card: #E8E1D3;
+      --bm-lip-gold: #A87621;
+      --bm-lip-dark: #22150D;
+      --bm-lip-white: #DDD5C7;
+
+      /* Ink */
+      --bm-ink: #2C1D13;             /* Primary espresso ink */
+      --bm-ink-secondary: #5E4E40;   /* Body copy */
+      --bm-ink-muted: #8A7B6D;       /* Captions, hints, metadata */
+      --bm-ink-inverse: #FAF7F2;     /* Text on dark espresso surfaces */
+      --bm-ink-inverse-muted: #D5C8BA;
+
+      /* Brand & Actions */
+      --bm-gold: #D49B38;            /* Primary CTA (Ochre Gold) */
+      --bm-gold-hover: #C48B28;
+      --bm-gold-soft: #FBF0D9;       /* Sensitive / Needs Changes fill */
+      --bm-gold-ink: #845410;        /* Text on gold-soft */
+      --bm-bark: #3B2618;            /* Secondary strong action (Claim, Export, Active filter) */
+      --bm-bark-hover: #2B1B11;
+
+      /* Semantic Status */
+      --bm-status-submitted-bg: #EFEAE0;
+      --bm-status-submitted-ink: #5A4A3B;
+      --bm-status-review-bg: #E5EFF8;
+      --bm-status-review-ink: #275680;
+      --bm-status-changes-bg: #FBF0D9;
+      --bm-status-changes-ink: #845410;
+      --bm-status-approved-bg: #3B2618;
+      --bm-status-approved-ink: #FFFFFF;
+      --bm-status-rejected-bg: #FCEBEB;
+      --bm-status-rejected-ink: #9E342D;
+
+      /* Map & Field Palette */
+      --bm-map-water: #B5CCE0;
+      --bm-map-land: #E5E2CE;
+      --bm-map-forest: #C5D1B6;
+      --bm-map-grid-fill: rgba(212, 155, 56, 0.28);
+      --bm-map-grid-stroke: #B5842A;
+
+      /* Typography */
+      --bm-font-display: 'Newsreader', Georgia, 'Iowan Old Style', serif;
+      --bm-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --bm-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+      /* Scale */
+      --bm-text-xs: 0.75rem;         /* 12px */
+      --bm-text-sm: 0.875rem;        /* 14px */
+      --bm-text-base: 1rem;          /* 16px */
+      --bm-text-lg: 1.125rem;        /* 18px */
+      --bm-text-xl: 1.375rem;        /* 22px */
+      --bm-text-2xl: 1.875rem;       /* 30px */
+      --bm-text-3xl: 2.25rem;        /* 36px */
+
+      /* Radii */
+      --bm-radius-sm: 8px;
+      --bm-radius-md: 12px;
+      --bm-radius-lg: 16px;
+      --bm-radius-pill: 9999px;
+
+      /* Spacing (4px grid) */
+      --bm-s1: 4px;
+      --bm-s2: 8px;
+      --bm-s3: 12px;
+      --bm-s4: 16px;
+      --bm-s5: 20px;
+      --bm-s6: 24px;
+      --bm-s8: 32px;
+      --bm-s10: 40px;
+
+      /* Motion */
+      --bm-fast: 140ms ease;
+    }
+
+    /* ========================================================================
+       Base Reset
+       ======================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      background: var(--bm-canvas);
+      color: var(--bm-ink);
+      font-family: var(--bm-font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+    body { margin: 0; min-height: 100vh; }
+    h1, h2, h3, h4 {
+      font-family: var(--bm-font-display);
+      color: var(--bm-ink);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin: 0;
+    }
+    p { margin: 0; color: var(--bm-ink-secondary); }
+    a { color: var(--bm-ink); text-underline-offset: 0.2em; }
+    :focus-visible {
+      outline: 2px solid var(--bm-gold);
+      outline-offset: 2px;
+    }
+
+    /* ========================================================================
+       App Shell (Sidebar + Parchment Canvas)
+       ======================================================================== */
+    .shell {
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: var(--bm-surface);
+      border-right: 1px solid var(--bm-border);
+      display: flex;
+      flex-direction: column;
+      gap: var(--bm-s5);
+      padding: var(--bm-s5) var(--bm-s4);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .brand {
+      align-items: center;
+      display: flex;
+      gap: var(--bm-s2);
+      text-decoration: none;
+    }
+    .brand__name {
+      font-family: var(--bm-font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--bm-ink);
+      letter-spacing: -0.02em;
+    }
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: var(--bm-s1);
+    }
+    .nav__link {
+      align-items: center;
+      border-radius: var(--bm-radius-sm);
+      color: var(--bm-ink-secondary);
+      display: flex;
+      font-size: var(--bm-text-sm);
+      font-weight: 500;
+      gap: var(--bm-s3);
+      justify-content: space-between;
+      padding: 9px 12px;
+      text-decoration: none;
+      transition: background var(--bm-fast), color var(--bm-fast);
+    }
+    .nav__link:hover { background: var(--bm-surface-muted); color: var(--bm-ink); }
+    .nav__link--active {
+      background: var(--bm-surface-tint);
+      color: var(--bm-ink);
+      font-weight: 600;
+    }
+    .nav__divider {
+      border: none;
+      border-top: 1px solid var(--bm-border);
+      margin: var(--bm-s2) 0;
+    }
+    .sidebar__foot {
+      margin-top: auto;
+      font-size: var(--bm-text-xs);
+      color: var(--bm-ink-muted);
+      padding: 0 8px;
+    }
+
+    .main {
+      padding: var(--bm-s8) var(--bm-s10) 80px;
+      max-width: 1080px;
+      width: 100%;
+    }
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--bm-s4);
+      margin-bottom: var(--bm-s8);
+    }
+    .page-head h1 { font-size: var(--bm-text-3xl); line-height: 1.1; }
+    .page-head p { margin-top: var(--bm-s1); font-size: var(--bm-text-sm); max-width: 58ch; }
+
+    .section {
+      margin-bottom: 48px;
+      scroll-margin-top: 24px;
+    }
+    .section__head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--bm-s4);
+      margin-bottom: var(--bm-s4);
+    }
+    .section__head h2 { font-size: var(--bm-text-xl); }
+    .section__head span { font-size: var(--bm-text-xs); color: var(--bm-ink-muted); }
+
+    /* ========================================================================
+       Cards & Surfaces
+       ======================================================================== */
+    .card {
+      background: var(--bm-surface);
+      border: 1px solid var(--bm-border);
+      border-radius: var(--bm-radius-lg);
+      box-shadow: 0 2px 0 var(--bm-lip-card);
+      padding: var(--bm-s6);
+    }
+    .card--dark {
+      background: var(--bm-surface-dark);
+      border-color: var(--bm-surface-dark-deep);
+      box-shadow: 0 3px 0 var(--bm-lip-dark);
+      color: var(--bm-ink-inverse);
+    }
+    .card--dark h3, .card--dark h4 { color: var(--bm-ink-inverse); }
+    .card--dark p, .card--dark li { color: var(--bm-ink-inverse-muted); }
+
+    /* ========================================================================
+       Tactile Buttons (Chunky Field-Badge Bottom Lip)
+       ======================================================================== */
+    .btn {
+      align-items: center;
+      border-radius: var(--bm-radius-md);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      font-family: var(--bm-font-sans);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      gap: var(--bm-s2);
+      justify-content: center;
+      letter-spacing: 0.04em;
+      min-height: 42px;
+      padding: 0 18px;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: transform 80ms ease, box-shadow 80ms ease, background var(--bm-fast);
+      user-select: none;
+    }
+    .btn--gold {
+      background: var(--bm-gold);
+      color: var(--bm-ink);
+      box-shadow: 0 3px 0 var(--bm-lip-gold);
+    }
+    .btn--gold:hover { background: var(--bm-gold-hover); }
+    .btn--gold:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--bm-lip-gold);
+    }
+    .btn--bark {
+      background: var(--bm-bark);
+      color: var(--bm-ink-inverse);
+      box-shadow: 0 3px 0 var(--bm-lip-dark);
+    }
+    .btn--bark:hover { background: var(--bm-bark-hover); }
+    .btn--bark:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--bm-lip-dark);
+    }
+    .btn--surface {
+      background: var(--bm-surface);
+      border-color: var(--bm-border-strong);
+      color: var(--bm-ink);
+      box-shadow: 0 2px 0 var(--bm-lip-white);
+    }
+    .btn--surface:hover { background: var(--bm-surface-muted); }
+    .btn--surface:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 var(--bm-lip-white);
+    }
+    .btn--danger-outline {
+      background: var(--bm-surface);
+      border-color: var(--bm-border);
+      color: var(--bm-status-rejected-ink);
+      box-shadow: 0 2px 0 var(--bm-lip-card);
+    }
+    .btn--danger-outline:hover { background: var(--bm-status-rejected-bg); }
+    .btn:disabled {
+      background: #E8E1D3;
+      color: var(--bm-ink-muted);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .btn--sm { min-height: 34px; padding: 0 14px; font-size: 0.75rem; border-radius: var(--bm-radius-sm); }
+    .btn--block { width: 100%; }
+
+    /* ========================================================================
+       Badges & Filter Pills
+       ======================================================================== */
+    .badge {
+      align-items: center;
+      border-radius: var(--bm-radius-pill);
+      display: inline-flex;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      gap: 4px;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .badge--submitted { background: var(--bm-status-submitted-bg); color: var(--bm-status-submitted-ink); }
+    .badge--review    { background: var(--bm-status-review-bg);    color: var(--bm-status-review-ink); }
+    .badge--changes   { background: var(--bm-status-changes-bg);   color: var(--bm-status-changes-ink); }
+    .badge--approved  { background: var(--bm-status-approved-bg);  color: var(--bm-status-approved-ink); }
+    .badge--rejected  { background: var(--bm-status-rejected-bg);  color: var(--bm-status-rejected-ink); }
+    .badge--role      { background: var(--bm-surface-tint);        color: var(--bm-ink-secondary); font-size: 0.625rem; padding: 2px 7px; }
+
+    .pill-group { display: flex; flex-wrap: wrap; gap: var(--bm-s2); }
+    .pill {
+      background: var(--bm-surface);
+      border: 1px solid var(--bm-border);
+      border-radius: var(--bm-radius-pill);
+      color: var(--bm-ink-secondary);
+      cursor: pointer;
+      font-family: var(--bm-font-sans);
+      font-size: var(--bm-text-sm);
+      font-weight: 600;
+      padding: 7px 16px;
+      transition: background var(--bm-fast), color var(--bm-fast), border-color var(--bm-fast);
+    }
+    .pill:hover { border-color: var(--bm-border-strong); color: var(--bm-ink); }
+    .pill[aria-pressed="true"] {
+      background: var(--bm-bark);
+      border-color: var(--bm-bark);
+      color: var(--bm-ink-inverse);
+    }
+
+    /* ========================================================================
+       Form Controls, Switch & Segmented Tabs
+       ======================================================================== */
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field__label { font-size: var(--bm-text-sm); font-weight: 600; color: var(--bm-ink); }
+    .field__hint { font-size: var(--bm-text-xs); color: var(--bm-ink-muted); }
+    .input, .textarea {
+      background: var(--bm-surface);
+      border: 1.5px solid var(--bm-border-strong);
+      border-radius: var(--bm-radius-sm);
+      color: var(--bm-ink);
+      font-family: var(--bm-font-sans);
+      font-size: var(--bm-text-sm);
+      padding: 10px 12px;
+      width: 100%;
+      transition: border-color var(--bm-fast);
+    }
+    .input:focus, .textarea:focus { outline: none; border-color: var(--bm-bark); }
+    .textarea { min-height: 88px; resize: vertical; }
+
+    /* Espresso & Gold Toggle Switch (from Consent Onboarding, Profile, Submit) */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--bm-s4);
+    }
+    .switch {
+      appearance: none;
+      background: #D8D0C2;
+      border-radius: var(--bm-radius-pill);
+      cursor: pointer;
+      flex-shrink: 0;
+      height: 28px;
+      margin: 0;
+      position: relative;
+      transition: background var(--bm-fast);
+      width: 50px;
+    }
+    .switch::after {
+      background: var(--bm-surface);
+      border-radius: 50%;
+      content: '';
+      height: 22px;
+      left: 3px;
+      position: absolute;
+      top: 3px;
+      transition: transform var(--bm-fast), background var(--bm-fast);
+      width: 22px;
+    }
+    .switch:checked { background: var(--bm-bark); }
+    .switch:checked::after {
+      background: var(--bm-gold);
+      transform: translateX(22px);
+    }
+
+    .seg {
+      background: var(--bm-surface-tint);
+      border-radius: var(--bm-radius-sm);
+      display: inline-flex;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg__btn {
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      color: var(--bm-ink-secondary);
+      cursor: pointer;
+      font-family: var(--bm-font-sans);
+      font-size: var(--bm-text-xs);
+      font-weight: 600;
+      padding: 7px 14px;
+    }
+    .seg__btn[aria-selected="true"] {
+      background: var(--bm-surface);
+      color: var(--bm-ink);
+      box-shadow: 0 1px 2px rgba(44, 29, 19, 0.08);
+    }
+
+    /* Checkbox */
+    .check {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 10px;
+      align-items: start;
+      font-size: var(--bm-text-sm);
+      color: var(--bm-ink-secondary);
+      cursor: pointer;
+    }
+    .check input {
+      accent-color: var(--bm-bark);
+      height: 18px;
+      width: 18px;
+      margin: 2px 0 0;
+    }
+
+    /* ========================================================================
+       Signature Domain Patterns
+       ======================================================================== */
+    /* 1. Dashed AI-Assisted Suggestion Box (always unverified) */
+    .ai-box {
+      border: 1.5px dashed var(--bm-border-strong);
+      border-radius: var(--bm-radius-md);
+      background: var(--bm-surface);
+      padding: var(--bm-s4);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ai-box__head {
+      align-items: center;
+      display: flex;
+      gap: var(--bm-s2);
+      font-size: var(--bm-text-sm);
+      font-weight: 700;
+      color: var(--bm-ink);
+    }
+    .ai-box p { font-size: var(--bm-text-sm); }
+
+    /* 2. Sensitive Species / Reviewer Reason Callout */
+    .callout-gold {
+      background: var(--bm-gold-soft);
+      border-radius: var(--bm-radius-md);
+      color: var(--bm-ink);
+      font-size: var(--bm-text-sm);
+      padding: var(--bm-s4);
+    }
+    .callout-gold__label {
+      color: var(--bm-gold-ink);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    /* 3. Onboarding Progress Stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: var(--bm-s3);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .stepper__item {
+      align-items: center;
+      display: inline-flex;
+      gap: 8px;
+      font-size: var(--bm-text-sm);
+      color: var(--bm-ink-muted);
+    }
+    .stepper__item--current { color: var(--bm-ink); font-weight: 600; }
+    .stepper__dot {
+      align-items: center;
+      border-radius: 50%;
+      display: inline-flex;
+      font-size: 0.75rem;
+      font-weight: 700;
+      height: 24px;
+      justify-content: center;
+      width: 24px;
+    }
+    .stepper__dot--done { background: var(--bm-bark); color: var(--bm-ink-inverse); }
+    .stepper__dot--current { background: var(--bm-gold); color: var(--bm-ink); }
+    .stepper__line { background: var(--bm-border-strong); height: 2px; width: 32px; }
+
+    /* ========================================================================
+       Specimen Grids
+       ======================================================================== */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bm-s5); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--bm-s4); }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--bm-s3); }
+    .swatch {
+      background: var(--bm-surface);
+      border: 1px solid var(--bm-border);
+      border-radius: var(--bm-radius-md);
+      overflow: hidden;
+    }
+    .swatch__chip { height: 68px; border-bottom: 1px solid var(--bm-border); }
+    .swatch__meta { padding: 10px 12px; }
+    .swatch__name { font-size: var(--bm-text-xs); font-weight: 700; color: var(--bm-ink); }
+    .swatch__hex { font-family: var(--bm-font-mono); font-size: 0.7rem; color: var(--bm-ink-muted); }
+
+    .type-row {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: var(--bm-s4);
+      align-items: baseline;
+      padding: var(--bm-s3) 0;
+      border-bottom: 1px solid var(--bm-border);
+    }
+    .type-row:last-child { border-bottom: none; }
+    .type-row__meta { font-family: var(--bm-font-mono); font-size: 0.72rem; color: var(--bm-ink-muted); }
+
+    .obs-item {
+      align-items: center;
+      border: 1.5px solid transparent;
+      border-radius: var(--bm-radius-md);
+      display: flex;
+      gap: var(--bm-s3);
+      justify-content: space-between;
+      padding: 10px 12px;
+    }
+    .obs-item--selected { border-color: var(--bm-bark); background: var(--bm-canvas); }
+    .obs-item__left { display: flex; align-items: center; gap: var(--bm-s3); }
+    .obs-item__thumb { border-radius: 10px; height: 44px; width: 44px; flex-shrink: 0; }
+    .obs-item__title { font-family: var(--bm-font-display); font-size: 1rem; font-weight: 600; color: var(--bm-ink); }
+    .obs-item__sci { font-family: var(--bm-font-display); font-style: italic; font-size: 0.8125rem; color: var(--bm-ink-secondary); }
+    .obs-item__meta { font-size: 0.75rem; color: var(--bm-ink-muted); }
+
+    /* Mini Map Specimen */
+    .map-card {
+      background: var(--bm-map-water);
+      border-radius: var(--bm-radius-md);
+      height: 190px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--bm-border);
+    }
+    .map-land {
+      background: var(--bm-map-land);
+      border-radius: 42% 58% 48% 52% / 40% 44% 56% 60%;
+      height: 160px;
+      left: 18%;
+      position: absolute;
+      top: 14px;
+      width: 64%;
+    }
+    .map-grid {
+      background: var(--bm-map-grid-fill);
+      border: 2px dashed var(--bm-map-grid-stroke);
+      border-radius: 6px;
+      height: 54px;
+      left: 34%;
+      position: absolute;
+      top: 74px;
+      width: 54px;
+    }
+    .map-pin {
+      align-items: center;
+      background: var(--bm-bark);
+      border: 2px solid var(--bm-surface);
+      border-radius: 50% 50% 50% 0;
+      color: var(--bm-ink-inverse);
+      display: flex;
+      font-size: 0.7rem;
+      font-weight: 700;
+      height: 28px;
+      justify-content: center;
+      position: absolute;
+      transform: rotate(-45deg);
+      width: 28px;
+    }
+    .map-pin span { transform: rotate(45deg); }
+    .map-legend {
+      background: var(--bm-surface);
+      border-radius: var(--bm-radius-pill);
+      bottom: 10px;
+      box-shadow: 0 2px 6px rgba(44, 29, 19, 0.12);
+      display: inline-flex;
+      gap: 12px;
+      font-size: 0.7rem;
+      color: var(--bm-ink-secondary);
+      left: 10px;
+      padding: 5px 12px;
+      position: absolute;
+    }
+
+    /* Bar chart (Reports) */
+    .bar-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 28px;
+      align-items: center;
+      gap: 10px;
+      font-size: var(--bm-text-xs);
+      color: var(--bm-ink-secondary);
+    }
+    .bar-fill {
+      background: var(--bm-gold);
+      border-radius: 6px;
+      height: 16px;
+    }
+
+    .row { display: flex; flex-wrap: wrap; gap: var(--bm-s3); align-items: center; }
+    .stack { display: flex; flex-direction: column; gap: var(--bm-s4); }
+    .mono { font-family: var(--bm-font-mono); font-size: 0.8125rem; }
+
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { height: auto; position: static; border-right: none; border-bottom: 1px solid var(--bm-border); }
+      .main { padding: var(--bm-s6) var(--bm-s5); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Left Sidebar Shell (mirrors Explore, Submit, My Observations, Review Queue, Reports, Profile) -->
+    <aside class="sidebar" aria-label="Design system sections">
+      <a href="#top" class="brand">
+        <!-- Simplified Owl Emblem -->
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <circle cx="18" cy="19" r="13" fill="#5A3D28" />
+          <path d="M9 11L13 6L16 11M27 11L23 6L20 11" stroke="#5A3D28" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          <ellipse cx="18" cy="22" rx="8" ry="8" fill="#EFE9DC" />
+          <circle cx="14" cy="16" r="4" fill="#FFFFFF" stroke="#3B2618" stroke-width="1.5" />
+          <circle cx="22" cy="16" r="4" fill="#FFFFFF" stroke="#3B2618" stroke-width="1.5" />
+          <circle cx="14.5" cy="16" r="1.8" fill="#2C1D13" />
+          <circle cx="21.5" cy="16" r="1.8" fill="#2C1D13" />
+          <path d="M16.5 19.5L18 22L19.5 19.5Z" fill="#D49B38" />
+        </svg>
+        <span class="brand__name">BioMap Leyte</span>
+      </a>
+
+      <a href="#controls" class="btn btn--gold btn--block">+ New Observation</a>
+
+      <nav class="nav">
+        <a href="#palette" class="nav__link nav__link--active">Palette &amp; Surfaces</a>
+        <a href="#typography" class="nav__link">Typography</a>
+        <a href="#buttons" class="nav__link">Buttons &amp; Pills</a>
+        <a href="#statuses" class="nav__link">Status &amp; Role Badges</a>
+        <a href="#controls" class="nav__link">Form Controls</a>
+        <a href="#patterns" class="nav__link">Domain Patterns</a>
+        <hr class="nav__divider" />
+        <a href="#privacy-note" class="nav__link">
+          <span>Privacy Notice</span>
+          <span class="badge badge--role">v1.0</span>
+        </a>
+      </nav>
+
+      <p class="sidebar__foot">
+        Derived from <code>docs/design/*.png</code><br />
+        Makersphere · Leyte
+      </p>
+    </aside>
+
+    <!-- Main Parchment Canvas -->
+    <main id="top" class="main">
+      <header class="page-head">
+        <div>
+          <h1>BioMap Leyte Design System</h1>
+          <p>
+            Warm field-journal surfaces, deep espresso bark, and tactile ochre-gold actions—built
+            for citizen wildlife observers, academic Reviewers, and public transparency across Leyte.
+          </p>
+        </div>
+        <span class="badge badge--submitted">9 reference screens</span>
+      </header>
+
+      <!-- 1. Palette & Surfaces -->
+      <section id="palette" class="section">
+        <div class="section__head">
+          <h2>Palette &amp; Surfaces</h2>
+          <span>Core 6 tokens + semantic tints</span>
+        </div>
+        <div class="swatches">
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--bm-canvas);"></div>
+            <div class="swatch__meta">
+              <div class="swatch__name">Parchment Canvas</div>
+              <div class="swatch__hex">#F7F4ED</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--bm-surface);"></div>
+            <div class="swatch__meta">
+              <div class="swatch__name">Paper Surface</div>
+              <div class="swatch__hex">#FFFFFF</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--bm-bark);"></div>
+            <div class="swatch__meta">
+              <div class="swatch__name">Espresso Bark</div>
+              <div class="swatch__hex">#3B2618</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--bm-gold);"></div>
+            <div class="swatch__meta">
+              <div class="swatch__name">Ochre Gold CTA</div>
+              <div class="swatch__hex">#D49B38</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--bm-gold-soft);"></div>
+            <div class="swatch__meta">
+              <div class="swatch__name">Sensitive Amber</div>
+              <div class="swatch__hex">#FBF0D9</div>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background: var(--bm-border);"></div>
+            <div class="swatch__meta">
+              <div class="swatch__name">Warm Rule</div>
+              <div class="swatch__hex">#E5DED0</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Typography -->
+      <section id="typography" class="section">
+        <div class="section__head">
+          <h2>Typography</h2>
+          <span>Newsreader (serif display &amp; taxonomy) + Plus Jakarta Sans (UI)</span>
+        </div>
+        <div class="card">
+          <div class="type-row">
+            <div class="type-row__meta">Page Title<br />Newsreader 36 / 600</div>
+            <div style="font-family: var(--bm-font-display); font-size: var(--bm-text-3xl); font-weight: 600; line-height: 1.1;">
+              Before you contribute
+            </div>
+          </div>
+          <div class="type-row">
+            <div class="type-row__meta">Card Heading<br />Newsreader 22 / 600</div>
+            <div style="font-family: var(--bm-font-display); font-size: var(--bm-text-xl); font-weight: 600;">
+              Privacy Notice, version 1.0
+            </div>
+          </div>
+          <div class="type-row">
+            <div class="type-row__meta">Species &amp; Taxon<br />Newsreader + Italic</div>
+            <div>
+              <span style="font-family: var(--bm-font-display); font-size: 1.25rem; font-weight: 600;">Philippine tarsier</span>
+              <span style="font-family: var(--bm-font-display); font-style: italic; color: var(--bm-ink-secondary); margin-left: 8px;">Carlito syrichta</span>
+            </div>
+          </div>
+          <div class="type-row">
+            <div class="type-row__meta">Body &amp; Notes<br />Sans 14 / 400</div>
+            <p style="font-size: var(--bm-text-sm); max-width: 60ch;">
+              Sensitive species are shown publicly only as a ~5 km area instead of the exact spot,
+              to keep vulnerable animals safe from poaching or disturbance.
+            </p>
+          </div>
+          <div class="type-row">
+            <div class="type-row__meta">Exact Coordinates<br />Mono 13 / 500</div>
+            <div class="mono">11.0041, 124.6071 · ±8 m</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Buttons & Filter Pills -->
+      <section id="buttons" class="section">
+        <div class="section__head">
+          <h2>Buttons &amp; Filter Pills</h2>
+          <span>Tactile 3px bottom lip · press to feel</span>
+        </div>
+        <div class="card stack">
+          <div class="row">
+            <button type="button" class="btn btn--gold">Submit for review</button>
+            <button type="button" class="btn btn--bark">Export CSV</button>
+            <button type="button" class="btn btn--bark btn--sm">Claim</button>
+            <button type="button" class="btn btn--surface">Cancel</button>
+            <button type="button" class="btn btn--danger-outline">Sign out</button>
+            <button type="button" class="btn btn--gold" disabled>Agree and continue</button>
+          </div>
+          <div class="pill-group" role="group" aria-label="Wildlife category filters">
+            <button type="button" class="pill" aria-pressed="true" onclick="togglePill(this)">All</button>
+            <button type="button" class="pill" aria-pressed="false" onclick="togglePill(this)">Birds</button>
+            <button type="button" class="pill" aria-pressed="false" onclick="togglePill(this)">Mammals</button>
+            <button type="button" class="pill" aria-pressed="false" onclick="togglePill(this)">Reptiles</button>
+            <button type="button" class="pill" aria-pressed="false" onclick="togglePill(this)">Amphibians</button>
+            <button type="button" class="pill" aria-pressed="false" onclick="togglePill(this)">Insects</button>
+            <button type="button" class="pill" aria-pressed="false" onclick="togglePill(this)">Other</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Status & Role Badges -->
+      <section id="statuses" class="section">
+        <div class="section__head">
+          <h2>Status &amp; Role Badges</h2>
+          <span>Observation lifecycle + privacy markers</span>
+        </div>
+        <div class="card row">
+          <span class="badge badge--submitted">Submitted</span>
+          <span class="badge badge--review">Under review</span>
+          <span class="badge badge--changes">Needs changes</span>
+          <span class="badge badge--approved">Approved</span>
+          <span class="badge badge--rejected">Rejected</span>
+          <span class="badge badge--changes">~5 km</span>
+          <span class="badge badge--changes">Not verified</span>
+          <span class="badge badge--role">Reviewer</span>
+          <span class="badge badge--role">Admin</span>
+        </div>
+      </section>
+
+      <!-- 5. Form Controls & Live Attribution Preview -->
+      <section id="controls" class="section">
+        <div class="section__head">
+          <h2>Form Controls</h2>
+          <span>Consent Onboarding, Profile, and Submit Observation</span>
+        </div>
+        <div class="grid-2">
+          <div class="card stack">
+            <h3 style="font-size: var(--bm-text-lg);">How you appear</h3>
+            <div class="field">
+              <label class="field__label" for="demo-name">Display name</label>
+              <input id="demo-name" class="input" type="text" value="Mike" oninput="updateCredit()" />
+              <span class="field__hint">Filled in from your Google first name. You can change it any time in Profile.</span>
+            </div>
+            <div class="switch-row">
+              <div>
+                <div class="field__label">Show my name on approved observations</div>
+                <div class="field__hint" id="credit-preview">Others will see: <strong>Mike</strong></div>
+              </div>
+              <input id="demo-attr" class="switch" type="checkbox" role="switch" checked onchange="updateCredit()" aria-label="Show my name on approved observations" />
+            </div>
+            <label class="check">
+              <input type="checkbox" />
+              <span>I have read Privacy Notice v1.0 and agree to BioMap Leyte processing my data (RA 10173).</span>
+            </label>
+          </div>
+
+          <div class="card stack">
+            <h3 style="font-size: var(--bm-text-lg);">When and where</h3>
+            <div class="seg" role="tablist" aria-label="Location method">
+              <button type="button" class="seg__btn" role="tab" aria-selected="true" onclick="selectTab(this)">My location</button>
+              <button type="button" class="seg__btn" role="tab" aria-selected="false" onclick="selectTab(this)">Pin on map</button>
+              <button type="button" class="seg__btn" role="tab" aria-selected="false" onclick="selectTab(this)">Type coordinates</button>
+            </div>
+            <div class="field">
+              <label class="field__label" for="demo-notes">Field notes</label>
+              <textarea id="demo-notes" class="textarea" placeholder="Behaviour, habitat, how many you saw…"></textarea>
+            </div>
+            <div class="switch-row">
+              <div>
+                <div class="field__label">This species is sensitive</div>
+                <div class="field__hint">The public map will show only a ~5 km area, not the exact spot.</div>
+              </div>
+              <input class="switch" type="checkbox" role="switch" aria-label="Mark as sensitive" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Signature Domain Patterns -->
+      <section id="patterns" class="section">
+        <div class="section__head">
+          <h2>Domain Patterns</h2>
+          <span>AI boundary, ~5 km sensitive grid, dark anchor cards &amp; thresholded stats</span>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: var(--bm-s5);">
+          <!-- Left: AI Hint + Reviewer Reason + Observation List -->
+          <div class="card stack">
+            <ol class="stepper" aria-label="Onboarding steps">
+              <li class="stepper__item"><span class="stepper__dot stepper__dot--done">✓</span> Signed in</li>
+              <li class="stepper__line" aria-hidden="true"></li>
+              <li class="stepper__item stepper__item--current"><span class="stepper__dot stepper__dot--current">2</span> Consent and display name</li>
+            </ol>
+
+            <div class="callout-gold">
+              <div class="callout-gold__label">Reviewer's reason</div>
+              Please add a photo that shows the head and bill clearly.
+            </div>
+
+            <div class="ai-box">
+              <div class="ai-box__head">
+                AI-assisted suggestion
+                <span class="badge badge--changes">Not verified</span>
+              </div>
+              <p>Possibly <strong>Rufous hornbill (<em>Buceros hydrocorax</em>)</strong>. Only you and Reviewers see this, and it never decides anything.</p>
+            </div>
+
+            <div class="obs-item obs-item--selected">
+              <div class="obs-item__left">
+                <div class="obs-item__thumb" style="background: #E2C59B;"></div>
+                <div>
+                  <div class="obs-item__title">Rufous hornbill</div>
+                  <div class="obs-item__sci">Buceros hydrocorax</div>
+                  <div class="obs-item__meta">Burauen · 29 Nov 2026</div>
+                </div>
+              </div>
+              <span class="badge badge--changes">Needs changes</span>
+            </div>
+          </div>
+
+          <!-- Right: Dark Espresso Anchor + Map Sensitive Grid + Thresholded Reports -->
+          <div class="stack">
+            <div class="card card--dark stack" style="gap: 10px;">
+              <h3 style="font-size: var(--bm-text-lg);">What happens next</h3>
+              <ol style="margin: 0; padding-left: 18px; font-size: var(--bm-text-sm); display: flex; flex-direction: column; gap: 6px;">
+                <li>It's saved as <strong style="color: #fff;">Submitted</strong>. You can still withdraw it.</li>
+                <li>An AI species suggestion appears in My Observations. It's only a hint.</li>
+                <li>A Reviewer checks it and confirms the species.</li>
+                <li>Once approved, it shows on the public map.</li>
+              </ol>
+            </div>
+
+            <div class="map-card" role="img" aria-label="Public map showing standard pins and a ~5 km dashed sensitive area">
+              <div class="map-land"></div>
+              <div class="map-grid" title="Sensitive species, ~5 km area"></div>
+              <div class="map-pin" style="left: 52%; top: 28px;"><span>7</span></div>
+              <div class="map-pin" style="left: 40%; top: 122px;"><span>12</span></div>
+              <div class="map-legend">
+                <span>● Public location</span>
+                <span>⬚ Sensitive, ~5 km area</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thresholded Reports Strip -->
+        <div id="privacy-note" class="grid-3">
+          <div class="card card--dark">
+            <div style="font-size: var(--bm-text-xs); color: var(--bm-ink-inverse-muted);">Contributors (all time)</div>
+            <div style="font-size: 2rem; font-weight: 700; margin-top: 4px;">38</div>
+          </div>
+          <div class="card">
+            <div style="font-size: var(--bm-text-xs); color: var(--bm-ink-muted);">Approved in range</div>
+            <div style="font-size: 2rem; font-weight: 700; margin-top: 4px;">71</div>
+            <div style="font-size: var(--bm-text-xs); color: var(--bm-ink-muted); margin-top: 4px;">Counts under 5 show as <code>&lt;5</code></div>
+          </div>
+          <div class="card stack" style="gap: 8px;">
+            <div style="font-family: var(--bm-font-display); font-weight: 600;">By month</div>
+            <div class="bar-row"><span>Oct 2026</span><div class="bar-fill" style="width: 56%;"></div><strong>31</strong></div>
+            <div class="bar-row"><span>Nov 2026</span><div class="bar-fill" style="width: 100%;"></div><strong>56</strong></div>
+            <div class="bar-row"><span>Dec 2026</span><div class="bar-fill" style="width: 36%;"></div><strong>20</strong></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function togglePill(btn) {
+      btn.parentElement.querySelectorAll('.pill').forEach((p) => p.setAttribute('aria-pressed', 'false'));
+      btn.setAttribute('aria-pressed', 'true');
+    }
+    function selectTab(btn) {
+      btn.parentElement.querySelectorAll('.seg__btn').forEach((b) => b.setAttribute('aria-selected', 'false'));
+      btn.setAttribute('aria-selected', 'true');
+    }
+    function updateCredit() {
+      const name = document.getElementById('demo-name').value.trim() || 'your display name';
+      const show = document.getElementById('demo-attr').checked;
+      document.getElementById('credit-preview').innerHTML =
+        'Others will see: <strong>' + (show ? name.replace(/</g, '&lt;') : 'Anonymous Contributor') + '</strong>';
+    }
+  </script>
+</body>
+</html>

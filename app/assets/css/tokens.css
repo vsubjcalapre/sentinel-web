@@ -1,50 +1,60 @@
-/* Hallmark · checked: 2026-12-06 · genre: editorial (inferred) · copy: verbatim
- * floor: 0 FAIL · fixed: 11 (1, 3, 7b, 20, 24a, 26b, 29, 34, 38ii, 48, 50, 54, 63, 67) · structural: 4 printed (42, 66, 78, 80)
- * built: the project · redesign: polish · v2.0.0 */
 /* ==========================================================================
-   BioMap Leyte — Design System Tokens (Single Source of Truth)
-   Spec: sentinel-specs/design/UI/UX/design-system.md
+   BioMap Leyte — Design System Tokens (Derived from docs/design/*.png)
+   Warm parchment field-journal surfaces, espresso bark ink, ochre-gold CTAs.
    ========================================================================== */
 
 :root {
   /* Surfaces & Borders */
-  --bm-bg-canvas: #f4f4ee;
-  --bm-bg-surface: #fbfbf7;
-  --bm-bg-card-hover: #f7f7f2;
-  --bm-bg-subtle: #eff0e9;
-  --bm-bg-inset: #e5e7de;
-  --bm-bg-nav-hover: rgba(22, 59, 48, 0.06);
-  --bm-bg-backdrop: rgba(22, 45, 38, 0.45);
-  --bm-border-hairline: rgba(22, 45, 38, 0.06);
-  --bm-border-subtle: #e4e5de;
-  --bm-border-strong: #c8ccc2;
+  --bm-bg-canvas: #f7f4ed;
+  --bm-bg-surface: #ffffff;
+  --bm-bg-card-hover: #fbf9f4;
+  --bm-bg-subtle: #efe9dc;
+  --bm-bg-inset: #f3efe6;
+  --bm-bg-dark: #3b2618;
+  --bm-bg-dark-deep: #2b1b11;
+  --bm-bg-nav-hover: rgba(59, 38, 24, 0.06);
+  --bm-bg-backdrop: rgba(44, 29, 19, 0.45);
+  --bm-border-hairline: rgba(59, 38, 24, 0.08);
+  --bm-border-subtle: #e5ded0;
+  --bm-border-strong: #cfc5b4;
+
+  /* Tactile Button & Card Bottom Lips */
+  --bm-lip-card: #e8e1d3;
+  --bm-lip-gold: #a87621;
+  --bm-lip-bark: #22150d;
+  --bm-lip-white: #ddd5c7;
 
   /* Ink (Typography) */
-  --bm-ink-primary: #162d26;
-  --bm-ink-secondary: #4a5953;
-  --bm-ink-muted: #66756f;
-  --bm-ink-inverse: #f7f8f5;
+  --bm-ink-primary: #2c1d13;
+  --bm-ink-secondary: #5e4e40;
+  --bm-ink-muted: #8a7b6d;
+  --bm-ink-inverse: #faf7f2;
+  --bm-ink-inverse-muted: #d5c8ba;
 
-  /* Brand (Leyte Canopy Green & Botanical Sage) */
-  --bm-brand-primary: #163b30;
-  --bm-brand-primary-hover: #0f2b22;
-  --bm-brand-soft: #e6efe6;
-  --bm-brand-border: #b8cebe;
+  /* Brand (Espresso Bark & Ochre Gold) */
+  --bm-brand-primary: #3b2618;
+  --bm-brand-primary-hover: #2b1b11;
+  --bm-brand-soft: #efe9dc;
+  --bm-brand-border: #cfc5b4;
+  --bm-cta-gold: #d49b38;
+  --bm-cta-gold-hover: #c48b28;
 
-  /* Emblem Botanical Accents */
-  --bm-emblem-ring: #e8f0e7;
-  --bm-emblem-ring-stroke: #d7e4d6;
-  --bm-emblem-leaf: #6fa660;
-  --bm-emblem-leaf-shade: #5d934e;
+  /* Emblem Accents */
+  --bm-emblem-ring: #efe9dc;
+  --bm-emblem-ring-stroke: #e5ded0;
+  --bm-emblem-leaf: #d49b38;
+  --bm-emblem-leaf-shade: #a87621;
 
   /* Semantic Status */
-  --bm-status-active: #1b5e3f;
-  --bm-status-active-soft: #e6f2eb;
-  --bm-status-planned: #8a5300;
-  --bm-status-planned-soft: #fdf3e1;
-  --bm-status-danger: #9b2c2c;
-  --bm-status-danger-soft: #fdecec;
-  --bm-focus-ring: #163b30;
+  --bm-status-active: #3b2618;
+  --bm-status-active-soft: #efe9dc;
+  --bm-status-review: #275680;
+  --bm-status-review-soft: #e5eff8;
+  --bm-status-planned: #845410;
+  --bm-status-planned-soft: #fbf0d9;
+  --bm-status-danger: #9e342d;
+  --bm-status-danger-soft: #fcebeb;
+  --bm-focus-ring: #d49b38;
 
   /* Typography — Self-hosted Newsreader + System Sans (zero third-party CDNs) */
   --bm-font-display: 'Newsreader', Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
@@ -57,14 +67,14 @@
   --bm-text-base: 1rem;
   --bm-text-lg: 1.125rem;
   --bm-text-xl: 1.375rem;
-  --bm-text-2xl: clamp(1.75rem, 3vw, 2.375rem);
-  --bm-text-3xl: clamp(2.125rem, 4vw, 3rem);
-  --bm-text-hero: clamp(2.5rem, 5.4vw, 4.25rem);
+  --bm-text-2xl: clamp(1.75rem, 3vw, 2.25rem);
+  --bm-text-3xl: clamp(2rem, 3.6vw, 2.625rem);
+  --bm-text-hero: clamp(2.5rem, 5vw, 3.75rem);
 
-  --bm-leading-tight: 1.08;
+  --bm-leading-tight: 1.1;
   --bm-leading-snug: 1.28;
   --bm-leading-normal: 1.55;
-  --bm-leading-relaxed: 1.68;
+  --bm-leading-relaxed: 1.65;
 
   /* Spacing Scale (4px base grid) */
   --bm-space-1: 0.25rem;
@@ -85,21 +95,21 @@
   --bm-nav-height: 4.5rem;
 
   /* Radii */
-  --bm-radius-sm: 0.375rem;
+  --bm-radius-sm: 0.5rem;
   --bm-radius-md: 0.75rem;
-  --bm-radius-lg: 1.125rem;
-  --bm-radius-xl: 1.375rem;
+  --bm-radius-lg: 1rem;
+  --bm-radius-xl: 1.25rem;
   --bm-radius-pill: 9999px;
 
   /* Elevation */
-  --bm-shadow-sm: 0 1px 2px rgba(22, 45, 38, 0.04);
-  --bm-shadow-pill: 0 6px 20px rgba(22, 45, 38, 0.08);
-  --bm-shadow-md: 0 8px 24px rgba(22, 45, 38, 0.07);
-  --bm-shadow-lg: 0 20px 48px rgba(22, 45, 38, 0.14);
-  --bm-shadow-floating: 0 18px 46px rgba(22, 45, 38, 0.14), 0 2px 8px rgba(22, 45, 38, 0.06);
+  --bm-shadow-sm: 0 2px 0 var(--bm-lip-card);
+  --bm-shadow-pill: 0 4px 14px rgba(44, 29, 19, 0.08);
+  --bm-shadow-md: 0 8px 24px rgba(44, 29, 19, 0.08);
+  --bm-shadow-lg: 0 20px 48px rgba(44, 29, 19, 0.14);
+  --bm-shadow-floating: 0 18px 46px rgba(44, 29, 19, 0.14), 0 2px 8px rgba(44, 29, 19, 0.06);
 
   /* Motion & Layering */
-  --bm-transition-fast: 160ms ease;
+  --bm-transition-fast: 140ms ease;
   --bm-z-header: 20;
   --bm-z-banner: 40;
   --bm-z-modal: 60;
