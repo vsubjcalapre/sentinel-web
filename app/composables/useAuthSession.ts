@@ -1,12 +1,12 @@
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js'
-import type { UserProfile, UserRole } from '~/types/api'
+import type { ApiUserProfile, UserProfile, UserRole } from '~/types/api'
 import { ApiClientError } from '~/utils/apiClient'
 import {
   isMockAuthEnabled,
   isTestPasswordAuthEnabled,
-  needsContributorConsent,
   sanitizeRedirectPath,
 } from '~/utils/authGuard'
+import { needsContributorConsent, toUserProfile } from '~/utils/contributorConsent'
 import { getSupabaseBrowserClient } from '~/utils/supabaseClient'
 
 export type AuthProviderKind = 'supabase' | 'mock' | null
@@ -43,9 +43,7 @@ export function useAuthSession() {
   const isHydrating = computed(() => state.value.isHydrating)
   const authError = computed(() => state.value.authError)
   const authProvider = computed(() => state.value.authProvider)
-  const needsConsent = computed(() =>
-    needsContributorConsent(state.value.user, String(config.public.policyVersion ?? '1.0')),
-  )
+  const needsConsent = computed(() => needsContributorConsent(state.value.user))
 
   const canUseTestPasswordAuth = computed(() =>
     isTestPasswordAuthEnabled({
@@ -110,12 +108,12 @@ export function useAuthSession() {
 
     try {
       const api = useApiClient()
-      const response = await api.get<UserProfile>('/v1/me', {
+      const response = await api.get<ApiUserProfile>('/v1/me', {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       })
-      setSession(response.data, token, provider)
+      setSession(toUserProfile(response.data), token, provider)
       return true
     } catch (error) {
       if (error instanceof ApiClientError && error.status === 401) {
@@ -201,6 +199,28 @@ export function useAuthSession() {
     const provider = state.value.authProvider ?? 'supabase'
     if (!token) return false
     return bootstrapProfileWithToken(token, provider)
+  }
+
+  /** Server said CONSENT_REQUIRED mid-session: trust it until the profile reloads. */
+  function markConsentRequired() {
+    if (!state.value.user) return
+    state.value = {
+      ...state.value,
+      user: { ...state.value.user, consentRequired: true },
+    }
+  }
+
+  /** Google identity claims (given_name etc.) used to pre-fill the display name. */
+  async function getGoogleMetadata(): Promise<Record<string, unknown> | null> {
+    if (state.value.authProvider !== 'supabase') return null
+    const supabase = getSupabase()
+    if (!supabase) return null
+    try {
+      const { data } = await supabase.auth.getSession()
+      return (data.session?.user?.user_metadata as Record<string, unknown> | undefined) ?? null
+    } catch {
+      return null
+    }
   }
 
   async function signInWithGoogle(redirectPath = '/'): Promise<boolean> {
@@ -365,6 +385,8 @@ export function useAuthSession() {
     clearSession,
     hydrateSession,
     refreshProfile,
+    markConsentRequired,
+    getGoogleMetadata,
     signInWithGoogle,
     signInWithPassword,
     signInAsMockRole,

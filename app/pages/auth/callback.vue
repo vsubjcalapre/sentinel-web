@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { sanitizeRedirectPath } from '~/utils/authGuard'
+import { resolvePostSignInPath } from '~/utils/authGuard'
 
 useHead({
   title: 'Completing sign in',
@@ -12,7 +12,7 @@ const statusMessage = ref('Completing your Google Sign-In\u2026')
 const callbackError = ref<string | null>(null)
 const isWorking = ref(true)
 
-const redirectTarget = computed(() => sanitizeRedirectPath(route.query.redirect))
+const postSignInPath = () => resolvePostSignInPath(auth.user.value, route.query.redirect)
 
 async function finishCallback() {
   isWorking.value = true
@@ -36,7 +36,7 @@ async function finishCallback() {
 
   const ok = await auth.handleOAuthCallback(code)
   if (ok) {
-    await navigateTo(redirectTarget.value, { replace: true })
+    await navigateTo(postSignInPath(), { replace: true })
     return
   }
 
@@ -49,7 +49,7 @@ async function onRetryProfile() {
   callbackError.value = null
   const ok = await auth.refreshProfile()
   if (ok) {
-    await navigateTo(redirectTarget.value, { replace: true })
+    await navigateTo(postSignInPath(), { replace: true })
     return
   }
   callbackError.value = auth.authError.value ?? 'Unable to load your BioMap Leyte profile.'

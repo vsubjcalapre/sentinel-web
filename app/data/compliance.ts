@@ -9,6 +9,8 @@ export interface ComplianceMeta {
   dataProtectionContactLabel: string
   policyVersion: string
   policyEffectiveDate: string
+  /** One plain sentence shown on a Consent Re-prompt; update on every POLICY_VERSION bump. */
+  policyChangeSummary: string
   governingLaw: string
   contentLicense: string
 }
@@ -60,6 +62,7 @@ export const COMPLIANCE_META: ComplianceMeta = {
   dataProtectionContactLabel: 'Data Protection Contact (Makersphere)',
   policyVersion: '1.0',
   policyEffectiveDate: 'November 1, 2026',
+  policyChangeSummary: 'First published version of the BioMap Leyte Privacy Notice.',
   governingLaw: 'Republic Act No. 10173 (Philippine Data Privacy Act of 2012)',
   contentLicense: 'Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)',
 }

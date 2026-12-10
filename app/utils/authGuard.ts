@@ -1,4 +1,5 @@
 import type { UserProfile, UserRole } from '~/types/api'
+import { CONSENT_ONBOARDING_PATH, needsContributorConsent } from '~/utils/contributorConsent'
 
 const ALL_AUTHENTICATED_ROLES: readonly UserRole[] = [
   'contributor',
@@ -16,9 +17,17 @@ const PROTECTED_ROUTE_POLICIES: readonly {
   { prefix: '/submit', roles: ALL_AUTHENTICATED_ROLES },
   { prefix: '/my-observations', roles: ALL_AUTHENTICATED_ROLES },
   { prefix: '/profile', roles: ALL_AUTHENTICATED_ROLES },
+  { prefix: CONSENT_ONBOARDING_PATH, roles: ALL_AUTHENTICATED_ROLES },
   { prefix: '/review', roles: REVIEWER_ROLES },
   { prefix: '/reports', roles: ADMIN_ROLES },
 ] as const
+
+/**
+ * Routes that redirect wholesale to Contributor Consent onboarding (ADR 0004).
+ * `/my-observations` and `/profile` stay viewable (RA 10173 right of access);
+ * their mutations are blocked by the server's CONSENT_REQUIRED instead.
+ */
+const CONSENT_GATED_PREFIXES: readonly string[] = ['/submit'] as const
 
 const AUTH_LOOP_PREFIXES = ['/sign-in', '/auth/callback'] as const
 
@@ -53,11 +62,30 @@ export function getRequiredRolesForPath(
   return matched ? matched.roles : null
 }
 
+export function isConsentGatedPath(path: string): boolean {
+  return CONSENT_GATED_PREFIXES.some((prefix) => matchesPrefix(path, prefix))
+}
+
+export function buildConsentOnboardingUrl(returnTo: string): string {
+  const safe = sanitizeRedirectPath(returnTo)
+  return safe === '/' || matchesPrefix(safe.split(/[?#]/, 1)[0] ?? '', CONSENT_ONBOARDING_PATH)
+    ? CONSENT_ONBOARDING_PATH
+    : `${CONSENT_ONBOARDING_PATH}?redirect=${encodeURIComponent(safe)}`
+}
+
+/** Where to land right after sign-in: onboarding first whenever consent is missing or outdated. */
+export function resolvePostSignInPath(user: UserProfile | null, rawRedirect: unknown): string {
+  const target = sanitizeRedirectPath(rawRedirect)
+  return needsContributorConsent(user) ? buildConsentOnboardingUrl(target) : target
+}
+
 export interface RouteAccessInput {
   path: string
   fullPath: string
   isAuthenticated: boolean
   role: UserRole | null
+  needsConsent?: boolean
+  hasSessionToken?: boolean
   metaRequiredRoles?: readonly UserRole[]
 }
 
@@ -72,6 +100,16 @@ export function evaluateRouteAccess(input: RouteAccessInput): RouteAccessDecisio
   }
 
   if (!input.isAuthenticated || !input.role) {
+    // Fail closed when the user has a session token but `/v1/me` failed to load (ADR 0004).
+    if (input.hasSessionToken) {
+      if (matchesPrefix(input.path, CONSENT_ONBOARDING_PATH)) {
+        return { action: 'allow' }
+      }
+      if (isConsentGatedPath(input.path)) {
+        return { action: 'redirect', to: buildConsentOnboardingUrl(input.fullPath) }
+      }
+    }
+
     const safeRedirect = sanitizeRedirectPath(input.fullPath)
     const redirectQuery =
       safeRedirect === '/' ? '' : `?redirect=${encodeURIComponent(safeRedirect)}`
@@ -86,6 +124,10 @@ export function evaluateRouteAccess(input: RouteAccessInput): RouteAccessDecisio
       action: 'redirect',
       to: '/?notice=restricted',
     }
+  }
+
+  if (input.needsConsent && isConsentGatedPath(input.path)) {
+    return { action: 'redirect', to: buildConsentOnboardingUrl(input.fullPath) }
   }
 
   return { action: 'allow' }
@@ -111,10 +153,3 @@ export function isMockAuthEnabled(config: {
   return String(config.apiMode ?? 'live').trim().toLowerCase() === 'mock'
 }
 
-export function needsContributorConsent(
-  user: UserProfile | null,
-  currentPolicyVersion: string,
-): boolean {
-  if (!user) return false
-  return user.consentPolicyVersion !== currentPolicyVersion
-}
