@@ -1,12 +1,11 @@
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import ContributorConsentGate from '~/components/submit/ContributorConsentGate.vue'
 import SubmitPage from '~/pages/submit.vue'
 import type { UserProfile } from '~/types/api'
 import { createApiClient } from '~/utils/apiClient'
-import { needsContributorConsent } from '~/utils/authGuard'
-import { mockApiTransport } from '~/utils/mockApi'
+import { needsContributorConsent } from '~/utils/contributorConsent'
+import { mockApiTransport, resetMockApiState } from '~/utils/mockApi'
 
 const mockUser = ref<UserProfile | null>(null)
 const mockAccessToken = ref<string | null>(null)
@@ -32,12 +31,12 @@ Object.assign(globalThis, {
   ref,
   computed,
   watch,
+  useId,
   onMounted,
   onBeforeUnmount,
   useHead: vi.fn(),
   useRuntimeConfig: () => ({
     public: {
-      policyVersion: '1.0',
       apiMode: 'mock',
     },
   }),
@@ -48,7 +47,7 @@ Object.assign(globalThis, {
     authProvider: mockAuthProvider,
     isHydrated: mockIsHydrated,
     isAuthenticated: computed(() => mockUser.value !== null && Boolean(mockAccessToken.value)),
-    needsConsent: computed(() => needsContributorConsent(mockUser.value, '1.0')),
+    needsConsent: computed(() => needsContributorConsent(mockUser.value)),
     setSession: mockSetSession,
   }),
 })
@@ -89,7 +88,6 @@ function mountSubmitPage() {
         NuxtLink: NuxtLinkStub,
         ClientOnly: ClientOnlyStub,
         MapLocationPickerMap: MapLocationPickerStub,
-        SubmitContributorConsentGate: ContributorConsentGate,
       },
     },
   })
@@ -100,13 +98,16 @@ function makeConsentedContributor(): UserProfile {
     displayName: 'Elena Santos',
     role: 'contributor',
     attributionPreference: 'display_name',
-    consentPolicyVersion: '1.0',
-    consentRecordedAt: '2026-11-10T08:00:00Z',
+    consentRequired: false,
+    consentNoticeVersion: '1.0',
+    consentGivenAt: '2026-11-10T08:00:00Z',
+    licenseAcceptedAt: '2026-11-10T08:00:00Z',
   }
 }
 
-describe('SubmitPage and ContributorConsentGate UI', () => {
+describe('SubmitPage UI', () => {
   beforeEach(() => {
+    resetMockApiState()
     mockUser.value = null
     mockAccessToken.value = null
     mockIsHydrated.value = true
@@ -120,37 +121,28 @@ describe('SubmitPage and ContributorConsentGate UI', () => {
 
     expect(wrapper.find('[data-testid="submit-auth-required"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="submit-observation-form"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="contributor-consent-gate"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="submit-consent-required"]').exists()).toBe(false)
   })
 
-  it('gates /submit with ContributorConsentGate when consent is missing and unlocks the form after acceptance', async () => {
+  it('blocks /submit with a link to /onboarding/consent when Contributor Consent is missing', async () => {
     mockUser.value = {
       displayName: 'New Contributor',
       role: 'contributor',
       attributionPreference: 'display_name',
-      consentPolicyVersion: null,
-      consentRecordedAt: null,
+      consentRequired: true,
+      consentNoticeVersion: null,
+      consentGivenAt: null,
+      licenseAcceptedAt: null,
     }
-    mockAccessToken.value = 'mock-contributor'
+    mockAccessToken.value = 'mock-newcomer'
 
     const wrapper = mountSubmitPage()
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="contributor-consent-gate"]').exists()).toBe(true)
+    const gate = wrapper.find('[data-testid="submit-consent-required"]')
+    expect(gate.exists()).toBe(true)
+    expect(gate.find('a').attributes('href')).toBe('/onboarding/consent?redirect=%2Fsubmit')
     expect(wrapper.find('[data-testid="submit-observation-form"]').exists()).toBe(false)
-
-    // Submitting without checking acceptance shows validation error
-    await wrapper.get('[data-testid="contributor-consent-gate"] form').trigger('submit')
-    expect(wrapper.find('[data-testid="consent-gate-error"]').exists()).toBe(true)
-
-    // Accept consent and submit
-    await wrapper.get('[data-testid="consent-accept-checkbox"]').setValue(true)
-    await wrapper.get('[data-testid="contributor-consent-gate"] form').trigger('submit')
-    await flushPromises()
-
-    expect(mockSetSession).toHaveBeenCalledTimes(1)
-    expect(wrapper.find('[data-testid="contributor-consent-gate"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="submit-observation-form"]').exists()).toBe(true)
   })
 
   it('switches location modes, handles browser GPS errors/fixes, and never passes invalid manual coordinates to Leaflet', async () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { ContributorObservation, TaxonSummary, UserProfile } from '~/types/api'
+import type { ApiUserProfile, ContributorObservation, PrivacyNotice, TaxonSummary, UserProfile } from '~/types/api'
 import { createApiClient, ApiClientError } from '~/utils/apiClient'
-import { needsContributorConsent } from '~/utils/authGuard'
+import { needsContributorConsent, toUserProfile } from '~/utils/contributorConsent'
 import { MOCK_TAXA, mockApiTransport } from '~/utils/mockApi'
 import {
   BAYBAY_CENTER,
@@ -286,31 +286,37 @@ describe('two-step signed-URL photo upload and retry caching', () => {
 })
 
 describe('Contributor Consent gating and non-blocking AI Analysis', () => {
-  it('requires Contributor Consent when consentPolicyVersion is missing or outdated, and unlocks once recorded', async () => {
+  it('requires Contributor Consent when consentRequired is true and unlocks once recorded', async () => {
     const unconsentedUser: UserProfile = {
       displayName: 'New Contributor',
       role: 'contributor',
       attributionPreference: 'display_name',
-      consentPolicyVersion: null,
-      consentRecordedAt: null,
+      consentRequired: true,
+      consentNoticeVersion: null,
+      consentGivenAt: null,
+      licenseAcceptedAt: null,
     }
-    expect(needsContributorConsent(unconsentedUser, '1.0')).toBe(true)
+    expect(needsContributorConsent(unconsentedUser)).toBe(true)
 
     const client = createApiClient({
       baseUrl: 'https://api.example.test',
       mode: 'mock',
       mockTransport: mockApiTransport,
-      getAccessToken: () => 'mock-contributor',
+      getAccessToken: () => 'mock-newcomer',
     })
 
-    const consentRes = await client.post<UserProfile>('/v1/me/consent', {
+    const noticeRes = await client.get<PrivacyNotice>('/v1/privacy-notice/current', { auth: false })
+    const consentRes = await client.post<ApiUserProfile>('/v1/me/consent', {
+      privacyNoticeUuid: noticeRes.data.uuid,
       displayName: 'New Contributor',
-      attributionPreference: 'anonymous',
-      consentPolicyVersion: '1.0',
+      publicAttributionEnabled: false,
+      privacyNoticeAccepted: true,
+      licenseAccepted: true,
     })
 
-    expect(needsContributorConsent(consentRes.data, '1.0')).toBe(false)
-    expect(consentRes.data.attributionPreference).toBe('anonymous')
+    const domainProfile = toUserProfile(consentRes.data)
+    expect(needsContributorConsent(domainProfile)).toBe(false)
+    expect(domainProfile.attributionPreference).toBe('anonymous')
   })
 
   it('always labels AI Analysis as unverified and treats failures as non-blocking', () => {

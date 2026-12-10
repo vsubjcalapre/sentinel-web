@@ -150,8 +150,10 @@ describe('shell, cookie consent UI, and data deletion page', () => {
       displayName: 'Elena Santos',
       role: 'contributor',
       attributionPreference: 'display_name',
-      consentPolicyVersion: '1.0',
-      consentRecordedAt: '2026-11-10T08:00:00Z',
+      consentRequired: false,
+      consentNoticeVersion: '1.0',
+      consentGivenAt: '2026-11-10T08:00:00Z',
+      licenseAcceptedAt: '2026-11-10T08:00:00Z',
     }
     mockAccessToken.value = 'mock-contributor'
 
@@ -178,8 +180,10 @@ describe('shell, cookie consent UI, and data deletion page', () => {
       displayName: 'Elena Santos',
       role: 'contributor',
       attributionPreference: 'display_name',
-      consentPolicyVersion: '1.0',
-      consentRecordedAt: '2026-11-10T08:00:00Z',
+      consentRequired: false,
+      consentNoticeVersion: '1.0',
+      consentGivenAt: '2026-11-10T08:00:00Z',
+      licenseAcceptedAt: '2026-11-10T08:00:00Z',
     }
     mockAccessToken.value = 'mock-contributor'
 
