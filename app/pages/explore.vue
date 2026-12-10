@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import UiButton from '~/components/ui/Button.vue'
 import UiCallout from '~/components/ui/Callout.vue'
+import UiDatePicker from '~/components/ui/DatePicker.vue'
 import type { PublicObservation, TaxonCategory } from '~/types/api'
 import { ApiClientError } from '~/utils/apiClient'
 import {
@@ -231,28 +232,26 @@ onMounted(async () => {
         </div>
 
         <div class="bm-explore-dates">
-          <label class="bm-explore-date-field">
-            <span class="bm-explore-date-label">From</span>
-            <input
-              v-model="dateFrom"
-              type="date"
-              class="bm-explore-date-input"
-              :aria-invalid="Boolean(dateRangeError) || undefined"
-              data-testid="filter-date-from"
-              @change="onDateChange"
-            />
-          </label>
-          <label class="bm-explore-date-field">
-            <span class="bm-explore-date-label">To</span>
-            <input
-              v-model="dateTo"
-              type="date"
-              class="bm-explore-date-input"
-              :aria-invalid="Boolean(dateRangeError) || undefined"
-              data-testid="filter-date-to"
-              @change="onDateChange"
-            />
-          </label>
+          <UiDatePicker
+            v-model="dateFrom"
+            label="From"
+            placeholder="Start date"
+            :invalid="Boolean(dateRangeError)"
+            :range-start="dateFrom"
+            :range-end="dateTo"
+            test-id="filter-date-from"
+            @change="onDateChange"
+          />
+          <UiDatePicker
+            v-model="dateTo"
+            label="To"
+            placeholder="End date"
+            :invalid="Boolean(dateRangeError)"
+            :range-start="dateFrom"
+            :range-end="dateTo"
+            test-id="filter-date-to"
+            @change="onDateChange"
+          />
           <button
             v-if="hasActiveFilters"
             type="button"
@@ -620,34 +619,6 @@ onMounted(async () => {
   display: flex;
   flex-wrap: wrap;
   gap: var(--bm-space-3);
-}
-
-.bm-explore-date-field {
-  align-items: center;
-  display: inline-flex;
-  gap: var(--bm-space-2);
-}
-
-.bm-explore-date-label {
-  color: var(--bm-ink-secondary);
-  font-size: var(--bm-text-xs);
-  font-weight: 600;
-}
-
-.bm-explore-date-input {
-  background-color: var(--bm-bg-surface);
-  border: 1px solid var(--bm-border-subtle);
-  border-radius: var(--bm-radius-md);
-  color: var(--bm-ink-primary);
-  font-family: var(--bm-font-sans);
-  font-size: var(--bm-text-sm);
-  padding: 0.4rem 0.65rem;
-}
-
-.bm-explore-date-input:focus-visible {
-  border-color: var(--bm-focus-ring);
-  outline: 2px solid var(--bm-focus-ring);
-  outline-offset: 2px;
 }
 
 .bm-explore-clear-btn {

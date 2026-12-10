@@ -96,6 +96,36 @@ function mountExplorePage() {
   })
 }
 
+async function pickCalendarDate(
+  wrapper: ReturnType<typeof mountExplorePage>,
+  triggerTestId: string,
+  isoDate: string,
+) {
+  await wrapper.get(`[data-testid="${triggerTestId}"]`).trigger('click')
+  const popover = wrapper.get(`[data-testid="${triggerTestId}-popover"]`)
+
+  // Navigate months if the target ISO date is not currently in the visible 6-week grid
+  for (let guard = 0; guard < 24; guard++) {
+    const cell = popover.find(`[data-date="${isoDate}"]`)
+    if (cell.exists()) {
+      await cell.trigger('click')
+      await flushPromises()
+      return
+    }
+    const visibleDates = popover
+      .findAll('[data-date]')
+      .map((el) => el.attributes('data-date') ?? '')
+      .filter(Boolean)
+    const firstVisible = visibleDates[0] ?? ''
+    if (isoDate < firstVisible) {
+      await popover.get('[data-testid="datepicker-prev-month"]').trigger('click')
+    } else {
+      await popover.get('[data-testid="datepicker-next-month"]').trigger('click')
+    }
+  }
+  throw new Error(`Could not locate calendar date ${isoDate}`)
+}
+
 describe('ExplorePage (/explore)', () => {
   beforeEach(() => {
     mockRoute.query = {}
@@ -145,9 +175,8 @@ describe('ExplorePage (/explore)', () => {
     expect(cards).toHaveLength(1)
     expect(cards[0]!.text()).toContain('Atlas Moth')
 
-    // Set date range that excludes the insect record (2026-11-19)
-    await wrapper.get('[data-testid="filter-date-from"]').setValue('2026-11-25')
-    await flushPromises()
+    // Set date range via the custom calendar popover that excludes the insect record (2026-11-19)
+    await pickCalendarDate(wrapper, 'filter-date-from', '2026-11-25')
     expect(mockRouterReplace).toHaveBeenLastCalledWith({
       query: { category: 'insect', date_from: '2026-11-25' },
     })
@@ -173,10 +202,8 @@ describe('ExplorePage (/explore)', () => {
     await flushPromises()
     const initialCalls = transportSpy.mock.calls.length
 
-    await wrapper.get('[data-testid="filter-date-from"]').setValue('2026-12-05')
-    await flushPromises()
-    await wrapper.get('[data-testid="filter-date-to"]').setValue('2026-11-01')
-    await flushPromises()
+    await pickCalendarDate(wrapper, 'filter-date-from', '2026-12-05')
+    await pickCalendarDate(wrapper, 'filter-date-to', '2026-11-01')
 
     expect(wrapper.find('[data-testid="explore-date-error"]').exists()).toBe(true)
     // Only the valid date_from change should have fetched; the inverted date_to should not
