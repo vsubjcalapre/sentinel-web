@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import UiOwlMascot from '~/components/ui/OwlMascot.vue'
 import { COMPLIANCE_META } from '~/data/compliance'
 import type { UserRole } from '~/types/api'
-import { sanitizeRedirectPath } from '~/utils/authGuard'
+import { resolvePostSignInPath, sanitizeRedirectPath } from '~/utils/authGuard'
 
 useHead({
   title: 'Sign in',
@@ -16,6 +17,7 @@ const isSubmitting = ref(false)
 const localError = ref<string | null>(null)
 
 const redirectTarget = computed(() => sanitizeRedirectPath(route.query.redirect))
+const postSignInPath = () => resolvePostSignInPath(auth.user.value, route.query.redirect)
 
 const displayError = computed(() => localError.value ?? auth.authError.value)
 
@@ -44,7 +46,7 @@ async function onPasswordSignIn() {
   await runSubmit(async () => {
     const ok = await auth.signInWithPassword(email.value, password.value)
     if (ok) {
-      await navigateTo(redirectTarget.value, { replace: true })
+      await navigateTo(postSignInPath(), { replace: true })
     }
   })
 }
@@ -53,7 +55,7 @@ async function onMockRoleSignIn(role: UserRole) {
   await runSubmit(async () => {
     const ok = await auth.signInAsMockRole(role)
     if (ok) {
-      await navigateTo(redirectTarget.value, { replace: true })
+      await navigateTo(postSignInPath(), { replace: true })
     }
   })
 }
@@ -62,7 +64,7 @@ async function onRetryProfile() {
   await runSubmit(async () => {
     const ok = await auth.refreshProfile()
     if (ok) {
-      await navigateTo(redirectTarget.value, { replace: true })
+      await navigateTo(postSignInPath(), { replace: true })
     }
   })
 }
@@ -78,15 +80,18 @@ async function onSignOut() {
 <template>
   <section class="bm-auth-section" aria-labelledby="sign-in-heading">
     <div class="bm-container bm-auth-wrap">
-      <div class="bm-auth-card">
-        <h1 id="sign-in-heading" class="bm-auth-title">
-          Sign in to {{ COMPLIANCE_META.appName }}
-        </h1>
-        <p class="bm-auth-lead">
-          Public Visitors can explore approved Observations and read our
-          <NuxtLink to="/privacy">Privacy Notice</NuxtLink> without signing in. Sign in with Google
-          to submit Observations, track your records, or access Reviewer and Administrator tools.
-        </p>
+      <div class="bm-auth-grid">
+        <div class="bm-card bm-auth-card">
+          <div class="bm-auth-brand">
+            <UiOwlMascot :size="52" />
+            <span class="bm-auth-eyebrow">{{ COMPLIANCE_META.operatorName }}</span>
+          </div>
+          <h1 id="sign-in-heading" class="bm-auth-title">
+            Sign in to {{ COMPLIANCE_META.appName }}
+          </h1>
+          <p class="bm-auth-lead">
+            Use the same Google account as the Android app. Your observations show up in both.
+          </p>
 
         <div
           v-if="displayError"
@@ -142,16 +147,19 @@ async function onSignOut() {
           <div class="bm-auth-primary">
             <button
               type="button"
-              class="bm-btn bm-btn--primary bm-auth-google-btn"
+              class="bm-btn bm-btn--secondary bm-auth-google-btn"
               :disabled="isSubmitting"
               data-testid="google-sign-in-btn"
               @click="onGoogleSignIn"
             >
               <span>Continue with Google</span>
             </button>
+            <NuxtLink to="/" class="bm-auth-browse-link">
+              Browse the map without signing in
+            </NuxtLink>
             <p class="bm-auth-hint">
-              Public registration is strictly Google-only. Your email stays in Supabase Auth and is
-              never shown publicly or to Reviewers.
+              Google is the only way to create an account. Read the
+              <NuxtLink to="/privacy">Privacy Notice</NuxtLink> before you sign in.
             </p>
           </div>
 
@@ -242,6 +250,30 @@ async function onSignOut() {
             </div>
           </section>
         </template>
+        </div>
+
+        <aside class="bm-card bm-card--dark bm-auth-android" aria-labelledby="android-promo-heading">
+          <div class="bm-auth-android__copy">
+            <h2 id="android-promo-heading" class="bm-auth-android__title">
+              In the field? Use the Android app.
+            </h2>
+            <p>
+              Take photos with no signal. They save as Drafts on your phone and sync on their own
+              when you’re back online.
+            </p>
+          </div>
+          <div class="bm-auth-phone" aria-hidden="true">
+            <div class="bm-auth-phone__screen" />
+            <div class="bm-auth-phone__bar">
+              <span class="bm-auth-phone__dot" />
+              <span class="bm-auth-phone__shutter" />
+              <span class="bm-auth-phone__dot" />
+            </div>
+          </div>
+          <NuxtLink to="/privacy" class="bm-btn bm-btn--primary bm-auth-android__cta">
+            Learn about mobile privacy
+          </NuxtLink>
+        </aside>
       </div>
     </div>
   </section>
@@ -258,17 +290,109 @@ async function onSignOut() {
   justify-content: center;
 }
 
+.bm-auth-grid {
+  align-items: stretch;
+  display: grid;
+  gap: var(--bm-space-6);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  max-width: 58rem;
+  width: 100%;
+}
+
 .bm-auth-card {
-  background-color: var(--bm-bg-surface);
-  border: 1px solid var(--bm-border-subtle);
-  border-radius: var(--bm-radius-lg);
-  box-shadow: var(--bm-shadow-sm);
   display: flex;
   flex-direction: column;
   gap: var(--bm-space-5);
-  max-width: 34rem;
   padding: var(--bm-space-8);
   width: 100%;
+}
+
+.bm-auth-brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-2);
+}
+
+.bm-auth-eyebrow {
+  color: var(--bm-ink-muted);
+  font-size: var(--bm-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bm-auth-browse-link {
+  align-self: center;
+  color: var(--bm-ink-primary);
+  font-size: var(--bm-text-sm);
+  font-weight: 600;
+}
+
+.bm-auth-android {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-6);
+  justify-content: space-between;
+  padding: var(--bm-space-8);
+}
+
+.bm-auth-android__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-2);
+}
+
+.bm-auth-android__title {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.bm-auth-phone {
+  align-self: center;
+  background-color: var(--bm-bg-surface);
+  border-radius: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-3);
+  padding: var(--bm-space-3);
+  width: 9.5rem;
+}
+
+.bm-auth-phone__screen {
+  background-color: #c8b69e;
+  border-radius: 0.75rem;
+  height: 10rem;
+}
+
+.bm-auth-phone__bar {
+  align-items: center;
+  display: flex;
+  justify-content: space-around;
+  padding-bottom: var(--bm-space-1);
+}
+
+.bm-auth-phone__dot {
+  background-color: var(--bm-border-strong);
+  border-radius: var(--bm-radius-pill);
+  height: 0.35rem;
+  width: 1.1rem;
+}
+
+.bm-auth-phone__shutter {
+  background-color: var(--bm-cta-gold);
+  border-radius: 50%;
+  height: 1.75rem;
+  width: 1.75rem;
+}
+
+.bm-auth-android__cta {
+  align-self: flex-start;
+}
+
+@media (max-width: 800px) {
+  .bm-auth-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .bm-auth-title {
