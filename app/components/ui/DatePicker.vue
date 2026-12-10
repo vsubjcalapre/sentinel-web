@@ -382,6 +382,7 @@ onBeforeUnmount(() => {
   padding: 0.45rem 0.75rem;
   transition: border-color var(--bm-transition-fast), background-color var(--bm-transition-fast),
     box-shadow var(--bm-transition-fast);
+  white-space: nowrap;
 }
 
 .ui-datepicker__trigger:hover:not(:disabled) {
@@ -425,7 +426,7 @@ onBeforeUnmount(() => {
   position: absolute;
   right: 0;
   top: 100%;
-  width: min(18.5rem, calc(100vw - 2rem));
+  width: 18.5rem;
   z-index: 500;
 }
 
@@ -577,6 +578,7 @@ onBeforeUnmount(() => {
   .ui-datepicker__popover {
     left: 0;
     right: auto;
+    width: 17rem;
   }
 }
 

@@ -244,8 +244,7 @@ onBeforeUnmount(() => {
   display: none;
   justify-content: space-between;
   padding: var(--bm-space-3) var(--bm-space-4);
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: var(--bm-z-header);
 }
 
@@ -264,10 +263,15 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
   height: 100vh;
   padding: var(--bm-space-5) var(--bm-space-4);
-  position: sticky;
-  top: 0;
   width: 15.5rem;
   z-index: 30;
+}
+
+@media (min-width: 901px) {
+  .bm-sidebar {
+    position: sticky;
+    top: 0;
+  }
 }
 
 .bm-sidebar__top {

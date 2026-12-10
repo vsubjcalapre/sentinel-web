@@ -323,7 +323,7 @@ onBeforeUnmount(() => {
 }
 
 .bm-explore-map__canvas {
-  background-color: #dbe4ea;
+  background-color: var(--bm-map-water);
   height: 100%;
   min-height: 32rem;
   width: 100%;
@@ -341,7 +341,7 @@ onBeforeUnmount(() => {
   background-color: var(--bm-brand-primary);
   border: 2.5px solid var(--bm-bg-surface);
   border-radius: 50% 50% 50% 0;
-  box-shadow: 0 3px 8px rgba(44, 29, 19, 0.34);
+  box-shadow: var(--bm-shadow-pin);
   color: var(--bm-ink-inverse);
   display: inline-flex;
   height: 2rem;
@@ -354,27 +354,27 @@ onBeforeUnmount(() => {
 }
 
 :deep(.bm-explore-pin--bird) {
-  background-color: #7c5323;
+  background-color: var(--bm-cat-bird);
 }
 
 :deep(.bm-explore-pin--mammal) {
-  background-color: #3b2618;
+  background-color: var(--bm-cat-mammal);
 }
 
 :deep(.bm-explore-pin--reptile) {
-  background-color: #3c5b3b;
+  background-color: var(--bm-cat-reptile);
 }
 
 :deep(.bm-explore-pin--amphibian) {
-  background-color: #4e6233;
+  background-color: var(--bm-cat-amphibian);
 }
 
 :deep(.bm-explore-pin--insect) {
-  background-color: #8d4631;
+  background-color: var(--bm-cat-insect);
 }
 
 :deep(.bm-explore-pin--other) {
-  background-color: #534b44;
+  background-color: var(--bm-cat-other);
 }
 
 :deep(.bm-explore-pin__icon) {
@@ -392,7 +392,7 @@ onBeforeUnmount(() => {
 
 :deep(.bm-explore-pin--active) {
   background-color: var(--bm-cta-gold);
-  box-shadow: 0 0 0 4px rgba(212, 155, 56, 0.32), 0 4px 12px rgba(44, 29, 19, 0.36);
+  box-shadow: var(--bm-shadow-pin-active);
   color: var(--bm-ink-primary);
   transform: rotate(-45deg) scale(1.16);
 }
@@ -402,7 +402,7 @@ onBeforeUnmount(() => {
   background-color: var(--bm-status-planned-soft);
   border: 1.5px dashed var(--bm-status-planned);
   border-radius: var(--bm-radius-pill);
-  box-shadow: 0 2px 6px rgba(132, 84, 16, 0.22);
+  box-shadow: var(--bm-shadow-sensitive-tag);
   color: var(--bm-status-planned);
   display: inline-flex;
   font-family: var(--bm-font-sans);
@@ -433,7 +433,7 @@ onBeforeUnmount(() => {
 :deep(.bm-explore-sensitive-tag--active) {
   background-color: var(--bm-status-planned);
   border-style: solid;
-  box-shadow: 0 0 0 4px rgba(212, 155, 56, 0.34);
+  box-shadow: var(--bm-shadow-sensitive-tag-active);
   color: var(--bm-ink-inverse);
   transform: scale(1.08);
 }
@@ -443,7 +443,7 @@ onBeforeUnmount(() => {
   background-color: var(--bm-brand-primary);
   border: 2.5px solid var(--bm-bg-surface);
   border-radius: var(--bm-radius-pill);
-  box-shadow: 0 4px 12px rgba(44, 29, 19, 0.36), 0 0 0 4px rgba(59, 38, 24, 0.14);
+  box-shadow: var(--bm-shadow-cluster);
   color: var(--bm-ink-inverse);
   display: inline-flex;
   height: 2.35rem;
@@ -454,7 +454,7 @@ onBeforeUnmount(() => {
 }
 
 :deep(.bm-explore-cluster:hover) {
-  box-shadow: 0 6px 16px rgba(44, 29, 19, 0.42), 0 0 0 5px rgba(212, 155, 56, 0.28);
+  box-shadow: var(--bm-shadow-cluster-hover);
   transform: scale(1.06);
 }
 
@@ -475,7 +475,7 @@ onBeforeUnmount(() => {
   background-color: var(--bm-cta-gold);
   border: 2px solid var(--bm-bg-surface);
   border-radius: var(--bm-radius-pill);
-  box-shadow: 0 1px 4px rgba(44, 29, 19, 0.28);
+  box-shadow: var(--bm-shadow-pin-sm);
   color: var(--bm-ink-primary);
   display: inline-flex;
   font-family: var(--bm-font-sans);

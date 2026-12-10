@@ -382,7 +382,7 @@ onMounted(async () => {
 
             <div class="bm-explore-selected__body">
               <div class="bm-explore-selected__head">
-                <div>
+                <div class="bm-explore-selected__titles">
                   <h2 class="bm-explore-selected__name">
                     {{ selectedObservation.taxon.commonName }}
                   </h2>
@@ -401,10 +401,20 @@ onMounted(async () => {
                 </span>
               </div>
 
-              <p class="bm-explore-selected__meta">
-                Observed {{ formatObservationDate(selectedObservation.observedOn) }} &middot;
-                {{ selectedObservation.attribution }} &middot; {{ selectedObservation.license }}
-              </p>
+              <dl class="bm-explore-selected__facts">
+                <div class="bm-explore-selected__fact">
+                  <dt>Observed</dt>
+                  <dd>{{ formatObservationDate(selectedObservation.observedOn) }}</dd>
+                </div>
+                <div class="bm-explore-selected__fact">
+                  <dt>Contributor</dt>
+                  <dd>{{ selectedObservation.attribution }}</dd>
+                </div>
+                <div class="bm-explore-selected__fact">
+                  <dt>License</dt>
+                  <dd>{{ selectedObservation.license }}</dd>
+                </div>
+              </dl>
 
               <p
                 v-if="isSensitiveObservation(selectedObservation)"
@@ -548,9 +558,8 @@ onMounted(async () => {
                   <span class="bm-explore-item__sci">{{ obs.taxon.scientificName }}</span>
 
                   <span class="bm-explore-item__meta">
-                    <span v-if="isSensitiveObservation(obs)">~5 km area &middot; </span>
-                    <span>{{ formatObservationDate(obs.observedOn) }}</span>
-                    <span> &middot; {{ obs.attribution }}</span>
+                    <span class="bm-explore-item__date">{{ formatObservationDate(obs.observedOn) }}</span>
+                    <span class="bm-explore-item__attr">{{ obs.attribution }}</span>
                   </span>
                 </span>
               </button>
@@ -783,7 +792,7 @@ onMounted(async () => {
   background-color: var(--bm-brand-primary);
   border: 2px solid var(--bm-bg-surface);
   border-radius: 50% 50% 50% 0;
-  box-shadow: 0 1px 2px rgba(44, 29, 19, 0.25);
+  box-shadow: var(--bm-shadow-pin-sm);
   display: inline-block;
   height: 0.8rem;
   transform: rotate(-45deg);
@@ -804,7 +813,7 @@ onMounted(async () => {
   background-color: var(--bm-brand-primary);
   border: 1.5px solid var(--bm-bg-surface);
   border-radius: var(--bm-radius-pill);
-  box-shadow: 0 1px 3px rgba(44, 29, 19, 0.28);
+  box-shadow: var(--bm-shadow-pin-sm);
   color: var(--bm-ink-inverse);
   display: inline-flex;
   height: 1.35rem;
@@ -862,27 +871,27 @@ onMounted(async () => {
 }
 
 .bm-explore-legend__cat-swatch--bird {
-  background-color: #7c5323;
+  background-color: var(--bm-cat-bird);
 }
 
 .bm-explore-legend__cat-swatch--mammal {
-  background-color: #3b2618;
+  background-color: var(--bm-cat-mammal);
 }
 
 .bm-explore-legend__cat-swatch--reptile {
-  background-color: #3c5b3b;
+  background-color: var(--bm-cat-reptile);
 }
 
 .bm-explore-legend__cat-swatch--amphibian {
-  background-color: #4e6233;
+  background-color: var(--bm-cat-amphibian);
 }
 
 .bm-explore-legend__cat-swatch--insect {
-  background-color: #8d4631;
+  background-color: var(--bm-cat-insect);
 }
 
 .bm-explore-legend__cat-swatch--other {
-  background-color: #534b44;
+  background-color: var(--bm-cat-other);
 }
 
 .bm-explore-selected {
@@ -944,8 +953,13 @@ onMounted(async () => {
 .bm-explore-selected__head {
   align-items: flex-start;
   display: flex;
-  gap: var(--bm-space-3);
+  flex-wrap: wrap;
+  gap: var(--bm-space-2) var(--bm-space-3);
   justify-content: space-between;
+}
+
+.bm-explore-selected__titles {
+  min-width: 0;
 }
 
 .bm-explore-selected__name {
@@ -954,6 +968,8 @@ onMounted(async () => {
   font-size: var(--bm-text-xl);
   font-weight: 500;
   line-height: var(--bm-leading-snug);
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .bm-explore-selected__sci {
@@ -962,9 +978,32 @@ onMounted(async () => {
   font-size: var(--bm-text-sm);
 }
 
-.bm-explore-selected__meta {
-  color: var(--bm-ink-secondary);
+.bm-explore-selected__facts {
+  border-top: 1px solid var(--bm-border-hairline);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bm-space-2) var(--bm-space-6);
+  margin: var(--bm-space-2) 0 0;
+  padding-top: var(--bm-space-2);
+}
+
+.bm-explore-selected__fact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.bm-explore-selected__fact dt {
+  color: var(--bm-ink-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.bm-explore-selected__fact dd {
+  color: var(--bm-ink-primary);
   font-size: var(--bm-text-xs);
+  font-weight: 500;
+  margin: 0;
 }
 
 .bm-explore-selected__privacy {
@@ -1028,8 +1067,7 @@ onMounted(async () => {
 
 .bm-explore-item {
   border-bottom: 1px solid var(--bm-border-hairline);
-  border-left: 3px solid transparent;
-  transition: background-color var(--bm-transition-fast), border-color var(--bm-transition-fast);
+  transition: background-color var(--bm-transition-fast), box-shadow var(--bm-transition-fast);
 }
 
 .bm-explore-item:last-child {
@@ -1038,15 +1076,15 @@ onMounted(async () => {
 
 .bm-explore-item--highlighted {
   background-color: var(--bm-bg-card-hover);
-  border-left-color: var(--bm-brand-primary);
-}
-
-.bm-explore-item--highlighted.bm-explore-item--sensitive {
-  border-left-color: var(--bm-status-planned);
 }
 
 .bm-explore-item--selected {
   background-color: var(--bm-bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--bm-border-strong);
+}
+
+.bm-explore-item--selected.bm-explore-item--sensitive {
+  box-shadow: inset 0 0 0 1px var(--bm-status-planned);
 }
 
 .bm-explore-item__btn {
@@ -1084,33 +1122,33 @@ onMounted(async () => {
 }
 
 .bm-explore-thumb--bird {
-  background-color: #e6cfaa;
-  color: #5b401b;
+  background-color: var(--bm-cat-bird-soft);
+  color: var(--bm-cat-bird-ink);
 }
 
 .bm-explore-thumb--mammal {
-  background-color: #d6c7b4;
-  color: #4a3726;
+  background-color: var(--bm-cat-mammal-soft);
+  color: var(--bm-cat-mammal-ink);
 }
 
 .bm-explore-thumb--reptile {
-  background-color: #c5cfb8;
-  color: #38472b;
+  background-color: var(--bm-cat-reptile-soft);
+  color: var(--bm-cat-reptile-ink);
 }
 
 .bm-explore-thumb--amphibian {
-  background-color: #d8d4b3;
-  color: #4a4622;
+  background-color: var(--bm-cat-amphibian-soft);
+  color: var(--bm-cat-amphibian-ink);
 }
 
 .bm-explore-thumb--insect {
-  background-color: #e5c4b4;
-  color: #613524;
+  background-color: var(--bm-cat-insect-soft);
+  color: var(--bm-cat-insect-ink);
 }
 
 .bm-explore-thumb--other {
-  background-color: #d9d3c9;
-  color: #48423a;
+  background-color: var(--bm-cat-other-soft);
+  color: var(--bm-cat-other-ink);
 }
 
 .bm-explore-thumb__img {
@@ -1166,10 +1204,25 @@ onMounted(async () => {
 }
 
 .bm-explore-item__meta {
+  align-items: baseline;
   color: var(--bm-ink-muted);
+  display: flex;
+  flex-wrap: wrap;
   font-size: var(--bm-text-xs);
+  gap: 0.15rem var(--bm-space-3);
+  justify-content: space-between;
   line-height: var(--bm-leading-normal);
-  margin-top: 0.15rem;
+  margin-top: var(--bm-space-1);
+}
+
+.bm-explore-item__date {
+  color: var(--bm-ink-secondary);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.bm-explore-item__attr {
+  color: var(--bm-ink-muted);
 }
 
 .bm-explore-empty {
@@ -1200,7 +1253,7 @@ onMounted(async () => {
 
 @media (max-width: 960px) {
   .bm-explore-workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .bm-explore-map-col {
