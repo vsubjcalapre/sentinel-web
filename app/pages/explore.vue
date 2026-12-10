@@ -361,6 +361,25 @@ onMounted(async () => {
             aria-live="polite"
             data-testid="explore-selected-summary"
           >
+            <button
+              type="button"
+              class="bm-explore-selected__close"
+              aria-label="Close selected observation summary"
+              data-testid="explore-selected-close-btn"
+              @click="selectedId = null"
+            >
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M5 5l10 10M15 5L5 15" />
+              </svg>
+            </button>
+
             <div class="bm-explore-selected__body">
               <div class="bm-explore-selected__head">
                 <div>
@@ -402,14 +421,6 @@ onMounted(async () => {
               >
                 View details
               </NuxtLink>
-              <button
-                type="button"
-                class="bm-btn bm-btn--ghost"
-                aria-label="Close selected observation summary"
-                @click="selectedId = null"
-              >
-                Close
-              </button>
             </div>
           </article>
         </div>
@@ -875,7 +886,7 @@ onMounted(async () => {
 }
 
 .bm-explore-selected {
-  align-items: center;
+  align-items: flex-end;
   background-color: var(--bm-bg-surface);
   border: 1px solid var(--bm-border-strong);
   border-radius: var(--bm-radius-lg);
@@ -885,6 +896,42 @@ onMounted(async () => {
   gap: var(--bm-space-4);
   justify-content: space-between;
   padding: var(--bm-space-4) var(--bm-space-5);
+  padding-right: 3.25rem;
+  position: relative;
+}
+
+.bm-explore-selected__close {
+  align-items: center;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--bm-radius-pill);
+  color: var(--bm-ink-muted);
+  cursor: pointer;
+  display: inline-flex;
+  height: 2rem;
+  justify-content: center;
+  position: absolute;
+  right: var(--bm-space-3);
+  top: var(--bm-space-3);
+  transition: background-color var(--bm-transition-fast), border-color var(--bm-transition-fast),
+    color var(--bm-transition-fast);
+  width: 2rem;
+}
+
+.bm-explore-selected__close:hover {
+  background-color: var(--bm-bg-subtle);
+  border-color: var(--bm-border-subtle);
+  color: var(--bm-ink-primary);
+}
+
+.bm-explore-selected__close:focus-visible {
+  outline: 2px solid var(--bm-focus-ring);
+  outline-offset: 2px;
+}
+
+.bm-explore-selected__close svg {
+  height: 1rem;
+  width: 1rem;
 }
 
 .bm-explore-selected__body {
