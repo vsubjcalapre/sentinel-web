@@ -7,6 +7,7 @@ export default defineNuxtConfig({
     '@fontsource/newsreader/400-italic.css',
     '@fontsource/newsreader/500.css',
     '@fontsource/newsreader/600.css',
+    '@fontsource/finger-paint/400.css',
     '~/assets/css/tokens.css',
     '~/assets/css/main.css',
   ],

@@ -131,7 +131,7 @@ describe('shell, cookie consent UI, and data deletion page', () => {
     expect(homeLink.exists()).toBe(true)
     expect(homeLink.attributes('href')).toBe('/')
     expect(homeLink.text()).toContain('BioMap Leyte')
-    expect(homeLink.find('svg').exists()).toBe(true)
+    expect(homeLink.find('img, svg').exists()).toBe(true)
 
     const desktopHrefs = getDesktopNavHrefs()
     expect(desktopHrefs).toContain('/explore')

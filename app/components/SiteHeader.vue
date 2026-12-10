@@ -49,11 +49,8 @@ onBeforeUnmount(() => {
   <header class="bm-header">
     <div class="bm-container bm-header__inner">
       <NuxtLink to="/" class="bm-brand" aria-label="BioMap Leyte — Home">
-        <UiOwlMascot :size="34" />
-        <span class="bm-brand__text">
-          <span class="bm-brand__name">{{ COMPLIANCE_META.appName }}</span>
-          <span class="bm-brand__sub">by {{ COMPLIANCE_META.operatorName }}</span>
-        </span>
+        <UiOwlMascot :size="44" />
+        <span class="bm-brand__name">{{ COMPLIANCE_META.appName }}</span>
       </NuxtLink>
 
       <nav class="bm-nav bm-nav--desktop" aria-label="Primary navigation">
@@ -191,7 +188,7 @@ onBeforeUnmount(() => {
 
 .bm-brand {
   align-items: center;
-  color: var(--bm-ink-primary);
+  color: var(--bm-ink-wordmark);
   display: inline-flex;
   gap: var(--bm-space-3);
   text-decoration: none;
@@ -201,26 +198,13 @@ onBeforeUnmount(() => {
   color: var(--bm-brand-primary);
 }
 
-.bm-brand__icon {
-  flex-shrink: 0;
-}
-
-.bm-brand__text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
-
 .bm-brand__name {
-  font-family: var(--bm-font-display);
-  font-size: 1.1875rem;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-}
-
-.bm-brand__sub {
-  color: var(--bm-ink-muted);
-  font-size: var(--bm-text-xs);
+  font-family: var(--bm-font-wordmark);
+  font-size: 1.375rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .bm-nav--desktop {
