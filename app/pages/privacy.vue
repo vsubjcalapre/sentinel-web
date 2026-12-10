@@ -36,8 +36,8 @@ useHead({
       <h2>1. Who We Are &amp; Data Protection Contact</h2>
       <p>
         {{ COMPLIANCE_META.appName }} is a privacy-first wildlife observation platform for Leyte.
-        You can browse public pages — including this Privacy Notice — as a Public Visitor without
-        signing in.
+        You can browse public pages — including <NuxtLink to="/explore">/explore</NuxtLink> and this
+        Privacy Notice — as a Public Visitor without signing in.
       </p>
       <p>
         For questions or data-subject requests (access, correction, or erasure), contact our

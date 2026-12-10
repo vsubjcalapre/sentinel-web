@@ -1677,7 +1677,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/leaflet@npm:^1.9.23":
+"@types/leaflet.markercluster@npm:^1.5.6":
+  version: 1.5.6
+  resolution: "@types/leaflet.markercluster@npm:1.5.6"
+  dependencies:
+    "@types/leaflet": "npm:^1.9"
+  checksum: 10c0/d49f03f0cf8880c12b827ec82377ccb26ad5df7d27c779306cd278024580f9f9fc6f2fe124a7fe3e264b05aa030b7a1f0b8a98a8a322ed36c1218bfc44e8b77f
+  languageName: node
+  linkType: hard
+
+"@types/leaflet@npm:^1.9, @types/leaflet@npm:^1.9.23":
   version: 1.9.23
   resolution: "@types/leaflet@npm:1.9.23"
   dependencies:
@@ -3906,6 +3915,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"leaflet.markercluster@npm:^2.0.0":
+  version: 2.0.0
+  resolution: "leaflet.markercluster@npm:2.0.0"
+  peerDependencies:
+    leaflet: ^1.9.0 || ^2.0.0-beta.1
+  checksum: 10c0/435bc325c3a85529bb3e44275c9d61df9458b5276778cbbfea3ea64b8f0cd9fe1a9ab522b86b8935454d2e04c58c816224c4fcea2c726e18a45b94f8c4cc6068
+  languageName: node
+  linkType: hard
+
 "leaflet@npm:^1.9.4":
   version: 1.9.4
   resolution: "leaflet@npm:1.9.4"
@@ -5307,10 +5325,12 @@ __metadata:
     "@fontsource/newsreader": "npm:^5.3.0"
     "@supabase/supabase-js": "npm:^2.120.0"
     "@types/leaflet": "npm:^1.9.23"
+    "@types/leaflet.markercluster": "npm:^1.5.6"
     "@vitejs/plugin-vue": "npm:^5.2.4"
     "@vue/test-utils": "npm:^2.4.6"
     happy-dom: "npm:^17.4.4"
     leaflet: "npm:^1.9.4"
+    leaflet.markercluster: "npm:^2.0.0"
     nuxt: "npm:^4.0.0"
     typescript: "npm:^5.8.3"
     vitest: "npm:^3.1.4"

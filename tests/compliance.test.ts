@@ -72,6 +72,8 @@ describe('compliance inventory & disclosures', () => {
     expect(supabase?.status).toBe('active')
     expect(googleAuth?.status).toBe('active')
     expect(osm?.status).toBe('active')
+    expect(osm?.notes).toContain('/explore')
+    expect(osm?.notes).toContain('/submit')
     expect(gemini?.status).toBe('planned')
   })
 
