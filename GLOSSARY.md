@@ -96,6 +96,26 @@ _Avoid_: Moderation queue, pending inbox
 A Reviewer's exclusive lock on another Contributor's Observation during review so no two Reviewers decide on the same record at once; an Administrator may unclaim any locked record.
 _Avoid_: Assignment, checkout
 
+**Submitted**:
+An Observation status indicating the record is in the Review Queue awaiting a Reviewer's Claim.
+_Avoid_: Pending (UI copy), queued, unreviewed
+
+**Under Review**:
+An Observation status indicating a Reviewer holds an active Claim on the record and is evaluating it.
+_Avoid_: Claimed (UI copy), in progress
+
 **Needs Changes**:
 An Observation status set by a Reviewer with a required reason indicating the submitting Contributor must revise and resubmit before approval.
 _Avoid_: Draft, revision requested
+
+**Approved**:
+An Observation status indicating a Reviewer has verified the record and published it to the public Explore view.
+_Avoid_: Published, verified, accepted
+
+**Rejected**:
+An Observation status set by a Reviewer with a required reason indicating the record will not be published and is scheduled for deletion after 90 days.
+_Avoid_: Denied, declined
+
+**Withdrawn**:
+An Observation status set by the submitting Contributor while the record is unclaimed, removing it from the Review Queue and scheduling it for deletion after 90 days.
+_Avoid_: Deleted, canceled, archived

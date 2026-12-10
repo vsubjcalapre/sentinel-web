@@ -1,4 +1,5 @@
 import type {
+  AiAnalysisSummary,
   ApiEnvelope,
   ApiUserProfile,
   ContributorObservation,
@@ -11,6 +12,7 @@ import type {
   ReportSummary,
   ReviewQueueItem,
   TaxonSummary,
+  UpdateObservationRequest,
   UploadSignedUrlRequest,
   UploadSignedUrlResponse,
 } from '~/types/api'
@@ -257,38 +259,194 @@ export const MOCK_CONTRIBUTOR_OBSERVATIONS: readonly ContributorObservation[] = 
   {
     id: 'obs-mine-001',
     status: 'needs_changes',
-    taxon: null,
-    claimedName: 'Forest Kingfisher',
-    observedOn: '2026-11-29',
+    taxon: MOCK_TAXA[1]!,
+    claimedName: null,
+    wildlifeCategory: 'bird',
+    observedOn: '2026-12-05',
     exactLocation: { latitude: 10.7461, longitude: 124.7984 },
-    isSensitive: false,
+    locationAccuracyM: 12,
+    isSensitive: true,
     isClaimed: false,
-    fieldNotes: 'Spotted near creek canopy after light rain.',
-    reviewReason: 'Please add a clearer wing photo or note plumage color for Taxon verification.',
+    fieldNotes: 'Heard calling along the forest ridge near Mount Pangasugan before spotting it perched in the upper canopy.',
+    reviewReason: 'Please add a photo that shows the head and bill clearly, or note the casque shape in your field notes.',
     aiAnalysis: {
+      id: 'ai-mine-001',
+      observationId: 'obs-mine-001',
+      analysisType: 'species_suggestion',
       status: 'completed',
-      suggestedTaxonName: 'Todiramphus chloris',
-      confidenceLabel: 'Moderate',
+      provider: 'gemini',
+      model: 'gemini-2.5-flash',
+      suggestions: [
+        {
+          commonName: 'Rufous Hornbill',
+          scientificName: 'Buceros hydrocorax',
+          confidence: 0.87,
+          rationale: 'Large rufous head and heavy bill silhouette consistent with Leyte canopy hornbills.',
+        },
+        {
+          commonName: 'Visayan Tarictic Hornbill',
+          scientificName: 'Penelopides panini',
+          confidence: 0.34,
+          rationale: 'Smaller forest hornbill sharing overlapping dipterocarp habitat.',
+        },
+      ],
+      suggestedTaxonName: 'Buceros hydrocorax',
+      confidenceLabel: 'High',
       disclaimer: 'AI-assisted suggestion — not verified',
+      updatedAt: '2026-12-05T08:14:00Z',
     },
+    thumbnailUrl: null,
+    photoUrls: [],
+    mediaIds: ['media-mine-001-a'],
+    source: 'android',
+    submittedAt: '2026-12-05T08:12:00Z',
+    statusChangedAt: '2026-12-05T11:30:00Z',
   },
   {
     id: 'obs-mine-002',
     status: 'pending',
-    taxon: MOCK_TAXA[2]!,
-    claimedName: null,
-    observedOn: '2026-12-01',
+    taxon: null,
+    claimedName: 'Unnamed frog',
+    wildlifeCategory: 'amphibian',
+    observedOn: '2026-12-04',
     exactLocation: { latitude: 10.7429, longitude: 124.7931 },
+    locationAccuracyM: 8,
     isSensitive: false,
     isClaimed: false,
-    fieldNotes: 'Basking on riverbank stones mid-morning.',
+    fieldNotes: 'Resting on wet banana leaf beside creek embankment after evening rain.',
     reviewReason: null,
     aiAnalysis: {
+      id: 'ai-mine-002',
+      observationId: 'obs-mine-002',
+      analysisType: 'species_suggestion',
       status: 'failed',
+      provider: 'gemini',
+      model: 'gemini-2.5-flash',
+      suggestions: [],
       suggestedTaxonName: null,
       confidenceLabel: null,
       disclaimer: 'AI-assisted suggestion — not verified',
+      updatedAt: '2026-12-04T19:02:00Z',
     },
+    thumbnailUrl: null,
+    photoUrls: [],
+    mediaIds: ['media-mine-002-a'],
+    source: 'web',
+    submittedAt: '2026-12-04T19:00:00Z',
+    statusChangedAt: '2026-12-04T19:00:00Z',
+  },
+  {
+    id: 'obs-mine-003',
+    status: 'claimed',
+    taxon: MOCK_TAXA[4]!,
+    claimedName: null,
+    wildlifeCategory: 'mammal',
+    observedOn: '2026-11-27',
+    exactLocation: { latitude: 11.0064, longitude: 124.6075 },
+    locationAccuracyM: 18,
+    isSensitive: false,
+    isClaimed: true,
+    fieldNotes: 'Observed clinging to a tall trunk near Lake Danao trail just before dusk.',
+    reviewReason: null,
+    aiAnalysis: {
+      id: 'ai-mine-003',
+      observationId: 'obs-mine-003',
+      analysisType: 'species_suggestion',
+      status: 'completed',
+      provider: 'gemini',
+      model: 'gemini-2.5-flash',
+      suggestions: [
+        {
+          commonName: 'Philippine Colugo',
+          scientificName: 'Cynocephalus volans',
+          confidence: 0.92,
+          rationale: 'Mottled grey-brown patagium and arboreal posture match Cynocephalus volans.',
+        },
+      ],
+      suggestedTaxonName: 'Cynocephalus volans',
+      confidenceLabel: 'High',
+      disclaimer: 'AI-assisted suggestion — not verified',
+      updatedAt: '2026-11-27T17:42:00Z',
+    },
+    thumbnailUrl: null,
+    photoUrls: [],
+    mediaIds: ['media-mine-003-a'],
+    source: 'android',
+    submittedAt: '2026-11-27T17:40:00Z',
+    statusChangedAt: '2026-11-28T09:15:00Z',
+  },
+  {
+    id: 'obs-mine-004',
+    status: 'approved',
+    taxon: MOCK_TAXA[0]!,
+    claimedName: null,
+    wildlifeCategory: 'mammal',
+    observedOn: '2026-11-24',
+    exactLocation: { latitude: 10.7332, longitude: 124.8069 },
+    locationAccuracyM: 10,
+    isSensitive: true,
+    isClaimed: false,
+    fieldNotes: 'Resting quietly in secondary forest bamboo understory at dusk.',
+    reviewReason: null,
+    aiAnalysis: {
+      id: 'ai-mine-004',
+      observationId: 'obs-mine-004',
+      analysisType: 'species_suggestion',
+      status: 'completed',
+      provider: 'gemini',
+      model: 'gemini-2.5-flash',
+      suggestions: [
+        {
+          commonName: 'Philippine Tarsier',
+          scientificName: 'Carlito syrichta',
+          confidence: 0.96,
+          rationale: 'Distinctive large forward-facing eyes and elongated tarsal structure.',
+        },
+      ],
+      suggestedTaxonName: 'Carlito syrichta',
+      confidenceLabel: 'High',
+      disclaimer: 'AI-assisted suggestion — not verified',
+      updatedAt: '2026-11-24T18:20:00Z',
+    },
+    thumbnailUrl: null,
+    photoUrls: [],
+    mediaIds: ['media-mine-004-a'],
+    source: 'web',
+    submittedAt: '2026-11-24T18:18:00Z',
+    statusChangedAt: '2026-11-25T14:05:00Z',
+  },
+  {
+    id: 'obs-mine-005',
+    status: 'rejected',
+    taxon: null,
+    claimedName: 'Moth',
+    wildlifeCategory: 'insect',
+    observedOn: '2026-11-12',
+    exactLocation: { latitude: 11.1575, longitude: 124.9908 },
+    locationAccuracyM: 25,
+    isSensitive: false,
+    isClaimed: false,
+    fieldNotes: 'Spotted on exterior wall lamp at night.',
+    reviewReason: 'Photo is too blurry to confirm whether the subject is wildlife or debris; please submit a sharper image if seen again.',
+    aiAnalysis: {
+      id: 'ai-mine-005',
+      observationId: 'obs-mine-005',
+      analysisType: 'species_suggestion',
+      status: 'failed',
+      provider: 'gemini',
+      model: 'gemini-2.5-flash',
+      suggestions: [],
+      suggestedTaxonName: null,
+      confidenceLabel: null,
+      disclaimer: 'AI-assisted suggestion — not verified',
+      updatedAt: '2026-11-12T20:15:00Z',
+    },
+    thumbnailUrl: null,
+    photoUrls: [],
+    mediaIds: ['media-mine-005-a'],
+    source: 'web',
+    submittedAt: '2026-11-12T20:12:00Z',
+    statusChangedAt: '2026-11-14T10:00:00Z',
   },
 ] as const
 
@@ -389,6 +547,28 @@ const MOCK_PROFILES_BY_TOKEN: Record<string, MockStoredProfile> = {
 
 const mockProfilesBySubject = new Map<string, MockStoredProfile>()
 
+function cloneContributorObservation(obs: ContributorObservation): ContributorObservation {
+  return {
+    ...obs,
+    taxon: obs.taxon ? { ...obs.taxon } : null,
+    exactLocation: { ...obs.exactLocation },
+    photoUrls: obs.photoUrls ? [...obs.photoUrls] : undefined,
+    mediaIds: obs.mediaIds ? [...obs.mediaIds] : undefined,
+    aiAnalysis: obs.aiAnalysis
+      ? {
+          ...obs.aiAnalysis,
+          suggestions: obs.aiAnalysis.suggestions
+            ? obs.aiAnalysis.suggestions.map((item) => ({ ...item }))
+            : undefined,
+        }
+      : null,
+  }
+}
+
+let mockContributorObservations: ContributorObservation[] = MOCK_CONTRIBUTOR_OBSERVATIONS.map(
+  cloneContributorObservation,
+)
+
 /** Test/dev hook: publish a new Privacy Notice so every Contributor gets a Consent Re-prompt. */
 export function publishMockPrivacyNotice(version: string, effectiveDate = '2026-12-10'): PrivacyNotice {
   const notice: PrivacyNotice = { uuid: `notice-${version}`, version, effectiveDate }
@@ -402,6 +582,7 @@ export function resetMockApiState(): void {
   mockNoticeHistory.clear()
   mockNoticeHistory.set(INITIAL_NOTICE.uuid, INITIAL_NOTICE)
   mockCurrentNotice = INITIAL_NOTICE
+  mockContributorObservations = MOCK_CONTRIBUTOR_OBSERVATIONS.map(cloneContributorObservation)
 }
 
 function hasCurrentConsent(profile: MockStoredProfile): boolean {
@@ -618,7 +799,7 @@ export const mockApiTransport: ApiTransport = (request) => {
     if ('error' in auth) return auth.error
     return envelope(
       200,
-      [...MOCK_CONTRIBUTOR_OBSERVATIONS],
+      mockContributorObservations.map(cloneContributorObservation),
       'MY_OBSERVATIONS_LISTED',
       'Contributor observations loaded.',
     )
@@ -681,14 +862,180 @@ export const mockApiTransport: ApiTransport = (request) => {
         confidenceLabel: null,
         disclaimer: 'AI-assisted suggestion — not verified',
       },
+      photoUrls: [],
+      mediaIds: Array.isArray(draft.mediaIds) ? [...draft.mediaIds] : [],
+      source: 'web',
+      submittedAt: new Date().toISOString(),
+      statusChangedAt: new Date().toISOString(),
     }
+    mockContributorObservations = [cloneContributorObservation(created), ...mockContributorObservations]
     return envelope(201, created, 'OBSERVATION_CREATED', 'Observation submitted for review.')
   }
 
-  if (method === 'POST' && /^\/v1\/observations\/[^/]+\/withdraw$/.test(path)) {
+  const patchObsMatch = method === 'PATCH' ? path.match(/^\/v1\/observations\/([^/]+)$/) : null
+  if (patchObsMatch) {
     const auth = requireMockAuth(request, undefined, { requireConsent: true })
     if ('error' in auth) return auth.error
+    const id = decodeURIComponent(patchObsMatch[1]!)
+    const index = mockContributorObservations.findIndex((obs) => obs.id === id)
+    if (index === -1) {
+      return envelope(404, null, 'NOT_FOUND', 'The requested observation was not found.')
+    }
+    const existing = mockContributorObservations[index]!
+    if (existing.status !== 'needs_changes') {
+      return envelope(
+        409,
+        null,
+        'INVALID_STATUS_TRANSITION',
+        'Only observations in Needs Changes can be edited and resubmitted.',
+      )
+    }
+
+    const patch = (body && typeof body === 'object' ? body : {}) as UpdateObservationRequest
+    const matchedTaxon =
+      patch.taxonId === undefined
+        ? existing.taxon
+        : patch.taxonId
+          ? (MOCK_TAXA.find((t) => t.id === patch.taxonId) ?? null)
+          : null
+    const nextClaimedName = matchedTaxon
+      ? null
+      : patch.claimedName !== undefined
+        ? patch.claimedName
+        : existing.claimedName
+    const nextSensitive = Boolean(
+      (patch.isSensitive !== undefined ? patch.isSensitive : existing.isSensitive) ||
+        matchedTaxon?.sensitiveByDefault,
+    )
+
+    const updated: ContributorObservation = {
+      ...existing,
+      status: 'pending',
+      isClaimed: false,
+      reviewReason: null,
+      taxon: matchedTaxon,
+      claimedName: nextClaimedName,
+      wildlifeCategory:
+        patch.wildlifeCategory ?? matchedTaxon?.category ?? existing.wildlifeCategory ?? 'other',
+      observedOn: patch.observedOn ?? existing.observedOn,
+      exactLocation: patch.exactLocation ? { ...patch.exactLocation } : { ...existing.exactLocation },
+      locationAccuracyM:
+        patch.locationAccuracyM !== undefined ? patch.locationAccuracyM : existing.locationAccuracyM,
+      isSensitive: nextSensitive,
+      fieldNotes: patch.fieldNotes !== undefined ? patch.fieldNotes : existing.fieldNotes,
+      mediaIds: patch.mediaIds !== undefined ? [...patch.mediaIds] : existing.mediaIds,
+      statusChangedAt: new Date().toISOString(),
+    }
+
+    mockContributorObservations[index] = cloneContributorObservation(updated)
+    return envelope(
+      200,
+      cloneContributorObservation(updated),
+      'OBSERVATION_UPDATED',
+      'Observation updated and resubmitted for review.',
+    )
+  }
+
+  const withdrawMatch = method === 'POST' ? path.match(/^\/v1\/observations\/([^/]+)\/withdraw$/) : null
+  if (withdrawMatch) {
+    const auth = requireMockAuth(request, undefined, { requireConsent: true })
+    if ('error' in auth) return auth.error
+    const id = decodeURIComponent(withdrawMatch[1]!)
+    const index = mockContributorObservations.findIndex((obs) => obs.id === id)
+    if (index === -1) {
+      return envelope(404, null, 'NOT_FOUND', 'The requested observation was not found.')
+    }
+    const existing = mockContributorObservations[index]!
+    if (existing.status === 'claimed' || existing.isClaimed) {
+      return envelope(
+        409,
+        null,
+        'ALREADY_CLAIMED',
+        'This observation is already Under Review and can no longer be withdrawn.',
+      )
+    }
+    if (existing.status !== 'pending' && existing.status !== 'needs_changes') {
+      return envelope(
+        409,
+        null,
+        'INVALID_STATUS_TRANSITION',
+        'Only unclaimed observations in Submitted or Needs Changes can be withdrawn.',
+      )
+    }
+
+    const updated: ContributorObservation = {
+      ...existing,
+      status: 'withdrawn',
+      isClaimed: false,
+      statusChangedAt: new Date().toISOString(),
+    }
+    mockContributorObservations[index] = cloneContributorObservation(updated)
     return envelope(200, { status: 'withdrawn' }, 'OBSERVATION_WITHDRAWN', 'Observation withdrawn.')
+  }
+
+  const aiRetryMatch =
+    method === 'POST' ? path.match(/^\/v1\/me\/observations\/([^/]+)\/ai\/retry$/) : null
+  if (aiRetryMatch) {
+    const auth = requireMockAuth(request, undefined, { requireConsent: true })
+    if ('error' in auth) return auth.error
+    const id = decodeURIComponent(aiRetryMatch[1]!)
+    const index = mockContributorObservations.findIndex((obs) => obs.id === id)
+    if (index === -1) {
+      return envelope(404, null, 'NOT_FOUND', 'The requested observation was not found.')
+    }
+    const existing = mockContributorObservations[index]!
+    if (existing.status === 'approved' || existing.status === 'rejected' || existing.status === 'withdrawn') {
+      return envelope(
+        409,
+        null,
+        'INVALID_STATUS_TRANSITION',
+        'AI Analysis cannot be retried for finalized observations.',
+      )
+    }
+    if (existing.aiAnalysis?.status !== 'failed') {
+      return envelope(
+        409,
+        null,
+        'CONFLICT',
+        'AI Analysis can only be retried when the previous attempt failed.',
+      )
+    }
+
+    const fallbackTaxon =
+      existing.taxon ??
+      MOCK_TAXA.find((t) => t.category === existing.wildlifeCategory) ??
+      MOCK_TAXA[6]!
+    const refreshedAi: AiAnalysisSummary = {
+      id: existing.aiAnalysis.id ?? `ai-${existing.id}`,
+      observationId: existing.id,
+      analysisType: 'species_suggestion',
+      status: 'completed',
+      provider: 'gemini',
+      model: 'gemini-2.5-flash',
+      suggestions: [
+        {
+          commonName: fallbackTaxon.commonName,
+          scientificName: fallbackTaxon.scientificName,
+          confidence: 0.78,
+          rationale: 'Visual features and Leyte habitat notes are consistent with this species.',
+        },
+      ],
+      suggestedTaxonName: fallbackTaxon.scientificName,
+      confidenceLabel: 'Moderate',
+      disclaimer: 'AI-assisted suggestion — not verified',
+      updatedAt: new Date().toISOString(),
+    }
+
+    mockContributorObservations[index] = cloneContributorObservation({
+      ...existing,
+      aiAnalysis: refreshedAi,
+    })
+    return envelope(
+      200,
+      refreshedAi,
+      'AI_ANALYSIS_COMPLETED',
+      'AI-assisted suggestion generated.',
+    )
   }
 
   if (method === 'GET' && path === '/v1/review/observations') {
