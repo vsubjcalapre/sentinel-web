@@ -3,7 +3,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { MarkerClusterGroup } from 'leaflet.markercluster'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
-import type { PublicObservation } from '~/types/api'
+import type { PublicObservation, TaxonCategory } from '~/types/api'
 import {
   EXPLORE_DEFAULT_CENTER,
   EXPLORE_DEFAULT_ZOOM,
@@ -13,6 +13,7 @@ import {
   isSensitiveObservation,
   type ViewportBounds,
 } from '~/utils/explore'
+import { getWildlifeCategoryIconSvg } from '~/utils/wildlifeIcons'
 
 const props = withDefaults(
   defineProps<{
@@ -41,13 +42,14 @@ const markerById = new Map<string, L.Marker>()
 const gridRectById = new Map<string, L.Rectangle>()
 const observationById = new Map<string, PublicObservation>()
 
-function createStandardPinIcon(isHighlighted: boolean): L.DivIcon {
+function createStandardPinIcon(category: TaxonCategory, isHighlighted: boolean): L.DivIcon {
   const activeClass = isHighlighted ? ' bm-explore-pin--active' : ''
+  const iconSvg = getWildlifeCategoryIconSvg(category)
   return L.divIcon({
     className: 'bm-explore-pin-wrapper',
-    html: `<span class="bm-explore-pin${activeClass}" aria-hidden="true"></span>`,
-    iconSize: [28, 36],
-    iconAnchor: [14, 34],
+    html: `<span class="bm-explore-pin bm-explore-pin--${category}${activeClass}" data-category="${category}" aria-hidden="true"><span class="bm-explore-pin__icon">${iconSvg}</span></span>`,
+    iconSize: [34, 42],
+    iconAnchor: [17, 40],
   })
 }
 
@@ -59,13 +61,14 @@ function bindLayerInteraction(layer: L.Evented, id: string) {
   layer.on('click', () => emit('select', id))
 }
 
-function createSensitiveCellAnchorIcon(isHighlighted: boolean): L.DivIcon {
+function createSensitiveCellAnchorIcon(category: TaxonCategory, isHighlighted: boolean): L.DivIcon {
   const activeClass = isHighlighted ? ' bm-explore-sensitive-tag--active' : ''
+  const iconSvg = getWildlifeCategoryIconSvg(category)
   return L.divIcon({
     className: 'bm-explore-pin-wrapper',
-    html: `<span class="bm-explore-sensitive-tag${activeClass}" aria-hidden="true">~5 km</span>`,
-    iconSize: [52, 22],
-    iconAnchor: [26, 11],
+    html: `<span class="bm-explore-sensitive-tag${activeClass}" data-category="${category}" aria-hidden="true"><span class="bm-explore-sensitive-tag__icon">${iconSvg}</span><span>~5 km</span></span>`,
+    iconSize: [72, 24],
+    iconAnchor: [36, 12],
   })
 }
 
@@ -141,8 +144,8 @@ function updateMarkerVisualState() {
     const isHighlighted = props.selectedId === id || props.hoveredId === id
     marker.setIcon(
       isSensitiveObservation(obs)
-        ? createSensitiveCellAnchorIcon(isHighlighted)
-        : createStandardPinIcon(isHighlighted),
+        ? createSensitiveCellAnchorIcon(obs.taxon.category, isHighlighted)
+        : createStandardPinIcon(obs.taxon.category, isHighlighted),
     )
     marker.setZIndexOffset(isHighlighted ? 500 : 0)
 
@@ -167,8 +170,8 @@ function rebuildMarkers() {
 
     const marker = L.marker([obs.publicLocation.latitude, obs.publicLocation.longitude], {
       icon: sensitive
-        ? createSensitiveCellAnchorIcon(isHighlighted)
-        : createStandardPinIcon(isHighlighted),
+        ? createSensitiveCellAnchorIcon(obs.taxon.category, isHighlighted)
+        : createStandardPinIcon(obs.taxon.category, isHighlighted),
       title: sensitive
         ? `${obs.taxon.commonName} — Sensitive Record (~5 km grid)`
         : obs.taxon.commonName,
@@ -413,22 +416,63 @@ onBeforeUnmount(() => {
 }
 
 :deep(.bm-explore-pin) {
+  align-items: center;
   background-color: var(--bm-brand-primary);
   border: 2.5px solid var(--bm-bg-surface);
   border-radius: 50% 50% 50% 0;
   box-shadow: 0 3px 8px rgba(44, 29, 19, 0.34);
-  display: block;
-  height: 1.5rem;
+  color: var(--bm-ink-inverse);
+  display: inline-flex;
+  height: 2rem;
+  justify-content: center;
   position: relative;
   transform: rotate(-45deg);
   transition: transform var(--bm-transition-fast), background-color var(--bm-transition-fast),
     box-shadow var(--bm-transition-fast);
-  width: 1.5rem;
+  width: 2rem;
+}
+
+:deep(.bm-explore-pin--bird) {
+  background-color: #7c5323;
+}
+
+:deep(.bm-explore-pin--mammal) {
+  background-color: #3b2618;
+}
+
+:deep(.bm-explore-pin--reptile) {
+  background-color: #3c5b3b;
+}
+
+:deep(.bm-explore-pin--amphibian) {
+  background-color: #4e6233;
+}
+
+:deep(.bm-explore-pin--insect) {
+  background-color: #8d4631;
+}
+
+:deep(.bm-explore-pin--other) {
+  background-color: #534b44;
+}
+
+:deep(.bm-explore-pin__icon) {
+  display: inline-flex;
+  height: 1rem;
+  transform: rotate(45deg);
+  width: 1rem;
+}
+
+:deep(.bm-explore-pin__icon svg) {
+  display: block;
+  height: 100%;
+  width: 100%;
 }
 
 :deep(.bm-explore-pin--active) {
   background-color: var(--bm-cta-gold);
   box-shadow: 0 0 0 4px rgba(212, 155, 56, 0.32), 0 4px 12px rgba(44, 29, 19, 0.36);
+  color: var(--bm-ink-primary);
   transform: rotate(-45deg) scale(1.16);
 }
 
@@ -443,13 +487,26 @@ onBeforeUnmount(() => {
   font-family: var(--bm-font-sans);
   font-size: 0.6875rem;
   font-weight: 700;
-  height: 1.375rem;
+  gap: 0.25rem;
+  height: 1.5rem;
   justify-content: center;
   letter-spacing: 0.01em;
-  padding: 0 0.4rem;
+  padding: 0 0.45rem;
   transition: transform var(--bm-transition-fast), background-color var(--bm-transition-fast),
     box-shadow var(--bm-transition-fast);
   white-space: nowrap;
+}
+
+:deep(.bm-explore-sensitive-tag__icon) {
+  display: inline-flex;
+  height: 0.875rem;
+  width: 0.875rem;
+}
+
+:deep(.bm-explore-sensitive-tag__icon svg) {
+  display: block;
+  height: 100%;
+  width: 100%;
 }
 
 :deep(.bm-explore-sensitive-tag--active) {

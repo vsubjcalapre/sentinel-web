@@ -16,6 +16,7 @@ import {
   serializeExploreFiltersToQuery,
   validateExploreDateRange,
 } from '~/utils/explore'
+import { getWildlifeCategoryIconSvg } from '~/utils/wildlifeIcons'
 
 const standardObs: PublicObservation = {
   id: 'obs-standard-1',
@@ -215,5 +216,18 @@ describe('Sensitive Record ~5 km grid bounds & viewport filtering', () => {
     expect(EXPLORE_DEFAULT_CENTER.latitude).toBeLessThanOrEqual(north)
     expect(EXPLORE_DEFAULT_CENTER.longitude).toBeGreaterThanOrEqual(west)
     expect(EXPLORE_DEFAULT_CENTER.longitude).toBeLessThanOrEqual(east)
+  })
+
+  it('provides a distinct self-hosted SVG icon asset for every Wildlife Category', () => {
+    const categories = ['bird', 'mammal', 'reptile', 'amphibian', 'insect', 'other'] as const
+    const svgs = categories.map((category) => getWildlifeCategoryIconSvg(category))
+
+    for (const svg of svgs) {
+      expect(svg).toContain('<svg')
+      expect(svg).toContain('</svg>')
+      expect(svg).not.toContain('http://')
+      expect(svg).not.toContain('https://')
+    }
+    expect(new Set(svgs).size).toBe(categories.length)
   })
 })

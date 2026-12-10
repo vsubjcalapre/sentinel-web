@@ -17,6 +17,7 @@ import {
   type ExploreFilters,
   type ViewportBounds,
 } from '~/utils/explore'
+import { getWildlifeCategoryIconSvg } from '~/utils/wildlifeIcons'
 
 useHead({
   title: 'Explore Observations',
@@ -219,7 +220,13 @@ onMounted(async () => {
             :data-testid="`filter-category-${chip.value || 'all'}`"
             @click="onSelectCategory(chip.value)"
           >
-            {{ chip.label }}
+            <span
+              v-if="chip.value"
+              class="bm-explore-chip__icon"
+              aria-hidden="true"
+              v-html="getWildlifeCategoryIconSvg(chip.value)"
+            />
+            <span>{{ chip.label }}</span>
           </button>
         </div>
 
@@ -457,9 +464,12 @@ onMounted(async () => {
                     class="bm-explore-thumb__img"
                     loading="lazy"
                   />
-                  <span v-else class="bm-explore-thumb__monogram">
-                    {{ obs.taxon.commonName.slice(0, 1) }}
-                  </span>
+                  <span
+                    v-else
+                    class="bm-explore-thumb__icon"
+                    aria-hidden="true"
+                    v-html="getWildlifeCategoryIconSvg(obs.taxon.category)"
+                  />
                 </span>
 
                 <span class="bm-explore-item__content">
@@ -565,17 +575,32 @@ onMounted(async () => {
 }
 
 .bm-explore-chip {
+  align-items: center;
   background-color: var(--bm-bg-surface);
   border: 1px solid var(--bm-border-subtle);
   border-radius: var(--bm-radius-pill);
   color: var(--bm-ink-primary);
   cursor: pointer;
+  display: inline-flex;
   font-family: var(--bm-font-sans);
   font-size: var(--bm-text-sm);
   font-weight: 500;
+  gap: 0.4rem;
   padding: 0.45rem 0.95rem;
   transition: background-color var(--bm-transition-fast), border-color var(--bm-transition-fast),
     color var(--bm-transition-fast);
+}
+
+.bm-explore-chip__icon {
+  display: inline-flex;
+  height: 0.95rem;
+  width: 0.95rem;
+}
+
+.bm-explore-chip__icon :deep(svg) {
+  display: block;
+  height: 100%;
+  width: 100%;
 }
 
 .bm-explore-chip:hover {
@@ -873,6 +898,18 @@ onMounted(async () => {
 .bm-explore-thumb__img {
   height: 100%;
   object-fit: cover;
+  width: 100%;
+}
+
+.bm-explore-thumb__icon {
+  display: inline-flex;
+  height: 1.5rem;
+  width: 1.5rem;
+}
+
+.bm-explore-thumb__icon :deep(svg) {
+  display: block;
+  height: 100%;
   width: 100%;
 }
 
