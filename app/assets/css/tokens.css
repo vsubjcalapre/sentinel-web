@@ -1,3 +1,6 @@
+/* Hallmark · checked: 2026-12-10 · genre: editorial (inferred) · scope: app · copy: verbatim
+ * floor: 0 FAIL · built: the project · redesign: polish · v2.0.0
+ * Hallmark · waive 65 · warm parchment #f7f4ed, Newsreader serif, ochre gold #d49b38 · palette is explicitly pinned by the BioMap Leyte design screens in docs/design */
 /* ==========================================================================
    BioMap Leyte — Design System Tokens (Derived from docs/design/*.png)
    Warm parchment field-journal surfaces, espresso bark ink, ochre-gold CTAs.
@@ -6,12 +9,13 @@
 :root {
   /* Surfaces & Borders */
   --bm-bg-canvas: #f7f4ed;
-  --bm-bg-surface: #ffffff;
+  --bm-bg-surface: #fdfbf7;
   --bm-bg-card-hover: #fbf9f4;
   --bm-bg-subtle: #efe9dc;
   --bm-bg-inset: #f3efe6;
   --bm-bg-dark: #3b2618;
   --bm-bg-dark-deep: #2b1b11;
+  --bm-switch-track-off: #d8d0c2;
   --bm-bg-nav-hover: rgba(59, 38, 24, 0.06);
   --bm-bg-backdrop: rgba(44, 29, 19, 0.45);
   --bm-border-hairline: rgba(59, 38, 24, 0.08);
@@ -103,6 +107,8 @@
 
   /* Elevation */
   --bm-shadow-sm: 0 2px 0 var(--bm-lip-card);
+  --bm-shadow-control: 0 1px 2px rgba(44, 29, 19, 0.16);
+  --bm-shadow-tab: 0 1px 2px rgba(44, 29, 19, 0.08);
   --bm-shadow-pill: 0 4px 14px rgba(44, 29, 19, 0.08);
   --bm-shadow-md: 0 8px 24px rgba(44, 29, 19, 0.08);
   --bm-shadow-lg: 0 20px 48px rgba(44, 29, 19, 0.14);

@@ -1139,7 +1139,7 @@ onBeforeUnmount(() => {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 2px;
-  padding: 3px;
+  padding: var(--bm-space-1);
 }
 
 .bm-mode-tab {
@@ -1172,7 +1172,7 @@ onBeforeUnmount(() => {
 
 .bm-mode-tab--active {
   background-color: var(--bm-bg-surface);
-  box-shadow: 0 1px 2px rgba(44, 29, 19, 0.08);
+  box-shadow: var(--bm-shadow-tab);
   color: var(--bm-ink-primary);
 }
 
@@ -1299,7 +1299,7 @@ onBeforeUnmount(() => {
 
 @media (max-width: 900px) {
   .bm-submit-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .bm-submit-aside {

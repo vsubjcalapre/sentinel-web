@@ -84,7 +84,6 @@ async function onSignOut() {
         <div class="bm-card bm-auth-card">
           <div class="bm-auth-brand">
             <UiOwlMascot :size="52" />
-            <span class="bm-auth-eyebrow">{{ COMPLIANCE_META.operatorName }}</span>
           </div>
           <h1 id="sign-in-heading" class="bm-auth-title">
             Sign in to {{ COMPLIANCE_META.appName }}
@@ -202,7 +201,7 @@ async function onSignOut() {
                 :disabled="isSubmitting"
                 data-testid="test-password-submit-btn"
               >
-                Sign in with test account
+                Test sign-in
               </button>
             </form>
           </section>
@@ -261,17 +260,14 @@ async function onSignOut() {
               Take photos with no signal. They save as Drafts on your phone and sync on their own
               when you’re back online.
             </p>
-          </div>
-          <div class="bm-auth-phone" aria-hidden="true">
-            <div class="bm-auth-phone__screen" />
-            <div class="bm-auth-phone__bar">
-              <span class="bm-auth-phone__dot" />
-              <span class="bm-auth-phone__shutter" />
-              <span class="bm-auth-phone__dot" />
-            </div>
+            <ul class="bm-auth-android__list">
+              <li>Offline Drafts with GPS and field notes</li>
+              <li>Same Google account and Contributor Consent</li>
+              <li>EXIF and GPS stripped on upload</li>
+            </ul>
           </div>
           <NuxtLink to="/privacy" class="bm-btn bm-btn--primary bm-auth-android__cta">
-            Learn about mobile privacy
+            Mobile privacy details
           </NuxtLink>
         </aside>
       </div>
@@ -313,14 +309,6 @@ async function onSignOut() {
   gap: var(--bm-space-2);
 }
 
-.bm-auth-eyebrow {
-  color: var(--bm-ink-muted);
-  font-size: var(--bm-text-xs);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .bm-auth-browse-link {
   align-self: center;
   color: var(--bm-ink-primary);
@@ -339,7 +327,7 @@ async function onSignOut() {
 .bm-auth-android__copy {
   display: flex;
   flex-direction: column;
-  gap: var(--bm-space-2);
+  gap: var(--bm-space-3);
 }
 
 .bm-auth-android__title {
@@ -347,42 +335,13 @@ async function onSignOut() {
   line-height: 1.2;
 }
 
-.bm-auth-phone {
-  align-self: center;
-  background-color: var(--bm-bg-surface);
-  border-radius: 1.25rem;
+.bm-auth-android__list {
   display: flex;
   flex-direction: column;
-  gap: var(--bm-space-3);
-  padding: var(--bm-space-3);
-  width: 9.5rem;
-}
-
-.bm-auth-phone__screen {
-  background-color: #c8b69e;
-  border-radius: 0.75rem;
-  height: 10rem;
-}
-
-.bm-auth-phone__bar {
-  align-items: center;
-  display: flex;
-  justify-content: space-around;
-  padding-bottom: var(--bm-space-1);
-}
-
-.bm-auth-phone__dot {
-  background-color: var(--bm-border-strong);
-  border-radius: var(--bm-radius-pill);
-  height: 0.35rem;
-  width: 1.1rem;
-}
-
-.bm-auth-phone__shutter {
-  background-color: var(--bm-cta-gold);
-  border-radius: 50%;
-  height: 1.75rem;
-  width: 1.75rem;
+  font-size: var(--bm-text-sm);
+  gap: var(--bm-space-2);
+  margin: var(--bm-space-2) 0 0;
+  padding-left: var(--bm-space-5);
 }
 
 .bm-auth-android__cta {

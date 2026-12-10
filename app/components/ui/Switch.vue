@@ -68,7 +68,7 @@ const descId = `${id}-desc`
 
 .ui-switch__input {
   appearance: none;
-  background-color: #d8d0c2;
+  background-color: var(--bm-switch-track-off);
   border-radius: var(--bm-radius-pill);
   cursor: pointer;
   flex-shrink: 0;
@@ -82,7 +82,7 @@ const descId = `${id}-desc`
 .ui-switch__input::after {
   background-color: var(--bm-bg-surface);
   border-radius: 50%;
-  box-shadow: 0 1px 2px rgba(44, 29, 19, 0.16);
+  box-shadow: var(--bm-shadow-control);
   content: '';
   height: 1.375rem;
   left: 0.1875rem;
