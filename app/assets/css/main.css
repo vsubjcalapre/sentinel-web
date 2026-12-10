@@ -1,6 +1,5 @@
-/* Hallmark · checked: 2026-12-06 · genre: editorial (inferred) · copy: verbatim
- * floor: 0 FAIL · fixed: 21 (1, 3, 4, 7b, 20, 24a, 26b, 29, 34, 38ii, 39a, 48, 49a, 50, 54, 63, 67, F2) · structural: 4 printed (42, 66, 78, 80)
- * built: the project · redesign: polish · v2.0.0 */
+/* Hallmark · checked: 2026-12-10 · genre: editorial (inferred) · scope: app · copy: verbatim
+ * floor: 0 FAIL · built: the project · redesign: polish · v2.0.0 */
 /* ==========================================================================
    BioMap Leyte — Base & Component Styles (Built exclusively from tokens.css)
    ========================================================================== */
@@ -12,7 +11,7 @@
 }
 
 html {
-  background-color: var(--bm-bg-surface);
+  background-color: var(--bm-bg-canvas);
   caret-color: var(--bm-brand-primary);
   color: var(--bm-ink-primary);
   font-family: var(--bm-font-sans);
@@ -27,7 +26,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--bm-bg-surface);
+  background-color: var(--bm-bg-canvas);
   color: var(--bm-ink-primary);
   overflow-x: clip;
 }
@@ -89,59 +88,87 @@ p {
   width: 100%;
 }
 
-/* Buttons */
+/* Buttons — tactile field-badge style matching docs/design/*.png */
 .bm-btn {
   align-items: center;
   border: 1px solid transparent;
-  border-radius: var(--bm-radius-pill);
+  border-radius: var(--bm-radius-md);
   cursor: pointer;
   display: inline-flex;
   font-family: var(--bm-font-sans);
   font-size: var(--bm-text-sm);
-  font-weight: 600;
+  font-weight: 700;
   gap: var(--bm-space-2);
   justify-content: center;
   line-height: 1.2;
-  min-height: 2.875rem;
-  padding: var(--bm-space-3) var(--bm-space-6);
+  min-height: 2.75rem;
+  padding: var(--bm-space-2) var(--bm-space-5);
   text-decoration: none;
   transition: background-color var(--bm-transition-fast),
     border-color var(--bm-transition-fast),
     color var(--bm-transition-fast),
-    transform var(--bm-transition-fast);
+    box-shadow 80ms ease,
+    transform 80ms ease;
   white-space: nowrap;
-}
-
-.bm-btn:active {
-  transform: translateY(1px);
 }
 
 .bm-btn:disabled,
 .bm-btn[aria-disabled='true'] {
+  background-color: var(--bm-lip-card);
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--bm-ink-secondary);
   cursor: not-allowed;
-  opacity: 0.55;
   transform: none;
 }
 
 .bm-btn--primary {
+  background-color: var(--bm-cta-gold);
+  box-shadow: 0 3px 0 var(--bm-lip-gold);
+  color: var(--bm-ink-primary);
+}
+
+.bm-btn--primary:hover:not(:disabled) {
+  background-color: var(--bm-cta-gold-hover);
+  color: var(--bm-ink-primary);
+}
+
+.bm-btn--primary:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--bm-lip-gold);
+  transform: translateY(2px);
+}
+
+.bm-btn--bark {
   background-color: var(--bm-brand-primary);
+  box-shadow: 0 3px 0 var(--bm-lip-bark);
   color: var(--bm-ink-inverse);
 }
 
-.bm-btn--primary:hover {
+.bm-btn--bark:hover:not(:disabled) {
   background-color: var(--bm-brand-primary-hover);
   color: var(--bm-ink-inverse);
+}
+
+.bm-btn--bark:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--bm-lip-bark);
+  transform: translateY(2px);
 }
 
 .bm-btn--secondary {
   background-color: var(--bm-bg-surface);
   border-color: var(--bm-border-strong);
+  box-shadow: 0 2px 0 var(--bm-lip-white);
   color: var(--bm-ink-primary);
 }
 
-.bm-btn--secondary:hover {
-  background-color: var(--bm-bg-subtle);
+.bm-btn--secondary:hover:not(:disabled) {
+  background-color: var(--bm-bg-inset);
   color: var(--bm-ink-primary);
+}
+
+.bm-btn--secondary:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--bm-lip-white);
+  transform: translateY(1px);
 }
 
 .bm-btn--ghost {
@@ -149,7 +176,7 @@ p {
   color: var(--bm-brand-primary);
 }
 
-.bm-btn--ghost:hover {
+.bm-btn--ghost:hover:not(:disabled) {
   background-color: var(--bm-brand-soft);
 }
 
@@ -191,7 +218,37 @@ p {
   background-color: var(--bm-bg-surface);
   border: 1px solid var(--bm-border-subtle);
   border-radius: var(--bm-radius-lg);
+  box-shadow: 0 2px 0 var(--bm-lip-card);
   padding: var(--bm-space-6);
+}
+
+.bm-card--dark {
+  background-color: var(--bm-bg-dark);
+  border-color: var(--bm-bg-dark-deep);
+  box-shadow: 0 3px 0 var(--bm-lip-bark);
+  color: var(--bm-ink-inverse);
+}
+
+.bm-card--dark h2,
+.bm-card--dark h3,
+.bm-card--dark strong {
+  color: var(--bm-ink-inverse);
+}
+
+.bm-card--dark p,
+.bm-card--dark li {
+  color: var(--bm-ink-inverse-muted);
+}
+
+/* Dashed AI-assisted suggestion box (always unverified) */
+.bm-ai-box {
+  background-color: var(--bm-bg-surface);
+  border: 1.5px dashed var(--bm-border-strong);
+  border-radius: var(--bm-radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-2);
+  padding: var(--bm-space-4);
 }
 
 /* Callouts */

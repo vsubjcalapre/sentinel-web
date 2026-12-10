@@ -1,13 +1,18 @@
 <script setup lang="ts">
+import UiButton from '~/components/ui/Button.vue'
+import UiCallout from '~/components/ui/Callout.vue'
+import UiField from '~/components/ui/Field.vue'
+import UiRadioGroup from '~/components/ui/RadioGroup.vue'
+import UiSwitch from '~/components/ui/Switch.vue'
 import type {
   ContributorObservation,
   CreateObservationRequest,
   ExactLocation,
   TaxonCategory,
   TaxonSummary,
-  UserProfile,
 } from '~/types/api'
 import { ApiClientError } from '~/utils/apiClient'
+import { buildConsentOnboardingUrl } from '~/utils/authGuard'
 import {
   BAYBAY_CENTER,
   MAX_PHOTOS_PER_OBSERVATION,
@@ -38,8 +43,14 @@ const config = useRuntimeConfig()
 const auth = useAuthSession()
 const api = useApiClient()
 
-const policyVersion = computed(() => String(config.public.policyVersion ?? '1.0'))
+const consentOnboardingUrl = buildConsentOnboardingUrl('/submit')
 const todayIso = ref(getLocalTodayIsoDate())
+
+const identificationOptions = [
+  { value: 'none' as const, label: 'Not sure yet' },
+  { value: 'taxon' as const, label: 'Select curated Taxon', testId: 'id-mode-taxon' },
+  { value: 'claimed' as const, label: 'Enter Claimed Name', testId: 'id-mode-claimed' },
+]
 
 // Taxa reference list
 const taxa = ref<TaxonSummary[]>([])
@@ -165,8 +176,7 @@ function onRequestBrowserGps() {
   )
 }
 
-function onIdentificationModeChange(mode: 'none' | 'taxon' | 'claimed') {
-  identificationMode.value = mode
+watch(identificationMode, (mode) => {
   if (mode !== 'taxon') {
     selectedTaxonId.value = ''
   }
@@ -174,7 +184,14 @@ function onIdentificationModeChange(mode: 'none' | 'taxon' | 'claimed') {
     claimedName.value = ''
   }
   validationErrors.value = { ...validationErrors.value, identification: undefined }
-}
+})
+
+const effectiveSensitiveModel = computed({
+  get: () => effectiveSensitivity.value.isSensitive,
+  set: (value: boolean) => {
+    userSensitiveToggle.value = value
+  },
+})
 
 function onPhotosSelected(event: Event) {
   const input = event.target as HTMLInputElement
@@ -226,12 +243,6 @@ function removePhoto(localId: string) {
   const [removed] = photos.value.splice(index, 1)
   if (removed) {
     revokePhotoPreviews([removed])
-  }
-}
-
-function onConsented(profile: UserProfile) {
-  if (auth.accessToken.value) {
-    auth.setSession(profile, auth.accessToken.value, auth.authProvider.value ?? 'supabase')
   }
 }
 
@@ -366,9 +377,11 @@ onBeforeUnmount(() => {
         </p>
       </header>
 
-      <div v-if="!auth.isHydrated.value" class="bm-card" data-testid="submit-hydrating">
-        <p>Checking your Contributor session…</p>
-      </div>
+      <div class="bm-submit-layout">
+        <div class="bm-submit-main">
+          <div v-if="!auth.isHydrated.value" class="bm-card" data-testid="submit-hydrating">
+            <p>Checking your Contributor session…</p>
+          </div>
 
       <section
         v-else-if="!auth.isAuthenticated.value"
@@ -386,13 +399,22 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <SubmitContributorConsentGate
+      <section
         v-else-if="auth.needsConsent.value"
-        :policy-version="policyVersion"
-        :initial-display-name="auth.user.value?.displayName"
-        :initial-attribution="auth.user.value?.attributionPreference"
-        @consented="onConsented"
-      />
+        class="bm-card bm-submit-auth-required"
+        data-testid="submit-consent-required"
+      >
+        <h2 class="bm-form-section__title">Contributor Consent required</h2>
+        <p>
+          Review and accept the current Privacy Notice and CC BY-NC 4.0 license before submitting
+          an Observation.
+        </p>
+        <div>
+          <NuxtLink :to="consentOnboardingUrl" class="bm-btn bm-btn--primary">
+            Complete Contributor Consent
+          </NuxtLink>
+        </div>
+      </section>
 
       <section
         v-else-if="submittedObservation"
@@ -447,10 +469,13 @@ onBeforeUnmount(() => {
 
         <div
           v-if="aiDisplay"
-          class="bm-callout"
+          class="bm-ai-box"
           data-testid="submit-ai-analysis-panel"
         >
-          <p class="bm-callout__title">{{ aiDisplay.statusLabel }}</p>
+          <p class="bm-ai-box__head">
+            <span>{{ aiDisplay.statusLabel }}</span>
+            <span class="bm-badge bm-badge--planned">Not verified</span>
+          </p>
           <p>{{ aiDisplay.detail }}</p>
           <p class="bm-ai-disclaimer">
             <code class="bm-code">{{ aiDisplay.disclaimer }}</code>
@@ -458,14 +483,12 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="bm-submit-confirmation__actions">
-          <button
-            type="button"
-            class="bm-btn bm-btn--primary"
+          <UiButton
             data-testid="submit-another-btn"
             @click="resetForAnotherObservation"
           >
             Submit another
-          </button>
+          </UiButton>
           <NuxtLink to="/" class="bm-btn bm-btn--secondary">
             Return home
           </NuxtLink>
@@ -479,15 +502,14 @@ onBeforeUnmount(() => {
         data-testid="submit-observation-form"
         @submit.prevent="onSubmitObservation"
       >
-        <div
+        <UiCallout
           v-if="submitError"
-          class="bm-callout bm-callout--danger"
-          role="alert"
+          tone="danger"
+          title="Could not submit Observation"
           data-testid="submit-api-error"
         >
-          <p class="bm-callout__title">Could not submit Observation</p>
           <p>{{ submitError }}</p>
-        </div>
+        </UiCallout>
 
         <!-- 1. Photos -->
         <section class="bm-card bm-form-section" aria-labelledby="photos-heading">
@@ -617,16 +639,17 @@ onBeforeUnmount(() => {
             </button>
           </div>
 
-          <div v-if="locationMode === 'gps'" class="bm-location-panel" data-testid="location-panel-gps">
-            <button
-              type="button"
-              class="bm-btn bm-btn--secondary"
+          <div v-if="locationMode === 'gps'" class="bm-location-panel bm-gps-strip" data-testid="location-panel-gps">
+            <UiButton
+              variant="bark"
               :disabled="isLocatingGps || isBusy"
+              :busy="isLocatingGps"
+              busy-label="Locating…"
               data-testid="gps-locate-btn"
               @click="onRequestBrowserGps"
             >
-              {{ isLocatingGps ? 'Locating…' : 'Use browser GPS' }}
-            </button>
+              Use browser GPS
+            </UiButton>
             <p class="bm-field__hint">
               Location is read once in the foreground when you click this button, never tracked in
               the background.
@@ -652,9 +675,9 @@ onBeforeUnmount(() => {
           </div>
 
           <div v-else class="bm-location-panel bm-coord-grid" data-testid="location-panel-manual">
-            <label class="bm-field">
-              <span class="bm-field__label">Latitude (-90 to 90)</span>
+            <UiField v-slot="{ id }" label="Latitude (-90 to 90)">
               <input
+                :id="id"
                 v-model="manualLatInput"
                 type="number"
                 step="any"
@@ -665,10 +688,10 @@ onBeforeUnmount(() => {
                 data-testid="manual-lat-input"
                 @input="onManualCoordsInput"
               />
-            </label>
-            <label class="bm-field">
-              <span class="bm-field__label">Longitude (-180 to 180)</span>
+            </UiField>
+            <UiField v-slot="{ id }" label="Longitude (-180 to 180)">
               <input
+                :id="id"
                 v-model="manualLngInput"
                 type="number"
                 step="any"
@@ -679,7 +702,7 @@ onBeforeUnmount(() => {
                 data-testid="manual-lng-input"
                 @input="onManualCoordsInput"
               />
-            </label>
+            </UiField>
           </div>
 
           <div
@@ -696,10 +719,10 @@ onBeforeUnmount(() => {
             </span>
           </div>
 
-          <div
+          <UiCallout
             v-if="coordinateState.valid && coordinateState.outsideLeyte"
-            class="bm-callout bm-callout--planned"
-            role="status"
+            tone="warning"
+            live
             data-testid="outside-leyte-warning"
           >
             <p>
@@ -707,7 +730,7 @@ onBeforeUnmount(() => {
               (9.8&deg;&ndash;11.6&deg; N, 124.2&deg;&ndash;125.4&deg; E). Double-check the pin or
               coordinates before submitting.
             </p>
-          </div>
+          </UiCallout>
 
           <p
             v-if="validationErrors.location"
@@ -728,28 +751,39 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="bm-details-grid">
-            <label class="bm-field">
-              <span class="bm-field__label">Observation date *</span>
+            <UiField
+              v-slot="{ id, describedBy, invalid }"
+              label="Observation date"
+              hint="Published at date-only precision to protect privacy."
+              :error="validationErrors.observedOn"
+              required
+            >
               <input
+                :id="id"
                 v-model="observedOn"
                 type="date"
                 :max="todayIso"
                 required
                 :disabled="isBusy"
+                :aria-describedby="describedBy"
+                :aria-invalid="invalid || undefined"
                 data-testid="observed-on-input"
               />
-              <span class="bm-field__hint">Published at date-only precision to protect privacy.</span>
-              <span v-if="validationErrors.observedOn" class="bm-field-error" role="alert">
-                {{ validationErrors.observedOn }}
-              </span>
-            </label>
+            </UiField>
 
-            <label class="bm-field">
-              <span class="bm-field__label">Wildlife category *</span>
+            <UiField
+              v-slot="{ id, describedBy, invalid }"
+              label="Wildlife category"
+              :error="validationErrors.wildlifeCategory"
+              required
+            >
               <select
+                :id="id"
                 v-model="wildlifeCategory"
                 required
                 :disabled="isBusy"
+                :aria-describedby="describedBy"
+                :aria-invalid="invalid || undefined"
                 data-testid="wildlife-category-select"
               >
                 <option value="" disabled>Select a category</option>
@@ -761,98 +795,61 @@ onBeforeUnmount(() => {
                   {{ opt.label }}
                 </option>
               </select>
-              <span v-if="validationErrors.wildlifeCategory" class="bm-field-error" role="alert">
-                {{ validationErrors.wildlifeCategory }}
-              </span>
-            </label>
+            </UiField>
           </div>
 
-          <fieldset class="bm-fieldset">
-            <legend class="bm-field__label">Species identification (optional)</legend>
-            <div class="bm-id-mode-row">
-              <label class="bm-radio-row">
-                <input
-                  type="radio"
-                  name="identificationMode"
-                  value="none"
-                  :checked="identificationMode === 'none'"
-                  :disabled="isBusy"
-                  @change="onIdentificationModeChange('none')"
-                />
-                <span>Not sure yet</span>
-              </label>
-              <label class="bm-radio-row">
-                <input
-                  type="radio"
-                  name="identificationMode"
-                  value="taxon"
-                  :checked="identificationMode === 'taxon'"
-                  :disabled="isBusy"
-                  data-testid="id-mode-taxon"
-                  @change="onIdentificationModeChange('taxon')"
-                />
-                <span>Select curated Taxon</span>
-              </label>
-              <label class="bm-radio-row">
-                <input
-                  type="radio"
-                  name="identificationMode"
-                  value="claimed"
-                  :checked="identificationMode === 'claimed'"
-                  :disabled="isBusy"
-                  data-testid="id-mode-claimed"
-                  @change="onIdentificationModeChange('claimed')"
-                />
-                <span>Enter Claimed Name</span>
-              </label>
-            </div>
-          </fieldset>
+          <UiRadioGroup
+            v-model="identificationMode"
+            legend="Species identification (optional)"
+            name="identificationMode"
+            layout="inline"
+            :options="identificationOptions"
+            :disabled="isBusy"
+            :error="validationErrors.identification"
+          />
 
-          <div v-if="identificationMode === 'taxon'" class="bm-field">
-            <label class="bm-field">
-              <span class="bm-field__label">Curated Taxon</span>
-              <select
-                v-model="selectedTaxonId"
-                :disabled="isBusy || isLoadingTaxa"
-                data-testid="taxon-select"
-              >
-                <option value="">
-                  {{ isLoadingTaxa ? 'Loading curated Taxa…' : 'Choose a curated Taxon' }}
-                </option>
-                <option v-for="taxon in taxa" :key="taxon.id" :value="taxon.id">
-                  {{ taxon.commonName }} ({{ taxon.scientificName }}){{
-                    taxon.sensitiveByDefault ? ' (Sensitive by default)' : ''
-                  }}
-                </option>
-              </select>
-              <span class="bm-field__hint">
-                A human Reviewer confirms the final Taxon before publication.
-              </span>
-            </label>
-            <p v-if="taxaLoadError" class="bm-field-error">{{ taxaLoadError }}</p>
-          </div>
+          <UiField
+            v-if="identificationMode === 'taxon'"
+            v-slot="{ id, describedBy }"
+            label="Curated Taxon"
+            hint="A human Reviewer confirms the final Taxon before publication."
+            :error="taxaLoadError"
+          >
+            <select
+              :id="id"
+              v-model="selectedTaxonId"
+              :disabled="isBusy || isLoadingTaxa"
+              :aria-describedby="describedBy"
+              data-testid="taxon-select"
+            >
+              <option value="">
+                {{ isLoadingTaxa ? 'Loading curated Taxa…' : 'Choose a curated Taxon' }}
+              </option>
+              <option v-for="taxon in taxa" :key="taxon.id" :value="taxon.id">
+                {{ taxon.commonName }} ({{ taxon.scientificName }}){{
+                  taxon.sensitiveByDefault ? ' (Sensitive by default)' : ''
+                }}
+              </option>
+            </select>
+          </UiField>
 
-          <div v-if="identificationMode === 'claimed'" class="bm-field">
-            <label class="bm-field">
-              <span class="bm-field__label">Claimed Name</span>
-              <input
-                v-model="claimedName"
-                type="text"
-                maxlength="120"
-                placeholder="e.g., Forest Kingfisher or local Visayan name"
-                :disabled="isBusy"
-                data-testid="claimed-name-input"
-              />
-              <span class="bm-field__hint">
-                Your free-text species guess helps Reviewers verify the record; it is never
-                published as authoritative without review.
-              </span>
-            </label>
-          </div>
-
-          <p v-if="validationErrors.identification" class="bm-field-error" role="alert">
-            {{ validationErrors.identification }}
-          </p>
+          <UiField
+            v-if="identificationMode === 'claimed'"
+            v-slot="{ id, describedBy }"
+            label="Claimed Name"
+            hint="Your free-text species guess helps Reviewers verify the record; it is never published as authoritative without review."
+          >
+            <input
+              :id="id"
+              v-model="claimedName"
+              type="text"
+              maxlength="120"
+              placeholder="e.g., Forest Kingfisher or local Visayan name"
+              :disabled="isBusy"
+              :aria-describedby="describedBy"
+              data-testid="claimed-name-input"
+            />
+          </UiField>
         </section>
 
         <!-- 4. Sensitive Record & Field Notes -->
@@ -864,34 +861,29 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="bm-sensitive-box">
-            <label class="bm-checkbox-row bm-sensitive-toggle">
-              <input
-                type="checkbox"
-                :checked="effectiveSensitivity.isSensitive"
-                :disabled="isBusy || effectiveSensitivity.lockedByTaxon"
-                data-testid="sensitive-record-checkbox"
-                @change="userSensitiveToggle = ($event.target as HTMLInputElement).checked"
-              />
-              <span>
-                <strong>Mark as Sensitive Record</strong>
+            <UiSwitch
+              v-model="effectiveSensitiveModel"
+              label="Mark as Sensitive Record"
+              :disabled="isBusy || effectiveSensitivity.lockedByTaxon"
+              test-id="sensitive-record-checkbox"
+            >
+              <template #badge>
                 <span
                   v-if="effectiveSensitivity.lockedByTaxon"
-                  class="bm-badge bm-badge--active bm-sensitive-badge"
+                  class="bm-badge bm-badge--active"
                   data-testid="sensitive-locked-badge"
                 >
                   Protected by Taxon default
                 </span>
-              </span>
-            </label>
-            <p class="bm-sensitive-box__desc">
+              </template>
               When enabled, Public Visitors never see the Exact Location: only a deterministic
               <strong>~5 km grid</strong> centroid (<code class="bm-code">0.045&deg;</code>) is
               published to protect vulnerable species from poaching or disturbance. Exact
               coordinates remain visible only to you, Reviewers, and Administrators.
-            </p>
+            </UiSwitch>
             <p
               v-if="effectiveSensitivity.lockedByTaxon && selectedTaxon"
-              class="bm-field__hint"
+              class="bm-sensitive-box__note"
               data-testid="sensitive-locked-note"
             >
               <strong>{{ selectedTaxon.commonName }}</strong> is protected as a Sensitive Record by
@@ -899,9 +891,9 @@ onBeforeUnmount(() => {
             </p>
           </div>
 
-          <label class="bm-field">
-            <span class="bm-field__label">Field notes (optional)</span>
+          <UiField v-slot="{ id }" label="Field notes (optional)">
             <textarea
+              :id="id"
               v-model="fieldNotes"
               rows="4"
               maxlength="2000"
@@ -909,26 +901,41 @@ onBeforeUnmount(() => {
               :disabled="isBusy"
               data-testid="field-notes-textarea"
             />
-          </label>
+          </UiField>
         </section>
 
         <div class="bm-submit-actions">
-          <button
+          <UiButton
             type="submit"
-            class="bm-btn bm-btn--primary"
-            :disabled="isBusy"
+            :busy="isBusy"
+            :busy-label="submitPhase === 'uploading' ? 'Uploading…' : 'Submitting…'"
             data-testid="submit-observation-btn"
           >
-            <template v-if="submitPhase === 'uploading'">Uploading…</template>
-            <template v-else-if="submitPhase === 'submitting'">Submitting…</template>
-            <template v-else>Submit Observation</template>
-          </button>
+            Submit Observation
+          </UiButton>
           <p class="bm-submit-actions__note">
             Approved Observations are published under CC BY-NC 4.0. AI Analysis runs as an optional,
             unverified aid and never blocks submission.
           </p>
         </div>
       </form>
+        </div>
+
+        <aside class="bm-submit-aside" aria-labelledby="what-next-heading">
+          <div class="bm-card bm-card--dark bm-what-next">
+            <h2 id="what-next-heading" class="bm-what-next__title">What happens next</h2>
+            <ol class="bm-what-next__list">
+              <li>It’s saved as <strong>Submitted</strong>. You can still withdraw it.</li>
+              <li>An AI species suggestion appears in My Observations. It’s only a hint.</li>
+              <li>A Reviewer checks it and confirms the species.</li>
+              <li>Once approved, it shows on the public map.</li>
+            </ol>
+          </div>
+          <p class="bm-submit-aside__note">
+            In the field with no signal? The Android app saves Drafts offline and syncs later.
+          </p>
+        </aside>
+      </div>
     </div>
   </section>
 </template>
@@ -943,7 +950,68 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: var(--bm-space-6);
-  max-width: 52rem;
+  max-width: 68rem;
+}
+
+.bm-submit-layout {
+  align-items: start;
+  display: grid;
+  gap: var(--bm-space-6);
+  grid-template-columns: minmax(0, 1fr) 19rem;
+}
+
+.bm-submit-main {
+  min-width: 0;
+}
+
+.bm-submit-aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-3);
+  position: sticky;
+  top: calc(var(--bm-nav-height) + var(--bm-space-4));
+}
+
+.bm-what-next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-3);
+}
+
+.bm-what-next__title {
+  font-size: var(--bm-text-lg);
+}
+
+.bm-what-next__list {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--bm-text-sm);
+  gap: var(--bm-space-2);
+  margin: 0;
+  padding-left: var(--bm-space-5);
+}
+
+.bm-submit-aside__note {
+  color: var(--bm-ink-muted);
+  font-size: var(--bm-text-xs);
+  padding-inline: var(--bm-space-1);
+}
+
+.bm-ai-box__head {
+  align-items: center;
+  color: var(--bm-ink-primary);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--bm-text-sm);
+  font-weight: 700;
+  gap: var(--bm-space-2);
+}
+
+.bm-gps-strip {
+  align-items: flex-start;
+  background-color: var(--bm-bg-inset);
+  border-radius: var(--bm-radius-md);
+  padding: var(--bm-space-4);
 }
 
 .bm-submit-header {
@@ -1065,28 +1133,30 @@ onBeforeUnmount(() => {
 }
 
 .bm-mode-tabs {
-  display: flex;
+  align-self: flex-start;
+  background-color: var(--bm-bg-subtle);
+  border-radius: var(--bm-radius-sm);
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: var(--bm-space-2);
+  gap: 2px;
+  padding: var(--bm-space-1);
 }
 
 .bm-mode-tab {
-  background-color: var(--bm-bg-surface);
-  border: 1px solid var(--bm-border-strong);
-  border-radius: var(--bm-radius-pill);
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
   color: var(--bm-ink-secondary);
   cursor: pointer;
   font-family: var(--bm-font-sans);
-  font-size: var(--bm-text-sm);
+  font-size: var(--bm-text-xs);
   font-weight: 600;
   padding: var(--bm-space-2) var(--bm-space-4);
-  transition: background-color var(--bm-transition-fast), color var(--bm-transition-fast),
-    border-color var(--bm-transition-fast), transform var(--bm-transition-fast);
+  transition: background-color var(--bm-transition-fast), color var(--bm-transition-fast);
   white-space: nowrap;
 }
 
 .bm-mode-tab:hover:not(:disabled):not(.bm-mode-tab--active) {
-  border-color: var(--bm-brand-primary);
   color: var(--bm-ink-primary);
 }
 
@@ -1095,19 +1165,15 @@ onBeforeUnmount(() => {
   outline-offset: 2px;
 }
 
-.bm-mode-tab:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
 .bm-mode-tab:disabled {
   cursor: not-allowed;
   opacity: 0.55;
 }
 
 .bm-mode-tab--active {
-  background-color: var(--bm-brand-primary);
-  border-color: var(--bm-brand-primary);
-  color: var(--bm-ink-inverse);
+  background-color: var(--bm-bg-surface);
+  box-shadow: var(--bm-shadow-tab);
+  color: var(--bm-ink-primary);
 }
 
 .bm-location-panel {
@@ -1144,100 +1210,10 @@ onBeforeUnmount(() => {
   gap: var(--bm-space-2);
 }
 
-.bm-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--bm-space-1);
-}
-
-.bm-field__label {
-  color: var(--bm-ink-primary);
-  font-size: var(--bm-text-sm);
-  font-weight: 600;
-}
-
-.bm-field__hint {
+.bm-field__hint,
+.bm-sensitive-box__note {
   color: var(--bm-ink-muted);
   font-size: var(--bm-text-xs);
-}
-
-.bm-field input[type='text'],
-.bm-field input[type='number'],
-.bm-field input[type='date'],
-.bm-field select,
-.bm-field textarea {
-  background-color: var(--bm-bg-surface);
-  border: 1px solid var(--bm-border-strong);
-  border-radius: var(--bm-radius-md);
-  color: var(--bm-ink-primary);
-  font-family: var(--bm-font-sans);
-  font-size: var(--bm-text-base);
-  min-height: 2.75rem;
-  padding: var(--bm-space-2) var(--bm-space-3);
-  transition: border-color var(--bm-transition-fast), background-color var(--bm-transition-fast);
-  width: 100%;
-}
-
-.bm-field input[type='text']:hover:not(:disabled),
-.bm-field input[type='number']:hover:not(:disabled),
-.bm-field input[type='date']:hover:not(:disabled),
-.bm-field select:hover:not(:disabled),
-.bm-field textarea:hover:not(:disabled) {
-  border-color: var(--bm-brand-primary);
-}
-
-.bm-field input[type='text']:focus-visible,
-.bm-field input[type='number']:focus-visible,
-.bm-field input[type='date']:focus-visible,
-.bm-field select:focus-visible,
-.bm-field textarea:focus-visible {
-  outline: 2px solid var(--bm-focus-ring);
-  outline-offset: 2px;
-}
-
-.bm-field input[type='text']:disabled,
-.bm-field input[type='number']:disabled,
-.bm-field input[type='date']:disabled,
-.bm-field select:disabled,
-.bm-field textarea:disabled {
-  background-color: var(--bm-bg-canvas);
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.bm-field textarea {
-  min-height: 6.5rem;
-  resize: vertical;
-}
-
-.bm-fieldset {
-  border: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--bm-space-2);
-  margin: 0;
-  padding: 0;
-}
-
-.bm-id-mode-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--bm-space-4);
-}
-
-.bm-radio-row,
-.bm-checkbox-row {
-  align-items: flex-start;
-  color: var(--bm-ink-primary);
-  cursor: pointer;
-  display: flex;
-  font-size: var(--bm-text-sm);
-  gap: var(--bm-space-2);
-}
-
-.bm-radio-row input,
-.bm-checkbox-row input {
-  margin-top: 0.2rem;
 }
 
 .bm-sensitive-box {
@@ -1247,15 +1223,6 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: var(--bm-space-2);
   padding: var(--bm-space-4);
-}
-
-.bm-sensitive-badge {
-  margin-left: var(--bm-space-2);
-}
-
-.bm-sensitive-box__desc {
-  color: var(--bm-ink-secondary);
-  font-size: var(--bm-text-sm);
 }
 
 .bm-field-error {
@@ -1330,11 +1297,18 @@ onBeforeUnmount(() => {
   padding-top: var(--bm-space-2);
 }
 
+@media (max-width: 900px) {
+  .bm-submit-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bm-submit-aside {
+    position: static;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .bm-mode-tab,
-  .bm-field input,
-  .bm-field select,
-  .bm-field textarea {
+  .bm-mode-tab {
     transition-duration: 0.01ms;
   }
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiOwlMascot from '~/components/ui/OwlMascot.vue'
 import { COMPLIANCE_LINKS, COMPLIANCE_META } from '~/data/compliance'
 import { getAccountNavLink, getPrimaryNavLinks, isNavLinkActive } from '~/utils/navigation'
 
@@ -48,33 +49,8 @@ onBeforeUnmount(() => {
   <header class="bm-header">
     <div class="bm-container bm-header__inner">
       <NuxtLink to="/" class="bm-brand" aria-label="BioMap Leyte — Home">
-        <svg
-          class="bm-brand__icon"
-          viewBox="0 0 36 36"
-          width="32"
-          height="32"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M18.6 3.5C27.2 3.5 32.5 8.8 32.2 17.8C31.9 26.8 25.8 32.5 17.6 32.5C9.4 32.5 3.6 26.4 3.8 17.6C4 8.8 10 3.5 18.6 3.5Z"
-            fill="var(--bm-brand-primary)"
-          />
-          <path
-            d="M12.2 24.4C11.4 17.5 15.8 11.4 24.5 10.6C24.2 18.4 19.6 23.6 12.2 24.4Z"
-            fill="var(--bm-emblem-leaf)"
-          />
-          <path
-            d="M10.8 26.4C13.4 22.2 17.2 18.5 21.8 15.6"
-            stroke="var(--bm-bg-surface)"
-            stroke-width="1.8"
-            stroke-linecap="round"
-          />
-        </svg>
-        <span class="bm-brand__text">
-          <span class="bm-brand__name">{{ COMPLIANCE_META.appName }}</span>
-          <span class="bm-brand__sub">by {{ COMPLIANCE_META.operatorName }}</span>
-        </span>
+        <UiOwlMascot :size="44" />
+        <span class="bm-brand__name">{{ COMPLIANCE_META.appName }}</span>
       </NuxtLink>
 
       <nav class="bm-nav bm-nav--desktop" aria-label="Primary navigation">
@@ -212,7 +188,7 @@ onBeforeUnmount(() => {
 
 .bm-brand {
   align-items: center;
-  color: var(--bm-ink-primary);
+  color: var(--bm-ink-wordmark);
   display: inline-flex;
   gap: var(--bm-space-3);
   text-decoration: none;
@@ -222,26 +198,13 @@ onBeforeUnmount(() => {
   color: var(--bm-brand-primary);
 }
 
-.bm-brand__icon {
-  flex-shrink: 0;
-}
-
-.bm-brand__text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
-
 .bm-brand__name {
-  font-family: var(--bm-font-display);
-  font-size: 1.1875rem;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-}
-
-.bm-brand__sub {
-  color: var(--bm-ink-muted);
-  font-size: var(--bm-text-xs);
+  font-family: var(--bm-font-wordmark);
+  font-size: 1.375rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .bm-nav--desktop {

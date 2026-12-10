@@ -206,17 +206,25 @@ describe('useAuthSession', () => {
     expect(auth.role.value).toBe('contributor')
   })
 
-  it('computes needsConsent when user consentPolicyVersion is missing or outdated', () => {
+  it('computes needsConsent from server-decided consentRequired and supports markConsentRequired', () => {
     const auth = useAuthSession()
     const user: UserProfile = {
       displayName: 'Elena Santos',
       role: 'contributor',
       attributionPreference: 'display_name',
-      consentPolicyVersion: null,
-      consentRecordedAt: null,
+      consentRequired: true,
+      consentNoticeVersion: null,
+      consentGivenAt: null,
+      licenseAcceptedAt: null,
     }
 
     auth.setSession(user, 'mock-contributor')
+    expect(auth.needsConsent.value).toBe(true)
+
+    auth.setSession({ ...user, consentRequired: false, consentNoticeVersion: '1.0' }, 'mock-contributor')
+    expect(auth.needsConsent.value).toBe(false)
+
+    auth.markConsentRequired()
     expect(auth.needsConsent.value).toBe(true)
   })
 
@@ -241,8 +249,10 @@ describe('useAuthSession', () => {
         displayName: 'Elena Santos',
         role: 'contributor',
         attributionPreference: 'display_name',
-        consentPolicyVersion: '1.0',
-        consentRecordedAt: '2026-11-10T08:00:00Z',
+        consentRequired: false,
+        consentNoticeVersion: '1.0',
+        consentGivenAt: '2026-11-10T08:00:00Z',
+        licenseAcceptedAt: '2026-11-10T08:00:00Z',
       },
       'fresh-token',
       'supabase',

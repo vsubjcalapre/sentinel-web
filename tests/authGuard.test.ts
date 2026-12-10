@@ -1,13 +1,15 @@
 import { ref } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import {
+  buildConsentOnboardingUrl,
   evaluateRouteAccess,
   getRequiredRolesForPath,
   isMockAuthEnabled,
   isTestPasswordAuthEnabled,
-  needsContributorConsent,
+  resolvePostSignInPath,
   sanitizeRedirectPath,
 } from '~/utils/authGuard'
+import { needsContributorConsent } from '~/utils/contributorConsent'
 import type { UserProfile } from '~/types/api'
 
 describe('authGuard seam', () => {
@@ -129,6 +131,76 @@ describe('authGuard seam', () => {
         }),
       ).toEqual({ action: 'allow' })
     })
+
+    it('redirects /submit to consent onboarding when consent is required, while keeping /my-observations, /profile, and /review accessible', () => {
+      expect(
+        evaluateRouteAccess({
+          path: '/submit',
+          fullPath: '/submit?draft=1',
+          isAuthenticated: true,
+          role: 'contributor',
+          needsConsent: true,
+        }),
+      ).toEqual({
+        action: 'redirect',
+        to: '/onboarding/consent?redirect=%2Fsubmit%3Fdraft%3D1',
+      })
+
+      expect(
+        evaluateRouteAccess({
+          path: '/my-observations',
+          fullPath: '/my-observations',
+          isAuthenticated: true,
+          role: 'contributor',
+          needsConsent: true,
+        }),
+      ).toEqual({ action: 'allow' })
+
+      expect(
+        evaluateRouteAccess({
+          path: '/profile',
+          fullPath: '/profile',
+          isAuthenticated: true,
+          role: 'contributor',
+          needsConsent: true,
+        }),
+      ).toEqual({ action: 'allow' })
+
+      expect(
+        evaluateRouteAccess({
+          path: '/review',
+          fullPath: '/review',
+          isAuthenticated: true,
+          role: 'reviewer',
+          needsConsent: true,
+        }),
+      ).toEqual({ action: 'allow' })
+    })
+
+    it('fails closed to consent onboarding when a session token exists but /v1/me failed to load', () => {
+      expect(
+        evaluateRouteAccess({
+          path: '/submit',
+          fullPath: '/submit',
+          isAuthenticated: false,
+          role: null,
+          hasSessionToken: true,
+        }),
+      ).toEqual({
+        action: 'redirect',
+        to: '/onboarding/consent?redirect=%2Fsubmit',
+      })
+
+      expect(
+        evaluateRouteAccess({
+          path: '/onboarding/consent',
+          fullPath: '/onboarding/consent?redirect=%2Fsubmit',
+          isAuthenticated: false,
+          role: null,
+          hasSessionToken: true,
+        }),
+      ).toEqual({ action: 'allow' })
+    })
   })
 
   describe('non-production auth feature gates', () => {
@@ -157,25 +229,32 @@ describe('authGuard seam', () => {
     })
   })
 
-  describe('needsContributorConsent', () => {
+  describe('needsContributorConsent and post-sign-in routing', () => {
     const baseUser: UserProfile = {
       displayName: 'Elena Santos',
       role: 'contributor',
       attributionPreference: 'display_name',
-      consentPolicyVersion: '1.0',
-      consentRecordedAt: '2026-11-10T08:00:00Z',
+      consentRequired: false,
+      consentNoticeVersion: '1.0',
+      consentGivenAt: '2026-11-10T08:00:00Z',
+      licenseAcceptedAt: '2026-11-10T08:00:00Z',
     }
 
-    it('returns false when unauthenticated or when policy version matches', () => {
-      expect(needsContributorConsent(null, '1.0')).toBe(false)
-      expect(needsContributorConsent(baseUser, '1.0')).toBe(false)
+    it('trusts server-decided consentRequired on the profile', () => {
+      expect(needsContributorConsent(null)).toBe(false)
+      expect(needsContributorConsent(baseUser)).toBe(false)
+      expect(needsContributorConsent({ ...baseUser, consentRequired: true })).toBe(true)
     })
 
-    it('returns true when signed in without consent or with an older policy version', () => {
-      expect(
-        needsContributorConsent({ ...baseUser, consentPolicyVersion: null }, '1.0'),
-      ).toBe(true)
-      expect(needsContributorConsent(baseUser, '1.1')).toBe(true)
+    it('routes signed-in users who need consent to /onboarding/consent with safe return URL', () => {
+      expect(resolvePostSignInPath(baseUser, '/submit')).toBe('/submit')
+      expect(resolvePostSignInPath({ ...baseUser, consentRequired: true }, '/submit')).toBe(
+        '/onboarding/consent?redirect=%2Fsubmit',
+      )
+      expect(resolvePostSignInPath({ ...baseUser, consentRequired: true }, '/')).toBe(
+        '/onboarding/consent',
+      )
+      expect(buildConsentOnboardingUrl('/onboarding/consent')).toBe('/onboarding/consent')
     })
   })
 
@@ -188,6 +267,8 @@ describe('authGuard seam', () => {
       const isHydrated = ref(false)
       const isAuthenticated = ref(false)
       const role = ref(null)
+      const needsConsent = ref(false)
+      const accessToken = ref<string | null>(null)
 
       Object.assign(globalThis, {
         defineNuxtRouteMiddleware: (fn: unknown) => fn,
@@ -196,6 +277,8 @@ describe('authGuard seam', () => {
           isHydrated,
           isAuthenticated,
           role,
+          needsConsent,
+          accessToken,
           hydrateSession,
         }),
       })

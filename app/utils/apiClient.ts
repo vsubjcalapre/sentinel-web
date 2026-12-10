@@ -40,6 +40,8 @@ export interface CreateApiClientOptions {
   getAccessToken?: () => string | null | undefined
   fetchImpl?: typeof fetch
   mockTransport?: ApiTransport
+  /** Observes every ApiClientError before it is thrown (e.g. CONSENT_REQUIRED redirects). */
+  onError?: (error: ApiClientError) => void
 }
 
 export class ApiClientError extends Error {
@@ -145,6 +147,18 @@ export function createApiClient(options: CreateApiClientOptions = {}): ApiClient
   async function request<T>(
     path: string,
     reqOptions: ApiRequestOptions = {},
+  ): Promise<ApiEnvelope<T>> {
+    try {
+      return await performRequest<T>(path, reqOptions)
+    } catch (error) {
+      if (error instanceof ApiClientError) options.onError?.(error)
+      throw error
+    }
+  }
+
+  async function performRequest<T>(
+    path: string,
+    reqOptions: ApiRequestOptions,
   ): Promise<ApiEnvelope<T>> {
     const method: HttpMethod = reqOptions.method ?? 'GET'
     const normalizedPath = normalizePath(path)

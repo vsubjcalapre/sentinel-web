@@ -14,6 +14,18 @@ _Avoid_: Sentinel (internal project code name only)
 A signed-in user's explicit acceptance of the current Privacy Notice (RA 10173) and the CC BY-NC 4.0 license, required before submitting wildlife records.
 _Avoid_: Consent (unqualified), cookie consent
 
+**Privacy Notice**:
+The versioned RA 10173 statement of how BioMap Leyte processes personal data; a new material version requires every Contributor to give Contributor Consent again.
+_Avoid_: Privacy policy version, terms
+
+**Consent Re-prompt**:
+The requirement that a signed-in person whose Contributor Consent references an older Privacy Notice version accept the current version before resuming Contributor actions.
+_Avoid_: Re-consent popup, policy refresh
+
+**Attribution Preference**:
+A Contributor's explicit choice to be credited on approved Observations by their display name or as "Anonymous Contributor".
+_Avoid_: Privacy mode, public name toggle
+
 **Cookie Consent**:
 A visitor's recorded choice regarding non-essential browser storage categories on the web application.
 _Avoid_: Consent (unqualified), privacy consent
@@ -29,7 +41,7 @@ A signed-in person who has given Contributor Consent and submits, tracks, edits,
 _Avoid_: Reporter, uploader, user
 
 **Reviewer**:
-A vetted researcher or faculty member who claims other Contributors' observations, verifies taxonomy and location sensitivity, and approves, rejects, or requests changes.
+A vetted researcher or faculty member (who need not hold Contributor Consent to review) who claims other Contributors' observations, verifies taxonomy and location sensitivity, and approves, rejects, or requests changes.
 _Avoid_: Moderator, validator
 
 **Administrator**:

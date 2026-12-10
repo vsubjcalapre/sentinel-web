@@ -1,17 +1,20 @@
 import type {
   ApiEnvelope,
+  ApiUserProfile,
   ContributorObservation,
   CreateObservationRequest,
   HealthData,
   OperationCode,
+  PrivacyNotice,
   PublicObservationDetail,
+  RecordConsentRequest,
   ReportSummary,
   ReviewQueueItem,
   TaxonSummary,
   UploadSignedUrlRequest,
   UploadSignedUrlResponse,
-  UserProfile,
 } from '~/types/api'
+import { COMPLIANCE_META } from '~/data/compliance'
 import type { ApiTransport, MockTransportResponse, ResolvedApiRequest } from '~/utils/apiClient'
 import { ALLOWED_PHOTO_MIME_TYPES, MAX_PHOTO_SIZE_BYTES } from '~/utils/observationSubmission'
 
@@ -173,31 +176,101 @@ export const MOCK_REPORT: ReportSummary = {
   byMonth: [{ month: '2026-11', count: 18 }],
 }
 
-const MOCK_PROFILES_BY_TOKEN: Record<string, UserProfile> = {
+/**
+ * Stored mock profile mirrors sentinel-api's `profile` row: consent is tracked by
+ * notice UUID, and `consentRequired` is derived per request against the current notice.
+ */
+interface MockStoredProfile {
+  displayName: string
+  role: ApiUserProfile['role']
+  publicAttributionEnabled: boolean
+  consentNoticeUuid: string | null
+  consentGivenAt: string | null
+  licenseAcceptedAt: string | null
+}
+
+const INITIAL_NOTICE: PrivacyNotice = {
+  uuid: 'notice-0001',
+  version: COMPLIANCE_META.policyVersion,
+  effectiveDate: '2026-11-01',
+}
+
+const mockNoticeHistory = new Map<string, PrivacyNotice>([[INITIAL_NOTICE.uuid, INITIAL_NOTICE]])
+let mockCurrentNotice: PrivacyNotice = INITIAL_NOTICE
+
+const MOCK_PROFILES_BY_TOKEN: Record<string, MockStoredProfile> = {
   'mock-contributor': {
     displayName: 'Elena Santos',
     role: 'contributor',
-    attributionPreference: 'display_name',
-    consentPolicyVersion: '1.0',
-    consentRecordedAt: '2026-11-10T08:00:00Z',
+    publicAttributionEnabled: true,
+    consentNoticeUuid: INITIAL_NOTICE.uuid,
+    consentGivenAt: '2026-11-10T08:00:00Z',
+    licenseAcceptedAt: '2026-11-10T08:00:00Z',
   },
   'mock-reviewer': {
     displayName: 'Dr. Marco Reyes',
     role: 'reviewer',
-    attributionPreference: 'display_name',
-    consentPolicyVersion: '1.0',
-    consentRecordedAt: '2026-11-05T08:00:00Z',
+    publicAttributionEnabled: true,
+    consentNoticeUuid: INITIAL_NOTICE.uuid,
+    consentGivenAt: '2026-11-05T08:00:00Z',
+    licenseAcceptedAt: '2026-11-05T08:00:00Z',
   },
   'mock-administrator': {
     displayName: 'Lina Cruz',
     role: 'administrator',
-    attributionPreference: 'anonymous',
-    consentPolicyVersion: '1.0',
-    consentRecordedAt: '2026-11-01T08:00:00Z',
+    publicAttributionEnabled: false,
+    consentNoticeUuid: INITIAL_NOTICE.uuid,
+    consentGivenAt: '2026-11-01T08:00:00Z',
+    licenseAcceptedAt: '2026-11-01T08:00:00Z',
+  },
+  'mock-newcomer': {
+    displayName: 'Mike',
+    role: 'contributor',
+    publicAttributionEnabled: true,
+    consentNoticeUuid: null,
+    consentGivenAt: null,
+    licenseAcceptedAt: null,
   },
 }
 
-const mockProfilesBySubject = new Map<string, UserProfile>()
+const mockProfilesBySubject = new Map<string, MockStoredProfile>()
+
+/** Test/dev hook: publish a new Privacy Notice so every Contributor gets a Consent Re-prompt. */
+export function publishMockPrivacyNotice(version: string, effectiveDate = '2026-12-10'): PrivacyNotice {
+  const notice: PrivacyNotice = { uuid: `notice-${version}`, version, effectiveDate }
+  mockNoticeHistory.set(notice.uuid, notice)
+  mockCurrentNotice = notice
+  return notice
+}
+
+export function resetMockApiState(): void {
+  mockProfilesBySubject.clear()
+  mockNoticeHistory.clear()
+  mockNoticeHistory.set(INITIAL_NOTICE.uuid, INITIAL_NOTICE)
+  mockCurrentNotice = INITIAL_NOTICE
+}
+
+function hasCurrentConsent(profile: MockStoredProfile): boolean {
+  return (
+    profile.consentNoticeUuid === mockCurrentNotice.uuid &&
+    profile.consentGivenAt !== null &&
+    profile.licenseAcceptedAt !== null
+  )
+}
+
+function toWireProfile(profile: MockStoredProfile): ApiUserProfile {
+  return {
+    ...profile,
+    consentRequired: !hasCurrentConsent(profile),
+    consentNoticeVersion: profile.consentNoticeUuid
+      ? (mockNoticeHistory.get(profile.consentNoticeUuid)?.version ?? null)
+      : null,
+  }
+}
+
+function saveProfile(key: string, profile: MockStoredProfile) {
+  mockProfilesBySubject.set(key, profile)
+}
 
 function decodeJwtPayload(token: string): Record<string, unknown> | null {
   const parts = token.split('.')
@@ -218,7 +291,9 @@ function decodeJwtPayload(token: string): Record<string, unknown> | null {
   }
 }
 
-function resolveMockProfile(request: ResolvedApiRequest): { key: string; profile: UserProfile } | null {
+function resolveMockProfile(
+  request: ResolvedApiRequest,
+): { key: string; profile: MockStoredProfile } | null {
   const authHeader = request.headers.Authorization
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return null
@@ -252,12 +327,13 @@ function resolveMockProfile(request: ResolvedApiRequest): { key: string; profile
     (typeof metadata.name === 'string' && metadata.name.trim()) ||
     'Contributor'
 
-  const created: UserProfile = {
+  const created: MockStoredProfile = {
     displayName: candidateName,
     role: 'contributor',
-    attributionPreference: 'display_name',
-    consentPolicyVersion: null,
-    consentRecordedAt: null,
+    publicAttributionEnabled: true,
+    consentNoticeUuid: null,
+    consentGivenAt: null,
+    licenseAcceptedAt: null,
   }
   mockProfilesBySubject.set(subjectKey, created)
   return { key: subjectKey, profile: created }
@@ -265,14 +341,20 @@ function resolveMockProfile(request: ResolvedApiRequest): { key: string; profile
 
 function requireMockAuth(
   request: ResolvedApiRequest,
-  allowedRoles?: readonly UserProfile['role'][],
-): { key: string; profile: UserProfile } | { error: MockTransportResponse } {
+  allowedRoles?: readonly ApiUserProfile['role'][],
+  options: { requireConsent?: boolean } = {},
+): { key: string; profile: MockStoredProfile } | { error: MockTransportResponse } {
   const resolved = resolveMockProfile(request)
   if (!resolved) {
     return { error: envelope(401, null, 'AUTH_REQUIRED', 'Authentication is required.') }
   }
   if (allowedRoles && !allowedRoles.includes(resolved.profile.role)) {
     return { error: envelope(403, null, 'FORBIDDEN', 'This action is not allowed.') }
+  }
+  if (options.requireConsent && !hasCurrentConsent(resolved.profile)) {
+    return {
+      error: envelope(403, null, 'CONSENT_REQUIRED', 'Current Contributor Consent is required.'),
+    }
   }
   return resolved
 }
@@ -309,44 +391,68 @@ export const mockApiTransport: ApiTransport = (request) => {
     return envelope(200, found, 'OBSERVATION_LOADED', 'Observation loaded.')
   }
 
+  if (method === 'GET' && path === '/v1/privacy-notice/current') {
+    return envelope(200, mockCurrentNotice, 'PRIVACY_NOTICE_OK', 'Current Privacy Notice retrieved.')
+  }
+
   if (method === 'GET' && path === '/v1/me') {
     const auth = requireMockAuth(request)
     if ('error' in auth) return auth.error
-    return envelope(200, auth.profile, 'PROFILE_LOADED', 'Profile loaded.')
+    return envelope(200, toWireProfile(auth.profile), 'PROFILE_LOADED', 'Profile loaded.')
   }
 
   if (method === 'PATCH' && path === '/v1/me') {
     const auth = requireMockAuth(request)
     if ('error' in auth) return auth.error
-    const patch = (body && typeof body === 'object' ? body : {}) as Partial<UserProfile>
-    const updated: UserProfile = {
+    const patch = (body && typeof body === 'object' ? body : {}) as Partial<ApiUserProfile>
+    const updated: MockStoredProfile = {
       ...auth.profile,
       ...(patch.displayName ? { displayName: patch.displayName } : {}),
-      ...(patch.attributionPreference
-        ? { attributionPreference: patch.attributionPreference }
+      ...(typeof patch.publicAttributionEnabled === 'boolean'
+        ? { publicAttributionEnabled: patch.publicAttributionEnabled }
         : {}),
     }
-    if (auth.key.startsWith('jwt:')) {
-      mockProfilesBySubject.set(auth.key, updated)
-    }
-    return envelope(200, updated, 'PROFILE_UPDATED', 'Profile updated.')
+    saveProfile(auth.key, updated)
+    return envelope(200, toWireProfile(updated), 'PROFILE_UPDATED', 'Profile updated.')
   }
 
   if (method === 'POST' && path === '/v1/me/consent') {
     const auth = requireMockAuth(request)
     if ('error' in auth) return auth.error
-    const payload = (body && typeof body === 'object' ? body : {}) as Partial<UserProfile>
-    const updated: UserProfile = {
+    const payload = (body && typeof body === 'object' ? body : {}) as Partial<RecordConsentRequest>
+    const displayName = typeof payload.displayName === 'string' ? payload.displayName.trim() : ''
+    if (
+      !displayName ||
+      typeof payload.publicAttributionEnabled !== 'boolean' ||
+      payload.privacyNoticeAccepted !== true ||
+      payload.licenseAccepted !== true
+    ) {
+      return envelope(
+        400,
+        null,
+        'BAD_REQUEST',
+        'Display name, attribution choice, and both acceptances are required.',
+      )
+    }
+    if (payload.privacyNoticeUuid !== mockCurrentNotice.uuid) {
+      return envelope(
+        409,
+        null,
+        'CONFLICT',
+        'The Privacy Notice changed while you were reviewing it. Reload to see the current version.',
+      )
+    }
+    const now = new Date().toISOString()
+    const updated: MockStoredProfile = {
       ...auth.profile,
-      displayName: payload.displayName ?? auth.profile.displayName,
-      attributionPreference: payload.attributionPreference ?? auth.profile.attributionPreference,
-      consentPolicyVersion: payload.consentPolicyVersion ?? '1.0',
-      consentRecordedAt: new Date().toISOString(),
+      displayName,
+      publicAttributionEnabled: payload.publicAttributionEnabled,
+      consentNoticeUuid: mockCurrentNotice.uuid,
+      consentGivenAt: now,
+      licenseAcceptedAt: now,
     }
-    if (auth.key.startsWith('jwt:')) {
-      mockProfilesBySubject.set(auth.key, updated)
-    }
-    return envelope(200, updated, 'CONSENT_RECORDED', 'Contributor Consent recorded.')
+    saveProfile(auth.key, updated)
+    return envelope(200, toWireProfile(updated), 'CONSENT_RECORDED', 'Contributor Consent recorded.')
   }
 
   if (method === 'GET' && path === '/v1/me/observations') {
@@ -361,7 +467,7 @@ export const mockApiTransport: ApiTransport = (request) => {
   }
 
   if (method === 'POST' && path === '/v1/uploads') {
-    const auth = requireMockAuth(request)
+    const auth = requireMockAuth(request, undefined, { requireConsent: true })
     if ('error' in auth) return auth.error
     const payload = (body && typeof body === 'object' ? body : {}) as Partial<UploadSignedUrlRequest>
     if (
@@ -390,7 +496,7 @@ export const mockApiTransport: ApiTransport = (request) => {
   }
 
   if (method === 'POST' && path === '/v1/observations') {
-    const auth = requireMockAuth(request)
+    const auth = requireMockAuth(request, undefined, { requireConsent: true })
     if ('error' in auth) return auth.error
     const draft = (body && typeof body === 'object' ? body : {}) as Partial<
       CreateObservationRequest & ContributorObservation
@@ -422,7 +528,7 @@ export const mockApiTransport: ApiTransport = (request) => {
   }
 
   if (method === 'POST' && /^\/v1\/observations\/[^/]+\/withdraw$/.test(path)) {
-    const auth = requireMockAuth(request)
+    const auth = requireMockAuth(request, undefined, { requireConsent: true })
     if ('error' in auth) return auth.error
     return envelope(200, { status: 'withdrawn' }, 'OBSERVATION_WITHDRAWN', 'Observation withdrawn.')
   }

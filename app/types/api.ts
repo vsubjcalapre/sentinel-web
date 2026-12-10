@@ -2,6 +2,8 @@ export type KnownOperationCode =
   | 'AUTH_NOT_CONFIGURED'
   | 'AUTH_REQUIRED'
   | 'BAD_REQUEST'
+  | 'CONSENT_RECORDED'
+  | 'CONSENT_REQUIRED'
   | 'CORS_ORIGIN_DENIED'
   | 'CORS_PREFLIGHT_OK'
   | 'DATABASE_UNAVAILABLE'
@@ -11,6 +13,7 @@ export type KnownOperationCode =
   | 'METHOD_NOT_ALLOWED'
   | 'NOT_FOUND'
   | 'PAYLOAD_TOO_LARGE'
+  | 'PRIVACY_NOTICE_OK'
   | 'RATE_LIMITED'
   | 'SERVICE_UNAVAILABLE'
 
@@ -152,12 +155,48 @@ export interface ReportSummary {
   byMonth: Array<{ month: string; count: ThresholdedCount }>
 }
 
+/**
+ * Web domain view of the signed-in person. `consentRequired` is decided by
+ * sentinel-api against the current `privacy_notice` row (ADR 0004); the web
+ * never compares notice versions itself.
+ */
 export interface UserProfile {
   displayName: string
   role: UserRole
   attributionPreference: AttributionPreference
-  consentPolicyVersion: string | null
-  consentRecordedAt: string | null
+  consentRequired: boolean
+  /** Version label of the Privacy Notice the person last accepted, for re-prompt copy. */
+  consentNoticeVersion: string | null
+  consentGivenAt: string | null
+  licenseAcceptedAt: string | null
+}
+
+/** Wire shape of `GET /v1/me` and `POST /v1/me/consent` (sentinel-api camelCase). */
+export interface ApiUserProfile {
+  displayName: string
+  role: UserRole
+  publicAttributionEnabled: boolean
+  consentRequired: boolean
+  consentNoticeUuid: string | null
+  consentNoticeVersion: string | null
+  consentGivenAt: string | null
+  licenseAcceptedAt: string | null
+}
+
+/** `GET /v1/privacy-notice/current`. */
+export interface PrivacyNotice {
+  uuid: string
+  version: string
+  effectiveDate: string
+}
+
+/** Wire body of `POST /v1/me/consent`. */
+export interface RecordConsentRequest {
+  privacyNoticeUuid: string
+  displayName: string
+  publicAttributionEnabled: boolean
+  privacyNoticeAccepted: true
+  licenseAccepted: true
 }
 
 export interface HealthData {

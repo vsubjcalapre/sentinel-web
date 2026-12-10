@@ -599,6 +599,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fontsource/finger-paint@npm:^5.3.1":
+  version: 5.3.1
+  resolution: "@fontsource/finger-paint@npm:5.3.1"
+  checksum: 10c0/be29598e17523f90e6264b7d0790b0ff250099b6869e6fb011a2bb700f2a563d189d8f6f421f786fb54dac3610806e6177abc7082787832d4448d478a6f577f7
+  languageName: node
+  linkType: hard
+
 "@fontsource/newsreader@npm:^5.3.0":
   version: 5.3.0
   resolution: "@fontsource/newsreader@npm:5.3.0"
@@ -5296,6 +5303,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "sentinel-web@workspace:."
   dependencies:
+    "@fontsource/finger-paint": "npm:^5.3.1"
     "@fontsource/newsreader": "npm:^5.3.0"
     "@supabase/supabase-js": "npm:^2.120.0"
     "@types/leaflet": "npm:^1.9.23"

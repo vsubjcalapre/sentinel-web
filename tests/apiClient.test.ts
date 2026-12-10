@@ -4,13 +4,13 @@ import { ApiClientError, createApiClient } from '~/utils/apiClient'
 import { mockApiTransport } from '~/utils/mockApi'
 import { useApiClient } from '~/composables/useApiClient'
 import type {
+  ApiUserProfile,
   ContributorObservation,
   HealthData,
   PublicObservation,
   PublicObservationDetail,
   ReportSummary,
   ReviewQueueItem,
-  UserProfile,
 } from '~/types/api'
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -228,14 +228,14 @@ describe('createApiClient (mock fixture mode)', () => {
 
     // Contributor cannot access review queue or reports, but can submit & update profile
     token = 'mock-contributor'
-    const contributor = await client.get<UserProfile>('/v1/me')
+    const contributor = await client.get<ApiUserProfile>('/v1/me')
     expect(contributor.data.role).toBe('contributor')
-    const updatedProfile = await client.patch<UserProfile>('/v1/me', {
+    const updatedProfile = await client.patch<ApiUserProfile>('/v1/me', {
       displayName: 'Elena S.',
-      attributionPreference: 'anonymous',
+      publicAttributionEnabled: false,
     })
     expect(updatedProfile.data.displayName).toBe('Elena S.')
-    expect(updatedProfile.data.attributionPreference).toBe('anonymous')
+    expect(updatedProfile.data.publicAttributionEnabled).toBe(false)
 
     const created = await client.post<ContributorObservation>('/v1/observations', {
       claimedName: 'Philippine Tarsier',

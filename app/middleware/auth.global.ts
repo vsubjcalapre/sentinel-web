@@ -26,6 +26,8 @@ export default defineNuxtRouteMiddleware(async (to) => {
     fullPath: to.fullPath,
     isAuthenticated: auth.isAuthenticated.value,
     role: auth.role.value,
+    needsConsent: auth.needsConsent.value,
+    hasSessionToken: Boolean(auth.accessToken.value),
     metaRequiredRoles: metaRoles,
   })
 
