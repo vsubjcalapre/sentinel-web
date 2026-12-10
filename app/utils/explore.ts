@@ -1,4 +1,5 @@
 import type { PublicLocation, PublicObservation, TaxonCategory } from '~/types/api'
+import { LEYTE_BOUNDS } from '~/utils/observationSubmission'
 
 export interface ExploreFilters {
   category: TaxonCategory | ''
@@ -26,6 +27,13 @@ export const EXPLORE_DEFAULT_CENTER = {
 } as const
 
 export const EXPLORE_DEFAULT_ZOOM = 10
+
+export const EXPLORE_MIN_ZOOM = 9
+
+export const EXPLORE_LEYTE_MAX_BOUNDS: LatLngBoundsTuple = [
+  [LEYTE_BOUNDS.minLat, LEYTE_BOUNDS.minLng],
+  [LEYTE_BOUNDS.maxLat, LEYTE_BOUNDS.maxLng],
+]
 
 export const EXPLORE_PAGE_SIZE = 100
 

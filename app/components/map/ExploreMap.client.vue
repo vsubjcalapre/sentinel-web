@@ -7,6 +7,8 @@ import type { PublicObservation } from '~/types/api'
 import {
   EXPLORE_DEFAULT_CENTER,
   EXPLORE_DEFAULT_ZOOM,
+  EXPLORE_LEYTE_MAX_BOUNDS,
+  EXPLORE_MIN_ZOOM,
   getSensitiveGridBounds,
   isSensitiveObservation,
   type ViewportBounds,
@@ -210,6 +212,9 @@ onMounted(() => {
   mapInstance = L.map(mapContainer.value, {
     center: [EXPLORE_DEFAULT_CENTER.latitude, EXPLORE_DEFAULT_CENTER.longitude],
     zoom: EXPLORE_DEFAULT_ZOOM,
+    minZoom: EXPLORE_MIN_ZOOM,
+    maxBounds: EXPLORE_LEYTE_MAX_BOUNDS,
+    maxBoundsViscosity: 1.0,
     scrollWheelZoom: true,
     zoomControl: false,
   })

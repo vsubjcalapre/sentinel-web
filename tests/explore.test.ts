@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 import type { PublicObservation } from '~/types/api'
 import {
   EXPLORE_CATEGORY_CHIPS,
+  EXPLORE_DEFAULT_CENTER,
+  EXPLORE_DEFAULT_ZOOM,
+  EXPLORE_LEYTE_MAX_BOUNDS,
+  EXPLORE_MIN_ZOOM,
   EXPLORE_PAGE_SIZE,
   SENSITIVE_GRID_STEP_DEG,
   buildExploreApiQuery,
@@ -197,5 +201,19 @@ describe('Sensitive Record ~5 km grid bounds & viewport filtering', () => {
       east: 124.82,
     }
     expect(isObservationInViewport(sensitiveObs, edgeViewport)).toBe(true)
+  })
+
+  it('constrains the Explore map to Leyte bounds and prevents zooming out past Leyte', () => {
+    const [[south, west], [north, east]] = EXPLORE_LEYTE_MAX_BOUNDS
+    expect(south).toBe(9.8)
+    expect(west).toBe(124.2)
+    expect(north).toBe(11.6)
+    expect(east).toBe(125.4)
+    expect(EXPLORE_MIN_ZOOM).toBeGreaterThanOrEqual(9)
+    expect(EXPLORE_DEFAULT_ZOOM).toBeGreaterThanOrEqual(EXPLORE_MIN_ZOOM)
+    expect(EXPLORE_DEFAULT_CENTER.latitude).toBeGreaterThanOrEqual(south)
+    expect(EXPLORE_DEFAULT_CENTER.latitude).toBeLessThanOrEqual(north)
+    expect(EXPLORE_DEFAULT_CENTER.longitude).toBeGreaterThanOrEqual(west)
+    expect(EXPLORE_DEFAULT_CENTER.longitude).toBeLessThanOrEqual(east)
   })
 })
