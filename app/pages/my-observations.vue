@@ -396,25 +396,26 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="bm-myobs-page" data-testid="my-observations-page">
-    <header class="bm-myobs-header">
-      <div>
-        <h1 class="bm-myobs-header__title">My Observations</h1>
-        <p class="bm-myobs-header__subtitle">
-          Everything you’ve sent from the web and the Android app. Select one to see its status.
-        </p>
-      </div>
-      <div class="bm-myobs-header__actions">
-        <UiButton
-          to="/submit"
-          variant="primary"
-          size="sm"
-          class="bm-myobs-header__mobile-cta"
-        >
-          New observation
-        </UiButton>
-      </div>
-    </header>
+  <section class="bm-myobs-page" data-testid="my-observations-page">
+    <div class="bm-container bm-myobs-wrap">
+      <header class="bm-myobs-header">
+        <div class="bm-myobs-header__copy">
+          <h1 class="bm-myobs-header__title">My Observations</h1>
+          <p class="bm-myobs-header__subtitle">
+            Everything you’ve sent from the web and the Android app. Select one to see its status.
+          </p>
+        </div>
+        <div class="bm-myobs-header__actions">
+          <UiButton
+            to="/submit"
+            variant="primary"
+            size="sm"
+            class="bm-myobs-header__mobile-cta"
+          >
+            New observation
+          </UiButton>
+        </div>
+      </header>
 
     <UiCallout
       v-if="auth.needsConsent.value"
@@ -585,54 +586,56 @@ onBeforeUnmount(() => {
         />
 
         <template v-else>
-          <div class="bm-myobs-detail__head">
-            <div
-              class="bm-myobs-detail__thumb"
-              :class="getThumbToneClass(selectedObservation)"
-              aria-hidden="true"
-            >
-              <img
-                v-if="selectedObservation.thumbnailUrl || selectedObservation.photoUrls?.[0]"
-                :src="selectedObservation.thumbnailUrl || selectedObservation.photoUrls?.[0]"
-                :alt="getObservationTitle(selectedObservation)"
-                class="bm-myobs-thumb__img"
+          <div class="bm-myobs-detail__intro">
+            <div class="bm-myobs-detail__head">
+              <div
+                class="bm-myobs-detail__thumb"
+                :class="getThumbToneClass(selectedObservation)"
+                aria-hidden="true"
               >
-              <span
-                v-else
-                class="bm-myobs-detail__thumb-icon"
-                v-html="getWildlifeCategoryIconSvg(getObservationCategory(selectedObservation))"
-              />
-            </div>
+                <img
+                  v-if="selectedObservation.thumbnailUrl || selectedObservation.photoUrls?.[0]"
+                  :src="selectedObservation.thumbnailUrl || selectedObservation.photoUrls?.[0]"
+                  :alt="getObservationTitle(selectedObservation)"
+                  class="bm-myobs-thumb__img"
+                >
+                <span
+                  v-else
+                  class="bm-myobs-detail__thumb-icon"
+                  v-html="getWildlifeCategoryIconSvg(getObservationCategory(selectedObservation))"
+                />
+              </div>
 
-            <div class="bm-myobs-detail__title-block">
-              <span
-                :class="getStatusBadgeClass(selectedObservation.status)"
-                data-testid="detail-status-badge"
-              >
-                {{ selectedStatusMeta.label }}
-              </span>
-              <h2 class="bm-myobs-detail__title" data-testid="detail-title">
-                {{ getObservationTitle(selectedObservation) }}
-              </h2>
-              <p
-                v-if="selectedObservation.taxon?.scientificName"
-                class="bm-myobs-detail__scientific"
-              >
-                {{ selectedObservation.taxon.scientificName }}
-              </p>
-              <p class="bm-myobs-detail__meta">
-                <span>{{ getCategoryLabel(getObservationCategory(selectedObservation)) }}</span>
-                <span>Seen {{ formatObservationDate(selectedObservation.observedOn) }}</span>
-                <span v-if="getSourceLabel(selectedObservation.source)">
-                  {{ getSourceLabel(selectedObservation.source) }}
+              <div class="bm-myobs-detail__title-block">
+                <span
+                  :class="getStatusBadgeClass(selectedObservation.status)"
+                  data-testid="detail-status-badge"
+                >
+                  {{ selectedStatusMeta.label }}
                 </span>
-              </p>
+                <h2 class="bm-myobs-detail__title" data-testid="detail-title">
+                  {{ getObservationTitle(selectedObservation) }}
+                </h2>
+                <p
+                  v-if="selectedObservation.taxon?.scientificName"
+                  class="bm-myobs-detail__scientific"
+                >
+                  {{ selectedObservation.taxon.scientificName }}
+                </p>
+                <p class="bm-myobs-detail__meta">
+                  <span>{{ getCategoryLabel(getObservationCategory(selectedObservation)) }}</span>
+                  <span>Seen {{ formatObservationDate(selectedObservation.observedOn) }}</span>
+                  <span v-if="getSourceLabel(selectedObservation.source)">
+                    {{ getSourceLabel(selectedObservation.source) }}
+                  </span>
+                </p>
+              </div>
             </div>
-          </div>
 
-          <p class="bm-myobs-detail__explanation">
-            {{ selectedStatusMeta.explanation }}
-          </p>
+            <p class="bm-myobs-detail__explanation">
+              {{ selectedStatusMeta.explanation }}
+            </p>
+          </div>
 
           <!-- Reviewer's Reason (Needs Changes / Rejected) -->
           <div
@@ -797,45 +800,62 @@ onBeforeUnmount(() => {
       </section>
     </div>
 
-    <WithdrawConfirmModal
-      :open="isWithdrawModalOpen"
-      :observation-title="selectedObservation ? getObservationTitle(selectedObservation) : ''"
-      :is-submitting="isWithdrawing"
-      :error-message="withdrawError"
-      @close="closeWithdrawModal"
-      @confirm="confirmWithdraw"
-    />
-  </div>
+      <WithdrawConfirmModal
+        :open="isWithdrawModalOpen"
+        :observation-title="selectedObservation ? getObservationTitle(selectedObservation) : ''"
+        :is-submitting="isWithdrawing"
+        :error-message="withdrawError"
+        @close="closeWithdrawModal"
+        @confirm="confirmWithdraw"
+      />
+    </div>
+  </section>
 </template>
 
 <style scoped>
 .bm-myobs-page {
+  background-color: var(--bm-bg-canvas);
+  padding-block: var(--bm-space-6) var(--bm-space-12);
+}
+
+.bm-myobs-wrap {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: var(--bm-space-5);
 }
 
 .bm-myobs-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 1rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--bm-space-4);
+}
+
+.bm-myobs-header__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-1);
+  min-width: 0;
 }
 
 .bm-myobs-header__title {
   margin: 0;
-  font-size: clamp(1.55rem, 2.4vw, 1.85rem);
-  font-weight: 700;
+  font-family: var(--bm-font-display);
+  font-size: var(--bm-text-3xl);
+  font-weight: 500;
   letter-spacing: -0.02em;
+  line-height: var(--bm-leading-tight);
   color: var(--bm-ink-primary);
   overflow-wrap: break-word;
   min-width: 0;
 }
 
 .bm-myobs-header__subtitle {
-  margin: 0.35rem 0 0;
-  font-size: 0.94rem;
-  color: var(--bm-ink-muted);
+  margin: 0;
+  font-size: var(--bm-text-sm);
+  line-height: var(--bm-leading-normal);
+  color: var(--bm-ink-secondary);
   max-width: 64ch;
 }
 
@@ -848,32 +868,33 @@ onBeforeUnmount(() => {
 }
 
 .bm-myobs-banner__action {
-  margin-top: 0.7rem;
+  margin-top: var(--bm-space-3);
 }
 
 /* Status Filter Chips */
 .bm-myobs-filters {
   display: flex;
-  gap: 0.45rem;
+  gap: var(--bm-space-2);
   overflow-x: auto;
-  padding-bottom: 0.2rem;
+  padding-bottom: var(--bm-space-1);
   scrollbar-width: thin;
 }
 
 .bm-myobs-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.42rem 0.8rem;
-  border-radius: 999px;
+  gap: var(--bm-space-2);
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--bm-radius-pill);
   border: 1px solid var(--bm-border-subtle);
   background: var(--bm-bg-surface);
-  color: var(--bm-ink-muted);
-  font-size: 0.83rem;
-  font-weight: 600;
+  color: var(--bm-ink-secondary);
+  font-size: var(--bm-text-sm);
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition: background-color var(--bm-transition-fast), border-color var(--bm-transition-fast),
+    color var(--bm-transition-fast);
 }
 
 .bm-myobs-chip:hover {
@@ -890,6 +911,12 @@ onBeforeUnmount(() => {
   transform: translateY(1px);
 }
 
+.bm-myobs-chip:disabled,
+.bm-myobs-row:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .bm-myobs-chip--active {
   background: var(--bm-brand-primary);
   border-color: var(--bm-brand-primary);
@@ -898,23 +925,23 @@ onBeforeUnmount(() => {
 
 .bm-myobs-chip__count {
   font-variant-numeric: tabular-nums;
-  font-size: 0.76rem;
+  font-size: var(--bm-text-xs);
   opacity: 0.85;
 }
 
 /* Master-Detail Grid */
 .bm-myobs-grid {
   display: grid;
-  grid-template-columns: minmax(290px, 390px) minmax(0, 1fr);
-  gap: 1.25rem;
+  grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+  gap: var(--bm-space-6);
   align-items: start;
 }
 
 .bm-myobs-list-card {
-  padding: 0.85rem;
+  padding: var(--bm-space-4);
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--bm-space-3);
 }
 
 .bm-myobs-list {
@@ -923,7 +950,7 @@ onBeforeUnmount(() => {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: var(--bm-space-2);
 }
 
 .bm-myobs-row {
@@ -931,8 +958,8 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.65rem 0.7rem;
+  gap: var(--bm-space-3);
+  padding: var(--bm-space-3);
   border-radius: var(--bm-radius-md);
   border: 1.5px solid transparent;
   background: transparent;
@@ -1087,16 +1114,22 @@ onBeforeUnmount(() => {
 
 /* Detail Card */
 .bm-myobs-detail-card {
-  padding: 1.4rem;
+  padding: var(--bm-space-6);
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: var(--bm-space-5);
+}
+
+.bm-myobs-detail__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-3);
 }
 
 .bm-myobs-detail__head {
   display: flex;
   align-items: flex-start;
-  gap: 1rem;
+  gap: var(--bm-space-4);
 }
 
 .bm-myobs-detail__thumb {
@@ -1160,7 +1193,7 @@ onBeforeUnmount(() => {
 
 /* Reviewer's Reason */
 .bm-myobs-reason {
-  padding: 0.95rem 1.05rem;
+  padding: var(--bm-space-4);
   border-radius: var(--bm-radius-md);
   background: var(--bm-status-planned-soft);
   border: 1px solid var(--bm-border-subtle);
@@ -1174,7 +1207,7 @@ onBeforeUnmount(() => {
   font-size: 0.82rem;
   font-weight: 700;
   color: var(--bm-status-planned);
-  margin-bottom: 0.3rem;
+  margin-bottom: var(--bm-space-1);
 }
 
 .bm-myobs-reason--rejected .bm-myobs-reason__label {
@@ -1185,18 +1218,17 @@ onBeforeUnmount(() => {
   margin: 0;
   font-size: 0.92rem;
   color: var(--bm-ink-primary);
-  line-height: 1.5;
+  line-height: var(--bm-leading-normal);
 }
 
 /* Facts: Exact Location & Notes */
 .bm-myobs-facts {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  padding: 0.9rem 1rem;
-  border-radius: var(--bm-radius-md);
-  background: var(--bm-bg-canvas);
-  border: 1px solid var(--bm-border-subtle);
+  gap: var(--bm-space-4);
+  padding-block: var(--bm-space-4);
+  border-top: 1px solid var(--bm-border-subtle);
+  border-bottom: 1px solid var(--bm-border-subtle);
 }
 
 .bm-myobs-fact {
@@ -1336,8 +1368,9 @@ onBeforeUnmount(() => {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.7rem;
-  padding-top: 0.4rem;
+  gap: var(--bm-space-3);
+  padding-top: var(--bm-space-4);
+  border-top: 1px solid var(--bm-border-subtle);
 }
 
 .bm-myobs-actions__locked {
@@ -1403,7 +1436,7 @@ onBeforeUnmount(() => {
 
 @media (max-width: 560px) {
   .bm-myobs-detail-card {
-    padding: 1.1rem;
+    padding: var(--bm-space-4);
   }
 
   .bm-myobs-detail__head {
