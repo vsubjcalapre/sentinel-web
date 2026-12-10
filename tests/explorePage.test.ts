@@ -160,6 +160,14 @@ describe('ExplorePage (/explore)', () => {
 
     // Never leaks AI Analysis or contributor IDs
     expect(listText.toLowerCase()).not.toContain('ai-assisted')
+
+    // Map legend sits below the map with marker, privacy, cluster, and category keys
+    const legend = wrapper.get('[data-testid="explore-map-legend"]')
+    expect(legend.text()).toContain('Public location')
+    expect(legend.text()).toContain('Sensitive Record (~5 km grid)')
+    expect(legend.text()).toContain('Combined observations')
+    expect(legend.text()).toContain('Birds')
+    expect(legend.text()).toContain('Insects')
   })
 
   it('syncs Wildlife Category and date-range filters with URL query params and refetches', async () => {

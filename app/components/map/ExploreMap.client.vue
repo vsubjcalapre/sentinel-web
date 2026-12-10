@@ -310,32 +310,11 @@ onBeforeUnmount(() => {
       aria-label="Interactive Leyte wildlife observation map showing clustered public locations and ~5 km grids for Sensitive Records."
       data-testid="explore-map-canvas"
     />
-
-    <div class="bm-explore-map__legend" aria-label="Map legend" data-testid="explore-map-legend">
-      <span class="bm-explore-legend__item">
-        <span class="bm-explore-legend__pin" aria-hidden="true" />
-        <span>Public location</span>
-      </span>
-      <span class="bm-explore-legend__item">
-        <span class="bm-explore-legend__grid" aria-hidden="true" />
-        <span>Sensitive Record (~5 km grid)</span>
-      </span>
-      <span class="bm-explore-legend__item">
-        <span class="bm-explore-legend__cluster" aria-hidden="true">
-          <span class="bm-explore-legend__cluster-icon" v-html="EXPLORE_CLUSTER_ICON_SVG" />
-          <span class="bm-explore-legend__cluster-count">7</span>
-        </span>
-        <span>Combined observations</span>
-      </span>
-    </div>
   </div>
 </template>
 
 <style scoped>
 .bm-explore-map {
-  border: 1px solid var(--bm-border-subtle);
-  border-radius: var(--bm-radius-lg);
-  box-shadow: var(--bm-shadow-sm);
   height: 100%;
   min-height: 32rem;
   overflow: hidden;
@@ -349,97 +328,6 @@ onBeforeUnmount(() => {
   min-height: 32rem;
   width: 100%;
   z-index: 0;
-}
-
-.bm-explore-map__legend {
-  align-items: center;
-  background-color: rgba(253, 251, 247, 0.94);
-  backdrop-filter: blur(6px);
-  border: 1px solid var(--bm-border-subtle);
-  border-radius: var(--bm-radius-pill);
-  bottom: var(--bm-space-4);
-  box-shadow: var(--bm-shadow-pill);
-  color: var(--bm-ink-primary);
-  display: inline-flex;
-  flex-wrap: wrap;
-  font-size: var(--bm-text-xs);
-  gap: var(--bm-space-4);
-  left: var(--bm-space-4);
-  padding: var(--bm-space-2) var(--bm-space-4);
-  pointer-events: auto;
-  position: absolute;
-  z-index: 400;
-}
-
-.bm-explore-legend__item {
-  align-items: center;
-  display: inline-flex;
-  font-weight: 500;
-  gap: 0.4rem;
-}
-
-.bm-explore-legend__pin {
-  background-color: var(--bm-brand-primary);
-  border: 2px solid var(--bm-bg-surface);
-  border-radius: 50% 50% 50% 0;
-  box-shadow: 0 1px 2px rgba(44, 29, 19, 0.25);
-  display: inline-block;
-  height: 0.75rem;
-  transform: rotate(-45deg);
-  width: 0.75rem;
-}
-
-.bm-explore-legend__grid {
-  background-color: var(--bm-status-planned-soft);
-  border: 1.5px dashed var(--bm-status-planned);
-  border-radius: 3px;
-  display: inline-block;
-  height: 0.875rem;
-  width: 0.875rem;
-}
-
-.bm-explore-legend__cluster {
-  align-items: center;
-  background-color: var(--bm-brand-primary);
-  border: 1.5px solid var(--bm-bg-surface);
-  border-radius: var(--bm-radius-pill);
-  box-shadow: 0 1px 3px rgba(44, 29, 19, 0.28);
-  color: var(--bm-ink-inverse);
-  display: inline-flex;
-  height: 1.35rem;
-  justify-content: center;
-  position: relative;
-  width: 1.35rem;
-}
-
-.bm-explore-legend__cluster-icon {
-  display: inline-flex;
-  height: 0.85rem;
-  width: 0.85rem;
-}
-
-.bm-explore-legend__cluster-icon :deep(svg) {
-  display: block;
-  height: 100%;
-  width: 100%;
-}
-
-.bm-explore-legend__cluster-count {
-  align-items: center;
-  background-color: var(--bm-cta-gold);
-  border: 1.5px solid var(--bm-bg-surface);
-  border-radius: var(--bm-radius-pill);
-  color: var(--bm-ink-primary);
-  display: inline-flex;
-  font-size: 0.5625rem;
-  font-weight: 800;
-  height: 0.85rem;
-  justify-content: center;
-  min-width: 0.85rem;
-  padding: 0 0.15rem;
-  position: absolute;
-  right: -0.35rem;
-  top: -0.3rem;
 }
 
 :deep(.bm-explore-pin-wrapper),
@@ -629,14 +517,6 @@ onBeforeUnmount(() => {
   .bm-explore-map,
   .bm-explore-map__canvas {
     min-height: 24rem;
-  }
-
-  .bm-explore-map__legend {
-    bottom: var(--bm-space-3);
-    gap: var(--bm-space-3);
-    left: var(--bm-space-3);
-    max-width: calc(100% - 4.5rem);
-    padding: var(--bm-space-1) var(--bm-space-3);
   }
 }
 </style>
