@@ -650,6 +650,7 @@ onMounted(async () => {
   color: var(--bm-ink-primary);
   cursor: pointer;
   display: inline-flex;
+  flex-shrink: 0;
   font-family: var(--bm-font-sans);
   font-size: var(--bm-text-sm);
   font-weight: 500;
@@ -657,6 +658,7 @@ onMounted(async () => {
   padding: 0.45rem 0.95rem;
   transition: background-color var(--bm-transition-fast), border-color var(--bm-transition-fast),
     color var(--bm-transition-fast);
+  white-space: nowrap;
 }
 
 .bm-explore-chip__icon {
@@ -1262,6 +1264,32 @@ onMounted(async () => {
 
   .bm-explore-list-panel {
     max-height: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .bm-explore-filters {
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--bm-space-3);
+  }
+
+  .bm-explore-chips {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 0.15rem 0.1rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .bm-explore-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bm-explore-chip {
+    scroll-snap-align: start;
   }
 }
 </style>
