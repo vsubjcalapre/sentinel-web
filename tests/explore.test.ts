@@ -16,7 +16,7 @@ import {
   serializeExploreFiltersToQuery,
   validateExploreDateRange,
 } from '~/utils/explore'
-import { getWildlifeCategoryIconSvg } from '~/utils/wildlifeIcons'
+import { EXPLORE_CLUSTER_ICON_SVG, getWildlifeCategoryIconSvg } from '~/utils/wildlifeIcons'
 
 const standardObs: PublicObservation = {
   id: 'obs-standard-1',
@@ -229,5 +229,9 @@ describe('Sensitive Record ~5 km grid bounds & viewport filtering', () => {
       expect(svg).not.toContain('https://')
     }
     expect(new Set(svgs).size).toBe(categories.length)
+    expect(EXPLORE_CLUSTER_ICON_SVG).toContain('<svg')
+    expect(EXPLORE_CLUSTER_ICON_SVG).toContain('</svg>')
+    expect(EXPLORE_CLUSTER_ICON_SVG).not.toContain('http://')
+    expect(EXPLORE_CLUSTER_ICON_SVG).not.toContain('https://')
   })
 })

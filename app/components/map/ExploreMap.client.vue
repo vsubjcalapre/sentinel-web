@@ -13,7 +13,7 @@ import {
   isSensitiveObservation,
   type ViewportBounds,
 } from '~/utils/explore'
-import { getWildlifeCategoryIconSvg } from '~/utils/wildlifeIcons'
+import { EXPLORE_CLUSTER_ICON_SVG, getWildlifeCategoryIconSvg } from '~/utils/wildlifeIcons'
 
 const props = withDefaults(
   defineProps<{
@@ -76,9 +76,9 @@ function createClusterIcon(count: number): L.DivIcon {
   const sizeClass = count >= 10 ? ' bm-explore-cluster--lg' : ''
   return L.divIcon({
     className: 'bm-explore-cluster-wrapper',
-    html: `<span class="bm-explore-cluster${sizeClass}" aria-label="${count} approved observations"><span class="bm-explore-cluster__count">${count}</span></span>`,
-    iconSize: [36, 44],
-    iconAnchor: [18, 42],
+    html: `<span class="bm-explore-cluster${sizeClass}" aria-label="${count} combined approved observations"><span class="bm-explore-cluster__icon">${EXPLORE_CLUSTER_ICON_SVG}</span><span class="bm-explore-cluster__count">${count}</span></span>`,
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
   })
 }
 
@@ -321,8 +321,11 @@ onBeforeUnmount(() => {
         <span>Sensitive Record (~5 km grid)</span>
       </span>
       <span class="bm-explore-legend__item">
-        <span class="bm-explore-legend__cluster" aria-hidden="true">7</span>
-        <span>Cluster</span>
+        <span class="bm-explore-legend__cluster" aria-hidden="true">
+          <span class="bm-explore-legend__cluster-icon" v-html="EXPLORE_CLUSTER_ICON_SVG" />
+          <span class="bm-explore-legend__cluster-count">7</span>
+        </span>
+        <span>Combined observations</span>
       </span>
     </div>
   </div>
@@ -398,15 +401,45 @@ onBeforeUnmount(() => {
 .bm-explore-legend__cluster {
   align-items: center;
   background-color: var(--bm-brand-primary);
-  border: 2px solid var(--bm-bg-surface);
+  border: 1.5px solid var(--bm-bg-surface);
   border-radius: var(--bm-radius-pill);
+  box-shadow: 0 1px 3px rgba(44, 29, 19, 0.28);
   color: var(--bm-ink-inverse);
   display: inline-flex;
-  font-size: 0.65rem;
-  font-weight: 700;
-  height: 1.125rem;
+  height: 1.35rem;
   justify-content: center;
-  width: 1.125rem;
+  position: relative;
+  width: 1.35rem;
+}
+
+.bm-explore-legend__cluster-icon {
+  display: inline-flex;
+  height: 0.85rem;
+  width: 0.85rem;
+}
+
+.bm-explore-legend__cluster-icon :deep(svg) {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.bm-explore-legend__cluster-count {
+  align-items: center;
+  background-color: var(--bm-cta-gold);
+  border: 1.5px solid var(--bm-bg-surface);
+  border-radius: var(--bm-radius-pill);
+  color: var(--bm-ink-primary);
+  display: inline-flex;
+  font-size: 0.5625rem;
+  font-weight: 800;
+  height: 0.85rem;
+  justify-content: center;
+  min-width: 0.85rem;
+  padding: 0 0.15rem;
+  position: absolute;
+  right: -0.35rem;
+  top: -0.3rem;
 }
 
 :deep(.bm-explore-pin-wrapper),
@@ -521,27 +554,58 @@ onBeforeUnmount(() => {
   align-items: center;
   background-color: var(--bm-brand-primary);
   border: 2.5px solid var(--bm-bg-surface);
-  border-radius: 50% 50% 50% 0;
-  box-shadow: 0 4px 12px rgba(44, 29, 19, 0.36);
+  border-radius: var(--bm-radius-pill);
+  box-shadow: 0 4px 12px rgba(44, 29, 19, 0.36), 0 0 0 4px rgba(59, 38, 24, 0.14);
   color: var(--bm-ink-inverse);
   display: inline-flex;
-  font-family: var(--bm-font-sans);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  height: 2rem;
+  height: 2.35rem;
   justify-content: center;
-  transform: rotate(-45deg);
-  width: 2rem;
+  position: relative;
+  transition: transform var(--bm-transition-fast), box-shadow var(--bm-transition-fast);
+  width: 2.35rem;
+}
+
+:deep(.bm-explore-cluster:hover) {
+  box-shadow: 0 6px 16px rgba(44, 29, 19, 0.42), 0 0 0 5px rgba(212, 155, 56, 0.28);
+  transform: scale(1.06);
+}
+
+:deep(.bm-explore-cluster__icon) {
+  display: inline-flex;
+  height: 1.25rem;
+  width: 1.25rem;
+}
+
+:deep(.bm-explore-cluster__icon svg) {
+  display: block;
+  height: 100%;
+  width: 100%;
 }
 
 :deep(.bm-explore-cluster__count) {
-  display: inline-block;
-  transform: rotate(45deg);
+  align-items: center;
+  background-color: var(--bm-cta-gold);
+  border: 2px solid var(--bm-bg-surface);
+  border-radius: var(--bm-radius-pill);
+  box-shadow: 0 1px 4px rgba(44, 29, 19, 0.28);
+  color: var(--bm-ink-primary);
+  display: inline-flex;
+  font-family: var(--bm-font-sans);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  height: 1.3rem;
+  justify-content: center;
+  min-width: 1.3rem;
+  padding: 0 0.28rem;
+  position: absolute;
+  right: -0.45rem;
+  top: -0.35rem;
 }
 
 :deep(.bm-explore-cluster--lg) {
-  height: 2.25rem;
-  width: 2.25rem;
+  height: 2.6rem;
+  width: 2.6rem;
 }
 
 :deep(.leaflet-control-zoom) {

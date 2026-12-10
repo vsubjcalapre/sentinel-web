@@ -19,6 +19,13 @@ export const WILDLIFE_CATEGORY_ICON_SVG: Readonly<Record<TaxonCategory, string>>
   other: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`,
 } as const
 
+/**
+ * Self-hosted 24x24 SVG emblem for combined/clustered Observations on the Explore map.
+ * Depicts layered wildlife field pins so clusters read visually as grouped sightings
+ * alongside their numeric count badge.
+ */
+export const EXPLORE_CLUSTER_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18.5C6.2 15.6 4.5 13.1 4.5 10.5a4.5 4.5 0 0 1 9 0c0 2.6-1.7 5.1-4.5 8Z"/><circle cx="9" cy="10.5" r="1.5" fill="currentColor" stroke="none"/><path d="M15.8 6.4a4.2 4.2 0 0 1 3.7 4.2c0 2.3-1.4 4.5-3.8 7"/><path d="M15.2 10.5h.01"/></svg>`
+
 export function getWildlifeCategoryIconSvg(category: TaxonCategory): string {
   return WILDLIFE_CATEGORY_ICON_SVG[category] ?? WILDLIFE_CATEGORY_ICON_SVG.other
 }
