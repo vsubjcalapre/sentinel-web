@@ -450,20 +450,124 @@ export const MOCK_CONTRIBUTOR_OBSERVATIONS: readonly ContributorObservation[] = 
   },
 ] as const
 
-export const MOCK_REVIEW_QUEUE: readonly ReviewQueueItem[] = [
+interface MockStoredReviewQueueItem {
+  id: string
+  status: 'pending' | 'claimed'
+  contributorKey: string
+  contributorDisplayName: string
+  submittedAt: string
+  observedOn: string
+  taxon: TaxonSummary | null
+  claimedName: string | null
+  wildlifeCategory: ReviewQueueItem['wildlifeCategory']
+  thumbnailUrl: string | null
+  isSensitive: boolean
+  claimedByKey: string | null
+  claimedByDisplayName: string | null
+}
+
+const INITIAL_MOCK_REVIEW_QUEUE: readonly MockStoredReviewQueueItem[] = [
   {
     id: 'obs-review-001',
     status: 'pending',
+    contributorKey: 'mock-contributor',
     contributorDisplayName: 'Elena Santos',
     submittedAt: '2026-12-02T04:15:00Z',
     observedOn: '2026-12-01',
     taxon: MOCK_TAXA[1]!,
     claimedName: null,
+    wildlifeCategory: 'bird',
+    thumbnailUrl: null,
     isSensitive: true,
-    claimedByMe: false,
+    claimedByKey: null,
     claimedByDisplayName: null,
   },
+  {
+    id: 'obs-review-002',
+    status: 'pending',
+    contributorKey: 'contributor-jun',
+    contributorDisplayName: 'Jun P.',
+    submittedAt: '2026-12-03T06:40:00Z',
+    observedOn: '2026-12-03',
+    taxon: null,
+    claimedName: 'Unnamed frog',
+    wildlifeCategory: 'amphibian',
+    thumbnailUrl: null,
+    isSensitive: false,
+    claimedByKey: null,
+    claimedByDisplayName: null,
+  },
+  {
+    id: 'obs-review-003',
+    status: 'pending',
+    contributorKey: 'mock-reviewer',
+    contributorDisplayName: 'Dr. Marco Reyes',
+    submittedAt: '2026-12-04T01:20:00Z',
+    observedOn: '2026-12-03',
+    taxon: MOCK_TAXA[3]!,
+    claimedName: null,
+    wildlifeCategory: 'bird',
+    thumbnailUrl: null,
+    isSensitive: false,
+    claimedByKey: null,
+    claimedByDisplayName: null,
+  },
+  {
+    id: 'obs-review-004',
+    status: 'claimed',
+    contributorKey: 'contributor-jun',
+    contributorDisplayName: 'Jun P.',
+    submittedAt: '2026-11-28T09:10:00Z',
+    observedOn: '2026-11-27',
+    taxon: MOCK_TAXA[4]!,
+    claimedName: null,
+    wildlifeCategory: 'mammal',
+    thumbnailUrl: null,
+    isSensitive: false,
+    claimedByKey: 'mock-reviewer',
+    claimedByDisplayName: 'Dr. Marco Reyes',
+  },
+  {
+    id: 'obs-review-005',
+    status: 'claimed',
+    contributorKey: 'mock-contributor',
+    contributorDisplayName: 'Elena Santos',
+    submittedAt: '2026-11-29T14:30:00Z',
+    observedOn: '2026-11-28',
+    taxon: MOCK_TAXA[0]!,
+    claimedName: null,
+    wildlifeCategory: 'mammal',
+    thumbnailUrl: null,
+    isSensitive: true,
+    claimedByKey: 'mock-administrator',
+    claimedByDisplayName: 'Lina Cruz',
+  },
 ] as const
+
+function toWireReviewQueueItem(
+  item: MockStoredReviewQueueItem,
+  viewerKey: string,
+): ReviewQueueItem {
+  return {
+    id: item.id,
+    status: item.status,
+    contributorDisplayName: item.contributorDisplayName,
+    submittedAt: item.submittedAt,
+    observedOn: item.observedOn,
+    taxon: item.taxon ? { ...item.taxon } : null,
+    claimedName: item.claimedName,
+    wildlifeCategory: item.wildlifeCategory,
+    thumbnailUrl: item.thumbnailUrl,
+    isSensitive: item.isSensitive,
+    isOwnObservation: item.contributorKey === viewerKey,
+    claimedByMe: item.status === 'claimed' && item.claimedByKey === viewerKey,
+    claimedByDisplayName: item.status === 'claimed' ? item.claimedByDisplayName : null,
+  }
+}
+
+export const MOCK_REVIEW_QUEUE: readonly ReviewQueueItem[] = INITIAL_MOCK_REVIEW_QUEUE.map((item) =>
+  toWireReviewQueueItem(item, 'mock-reviewer'),
+)
 
 export const MOCK_REPORT: ReportSummary = {
   dateFrom: '2026-11-01',
@@ -569,6 +673,17 @@ let mockContributorObservations: ContributorObservation[] = MOCK_CONTRIBUTOR_OBS
   cloneContributorObservation,
 )
 
+function cloneStoredReviewItem(item: MockStoredReviewQueueItem): MockStoredReviewQueueItem {
+  return {
+    ...item,
+    taxon: item.taxon ? { ...item.taxon } : null,
+  }
+}
+
+let mockReviewQueue: MockStoredReviewQueueItem[] = INITIAL_MOCK_REVIEW_QUEUE.map(
+  cloneStoredReviewItem,
+)
+
 /** Test/dev hook: publish a new Privacy Notice so every Contributor gets a Consent Re-prompt. */
 export function publishMockPrivacyNotice(version: string, effectiveDate = '2026-12-10'): PrivacyNotice {
   const notice: PrivacyNotice = { uuid: `notice-${version}`, version, effectiveDate }
@@ -583,6 +698,7 @@ export function resetMockApiState(): void {
   mockNoticeHistory.set(INITIAL_NOTICE.uuid, INITIAL_NOTICE)
   mockCurrentNotice = INITIAL_NOTICE
   mockContributorObservations = MOCK_CONTRIBUTOR_OBSERVATIONS.map(cloneContributorObservation)
+  mockReviewQueue = INITIAL_MOCK_REVIEW_QUEUE.map(cloneStoredReviewItem)
 }
 
 function hasCurrentConsent(profile: MockStoredProfile): boolean {
@@ -1041,19 +1157,83 @@ export const mockApiTransport: ApiTransport = (request) => {
   if (method === 'GET' && path === '/v1/review/observations') {
     const auth = requireMockAuth(request, ['reviewer', 'administrator'])
     if ('error' in auth) return auth.error
-    return envelope(200, [...MOCK_REVIEW_QUEUE], 'REVIEW_QUEUE_LISTED', 'Review queue loaded.')
+    const items = mockReviewQueue.map((item) => toWireReviewQueueItem(item, auth.key))
+    return envelope(200, items, 'REVIEW_QUEUE_LISTED', 'Review Queue retrieved.')
   }
 
-  if (method === 'POST' && /^\/v1\/observations\/[^/]+\/claim$/.test(path)) {
+  const claimMatch = method === 'POST' ? path.match(/^\/v1\/observations\/([^/]+)\/claim$/) : null
+  if (claimMatch) {
     const auth = requireMockAuth(request, ['reviewer', 'administrator'])
     if ('error' in auth) return auth.error
-    return envelope(200, { status: 'claimed' }, 'OBSERVATION_CLAIMED', 'Observation claimed.')
+    const id = decodeURIComponent(claimMatch[1]!)
+    const index = mockReviewQueue.findIndex((item) => item.id === id)
+    if (index === -1) {
+      return envelope(404, null, 'NOT_FOUND', 'The requested resource was not found.')
+    }
+    const existing = mockReviewQueue[index]!
+    if (existing.contributorKey === auth.key) {
+      return envelope(
+        403,
+        null,
+        'SELF_CLAIM_NOT_ALLOWED',
+        'Reviewers cannot claim their own Observation.',
+      )
+    }
+    if (existing.status === 'claimed') {
+      return envelope(
+        409,
+        null,
+        'ALREADY_CLAIMED',
+        'This Observation is already claimed by another Reviewer.',
+      )
+    }
+    const updated: MockStoredReviewQueueItem = {
+      ...existing,
+      status: 'claimed',
+      claimedByKey: auth.key,
+      claimedByDisplayName: auth.profile.displayName,
+    }
+    mockReviewQueue[index] = updated
+    return envelope(
+      200,
+      toWireReviewQueueItem(updated, auth.key),
+      'OBSERVATION_CLAIMED',
+      'Observation claimed for review.',
+    )
   }
 
-  if (method === 'POST' && /^\/v1\/observations\/[^/]+\/unclaim$/.test(path)) {
+  const unclaimMatch =
+    method === 'POST' ? path.match(/^\/v1\/observations\/([^/]+)\/unclaim$/) : null
+  if (unclaimMatch) {
     const auth = requireMockAuth(request, ['administrator'])
     if ('error' in auth) return auth.error
-    return envelope(200, { status: 'pending' }, 'OBSERVATION_UNCLAIMED', 'Observation unclaimed.')
+    const id = decodeURIComponent(unclaimMatch[1]!)
+    const index = mockReviewQueue.findIndex((item) => item.id === id)
+    if (index === -1) {
+      return envelope(404, null, 'NOT_FOUND', 'The requested resource was not found.')
+    }
+    const existing = mockReviewQueue[index]!
+    if (existing.status !== 'claimed') {
+      return envelope(
+        409,
+        null,
+        'INVALID_STATUS_TRANSITION',
+        'This action is not allowed for the Observation\'s current status.',
+      )
+    }
+    const updated: MockStoredReviewQueueItem = {
+      ...existing,
+      status: 'pending',
+      claimedByKey: null,
+      claimedByDisplayName: null,
+    }
+    mockReviewQueue[index] = updated
+    return envelope(
+      200,
+      toWireReviewQueueItem(updated, auth.key),
+      'OBSERVATION_UNCLAIMED',
+      'Observation claim released.',
+    )
   }
 
   if (method === 'POST' && /^\/v1\/observations\/[^/]+\/decision$/.test(path)) {
