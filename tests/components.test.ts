@@ -215,6 +215,24 @@ describe('shell, cookie consent UI, and data deletion page', () => {
     expect(wrapper.find('[data-testid="restricted-access-notice"]').exists()).toBe(true)
   })
 
+  it('HomePage renders the 3-step verification sequence and compact RA 10173 compliance strip', () => {
+    const wrapper = mount(HomePage, {
+      global: { stubs: { NuxtLink: NuxtLinkStub } },
+    })
+
+    const steps = wrapper.find('[data-testid="verification-steps"]')
+    expect(steps.exists()).toBe(true)
+    expect(steps.text()).toContain('01')
+    expect(steps.text()).toContain('02')
+    expect(steps.text()).toContain('03')
+    expect(steps.text()).toContain('Sensitive Record')
+
+    const strip = wrapper.find('[data-testid="compliance-strip"]')
+    expect(strip.exists()).toBe(true)
+    const stripHrefs = strip.findAll('a').map((a) => a.attributes('href'))
+    expect(stripHrefs).toEqual(['/privacy', '/terms', '/cookies', '/data-deletion'])
+  })
+
   it('SiteFooter renders compliance links, copyright, and opens Manage Cookies modal', async () => {
     const wrapper = mount(SiteFooter, {
       global: { stubs: { NuxtLink: NuxtLinkStub } },

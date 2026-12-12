@@ -466,26 +466,31 @@ export const MOCK_REVIEW_QUEUE: readonly ReviewQueueItem[] = [
 ] as const
 
 export const MOCK_REPORT: ReportSummary = {
-  dateFrom: '2026-11-01',
-  dateTo: '2026-11-30',
-  totalContributors: 12,
+  dateFrom: '2026-09-01',
+  dateTo: '2026-12-06',
+  totalContributors: 38,
   byStatus: {
+    approved: 71,
     pending: '<5',
-    claimed: '<5',
-    needs_changes: '<5',
-    approved: 14,
-    rejected: '<5',
+    claimed: 14,
+    needs_changes: 9,
+    rejected: 6,
     withdrawn: '<5',
   },
   byCategory: {
-    bird: 9,
-    mammal: '<5',
-    reptile: 5,
-    amphibian: '<5',
-    insect: '<5',
+    bird: 48,
+    insect: 27,
+    mammal: 19,
+    reptile: 16,
+    amphibian: 11,
     other: '<5',
   },
-  byMonth: [{ month: '2026-11', count: 18 }],
+  byMonth: [
+    { month: '2026-09', count: 17 },
+    { month: '2026-10', count: 31 },
+    { month: '2026-11', count: 56 },
+    { month: '2026-12', count: '<5' },
+  ],
 }
 
 /**
@@ -1065,7 +1070,25 @@ export const mockApiTransport: ApiTransport = (request) => {
   if (method === 'GET' && path === '/v1/reports') {
     const auth = requireMockAuth(request, ['administrator'])
     if ('error' in auth) return auth.error
-    return envelope(200, MOCK_REPORT, 'REPORT_GENERATED', 'Report generated.')
+    const dateFrom = query.date_from || MOCK_REPORT.dateFrom
+    const dateTo = query.date_to || MOCK_REPORT.dateTo
+    if (dateFrom > dateTo) {
+      return envelope(400, null, 'BAD_REQUEST', 'date_from must not be after date_to.')
+    }
+    const startMonth = dateFrom.slice(0, 7)
+    const endMonth = dateTo.slice(0, 7)
+    const filteredMonths = MOCK_REPORT.byMonth.filter(
+      (entry) => entry.month >= startMonth && entry.month <= endMonth,
+    )
+    const report: ReportSummary = {
+      ...MOCK_REPORT,
+      dateFrom,
+      dateTo,
+      byStatus: { ...MOCK_REPORT.byStatus },
+      byCategory: { ...MOCK_REPORT.byCategory },
+      byMonth: filteredMonths.length > 0 ? filteredMonths.map((entry) => ({ ...entry })) : [],
+    }
+    return envelope(200, report, 'REPORT_GENERATED', 'Report generated.')
   }
 
   return envelope(404, null, 'NOT_FOUND', 'The requested resource was not found.')
