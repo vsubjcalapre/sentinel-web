@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { COMPLIANCE_LINKS, COMPLIANCE_META } from '~/data/compliance'
+import heroBgPoster from '~/assets/bg-poster.jpg'
+import heroBgVideo from '~/assets/bg.mp4'
+import { COMPLIANCE_LINKS } from '~/data/compliance'
 
 useHead({
   title: 'Wildlife Observation & Privacy Center',
@@ -10,6 +12,36 @@ const dismissedNotice = ref(false)
 const showRestrictedNotice = computed(
   () => !dismissedNotice.value && route.query?.notice === 'restricted',
 )
+
+const bgVideoRef = ref<HTMLVideoElement | null>(null)
+
+const VERIFICATION_STEPS = [
+  {
+    number: '01',
+    title: 'Submit from field or web',
+    description:
+      'Submit an Observation with photos, field notes, Exact Location, and an optional unverified AI Analysis hint.',
+  },
+  {
+    number: '02',
+    title: 'Reviewer checks taxonomy',
+    description:
+      'A vetted Reviewer claims the record, confirms its Taxon, and checks whether it is a Sensitive Record.',
+  },
+  {
+    number: '03',
+    title: 'Approved safely to Explore',
+    description:
+      'Approved Observations appear on the public map. Sensitive Records publish only a ~5 km grid centroid.',
+  },
+] as const
+
+onMounted(() => {
+  if (typeof window === 'undefined' || !window.matchMedia) return
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    bgVideoRef.value?.pause()
+  }
+})
 </script>
 
 <template>
@@ -33,6 +65,25 @@ const showRestrictedNotice = computed(
     </div>
 
     <section class="bm-hero-band" aria-labelledby="hero-heading">
+      <video
+        ref="bgVideoRef"
+        class="bm-hero-band__video"
+        :src="heroBgVideo"
+        :poster="heroBgPoster"
+        autoplay
+        muted
+        loop
+        playsinline
+        aria-hidden="true"
+        tabindex="-1"
+      />
+      <img
+        :src="heroBgPoster"
+        alt=""
+        aria-hidden="true"
+        class="bm-hero-band__poster"
+      />
+      <div class="bm-hero-band__scrim" aria-hidden="true" />
       <div class="bm-container bm-hero">
         <div class="bm-hero__copy">
           <h1 id="hero-heading" class="bm-hero__title">
@@ -40,9 +91,7 @@ const showRestrictedNotice = computed(
             <span class="bm-hero__title-break">Thoughtful data care.</span>
           </h1>
           <p class="bm-hero__lead">
-            Explore Reviewer-verified wildlife observations across Leyte on
-            {{ COMPLIANCE_META.appName }}, with location protection for Sensitive Records and clear
-            RA 10173 privacy disclosures.
+            Explore Reviewer-verified Leyte wildlife records with ~5 km Sensitive Record protection.
           </p>
           <div class="bm-hero__actions">
             <NuxtLink to="/explore" class="bm-btn bm-btn--primary bm-hero__cta">
@@ -53,85 +102,60 @@ const showRestrictedNotice = computed(
             </NuxtLink>
           </div>
         </div>
-
-        <div class="bm-hero__visual">
-          <div class="bm-emblem" aria-hidden="true">
-            <svg
-              class="bm-emblem__svg"
-              viewBox="0 0 360 360"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <circle cx="180" cy="180" r="174" fill="var(--bm-emblem-ring)" />
-              <circle
-                cx="180"
-                cy="180"
-                r="142"
-                stroke="var(--bm-emblem-ring-stroke)"
-                stroke-width="1.25"
-              />
-              <circle
-                cx="180"
-                cy="180"
-                r="108"
-                stroke="var(--bm-emblem-ring-stroke)"
-                stroke-width="1.25"
-              />
-              <path
-                d="M185 84C244 84 282 120 280 182C278 244 234 282 178 282C122 282 82 240 84 180C86 120 126 84 185 84Z"
-                fill="var(--bm-brand-primary)"
-              />
-              <path
-                d="M138 228C132 182 162 140 222 134C220 188 188 223 138 228Z"
-                fill="var(--bm-emblem-leaf)"
-              />
-              <path
-                d="M138 228C168 202 198 172 222 134C220 188 188 223 138 228Z"
-                fill="var(--bm-emblem-leaf-shade)"
-                fill-opacity="0.32"
-              />
-              <path
-                d="M126 244C144 214 170 188 202 168"
-                stroke="var(--bm-bg-surface)"
-                stroke-width="7.5"
-                stroke-linecap="round"
-              />
-            </svg>
-
-            <span class="bm-emblem__pill">{{ COMPLIANCE_META.operatorName }}</span>
-          </div>
-        </div>
       </div>
     </section>
 
-    <section class="bm-policies-band" aria-labelledby="policies-heading">
-      <div class="bm-container bm-policies">
-        <div class="bm-policies__head">
-          <div class="bm-policies__title-group">
-            <h2 id="policies-heading" class="bm-policies__title">Choose a policy</h2>
-          </div>
-
-          <p class="bm-policies__note">
-            These public pages are available without signing in. The legal information reflects the
-            current site and distinguishes it from service features that are specified but not yet
-            live.
+    <section
+      class="bm-process-band"
+      aria-labelledby="process-heading"
+      data-testid="verification-steps"
+    >
+      <div class="bm-container bm-process">
+        <div class="bm-process__head">
+          <h2 id="process-heading" class="bm-process__title">
+            How an Observation becomes Approved
+          </h2>
+          <p class="bm-process__lead">
+            Every Observation passes human review before reaching the public Leyte map.
           </p>
         </div>
 
-        <div class="bm-policy-grid">
+        <ol class="bm-process__list">
+          <li v-for="step in VERIFICATION_STEPS" :key="step.number" class="bm-step">
+            <span class="bm-step__num">{{ step.number }}</span>
+            <h3 class="bm-step__title">{{ step.title }}</h3>
+            <p class="bm-step__desc">{{ step.description }}</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section
+      class="bm-compliance-band"
+      aria-labelledby="policies-heading"
+      data-testid="compliance-strip"
+    >
+      <div class="bm-container bm-compliance">
+        <div class="bm-compliance__copy">
+          <h2 id="policies-heading" class="bm-compliance__title">
+            Public privacy and compliance notices
+          </h2>
+          <p class="bm-compliance__note">
+            Available without signing in. Covers RA 10173 data processing, CC BY-NC 4.0 licensing,
+            cookies, and erasure requests.
+          </p>
+        </div>
+
+        <nav class="bm-compliance__links" aria-label="Public compliance notices">
           <NuxtLink
             v-for="item in COMPLIANCE_LINKS"
             :key="item.to"
             :to="item.to"
-            class="bm-policy-card"
+            class="bm-compliance__link"
           >
-            <h3 class="bm-policy-card__title">{{ item.label }}</h3>
-            <p class="bm-policy-card__desc">{{ item.description }}</p>
-            <span class="bm-policy-card__cta">
-              <span>Read policy</span>
-            </span>
+            {{ item.label }}
           </NuxtLink>
-        </div>
+        </nav>
       </div>
     </section>
   </div>
@@ -194,7 +218,38 @@ const showRestrictedNotice = computed(
 
 .bm-hero-band {
   background-color: var(--bm-bg-canvas);
+  overflow: hidden;
   padding-block: clamp(3rem, 7vw, 5.75rem) clamp(3.5rem, 8vw, 6.25rem);
+  position: relative;
+}
+
+.bm-hero-band__video,
+.bm-hero-band__poster {
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+  z-index: 0;
+}
+
+.bm-hero-band__poster {
+  display: none;
+}
+
+.bm-hero-band__scrim {
+  background: linear-gradient(
+    90deg,
+    var(--bm-bg-canvas) 0%,
+    color-mix(in srgb, var(--bm-bg-canvas) 72%, transparent) 42%,
+    color-mix(in srgb, var(--bm-bg-canvas) 10%, transparent) 100%
+  );
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 0;
 }
 
 .bm-hero {
@@ -202,6 +257,18 @@ const showRestrictedNotice = computed(
   display: grid;
   gap: clamp(2.5rem, 5vw, 4.5rem);
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-hero-band__video {
+    display: none;
+  }
+
+  .bm-hero-band__poster {
+    display: block;
+  }
 }
 
 .bm-hero__copy {
@@ -244,134 +311,158 @@ const showRestrictedNotice = computed(
   padding: var(--bm-space-3) var(--bm-space-6);
 }
 
-.bm-hero__visual {
-  display: flex;
-  justify-content: center;
-}
-
-.bm-emblem {
-  aspect-ratio: 1;
-  max-width: 23rem;
-  position: relative;
-  width: 100%;
-}
-
-.bm-emblem__svg {
-  display: block;
-  height: 100%;
-  width: 100%;
-}
-
-.bm-emblem__pill {
+.bm-process-band {
   background-color: var(--bm-bg-surface);
-  border: 1px solid var(--bm-border-hairline);
-  border-radius: var(--bm-radius-pill);
-  bottom: 13%;
-  box-shadow: var(--bm-shadow-pill);
-  color: var(--bm-ink-primary);
-  font-family: var(--bm-font-sans);
-  font-size: var(--bm-text-sm);
-  font-weight: 600;
-  padding: var(--bm-space-2) var(--bm-space-4);
-  position: absolute;
-  right: 4%;
+  border-top: 1px solid var(--bm-border-hairline);
+  padding-block: clamp(3rem, 6vw, 4.75rem);
 }
 
-.bm-policies-band {
-  background-color: var(--bm-bg-surface);
-  padding-block: clamp(3.25rem, 6.5vw, 5.25rem) clamp(3.5rem, 7vw, 6rem);
-}
-
-.bm-policies {
+.bm-process {
   display: flex;
   flex-direction: column;
-  gap: clamp(2rem, 4vw, 3rem);
+  gap: var(--bm-space-8);
 }
 
-.bm-policies__head {
+.bm-process__head {
   align-items: end;
   display: grid;
-  gap: var(--bm-space-6) var(--bm-space-10);
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--bm-space-4) var(--bm-space-8);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
 }
 
-.bm-policies__title-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--bm-space-3);
-}
-
-.bm-policies__title {
+.bm-process__title {
+  color: var(--bm-ink-primary);
+  font-family: var(--bm-font-display);
   font-size: var(--bm-text-2xl);
   font-weight: 500;
   line-height: var(--bm-leading-tight);
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
-.bm-policies__note {
+.bm-process__lead {
+  color: var(--bm-ink-secondary);
+  font-size: var(--bm-text-base);
+  line-height: var(--bm-leading-normal);
+  max-width: 30rem;
+}
+
+.bm-process__list {
+  display: grid;
+  gap: var(--bm-space-6);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bm-step {
+  border-top: 1px solid var(--bm-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bm-space-2);
+  min-width: 0;
+  padding-top: var(--bm-space-5);
+}
+
+.bm-step__num {
+  color: var(--bm-cta-gold);
+  font-family: var(--bm-font-sans);
+  font-size: var(--bm-text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bm-step__title {
+  color: var(--bm-ink-primary);
+  font-family: var(--bm-font-display);
+  font-size: var(--bm-text-xl);
+  font-weight: 500;
+  line-height: var(--bm-leading-snug);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.bm-step__desc {
   color: var(--bm-ink-secondary);
   font-size: var(--bm-text-sm);
   line-height: var(--bm-leading-relaxed);
-  max-width: 34rem;
 }
 
-.bm-policy-grid {
-  display: grid;
-  gap: var(--bm-space-5);
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.bm-compliance-band {
+  background-color: var(--bm-bg-canvas);
+  border-top: 1px solid var(--bm-border-subtle);
+  padding-block: var(--bm-space-8);
 }
 
-.bm-policy-card {
-  background-color: var(--bm-bg-surface);
-  border: 1px solid var(--bm-border-subtle);
-  border-radius: var(--bm-radius-lg);
+.bm-compliance {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bm-space-5) var(--bm-space-8);
+  justify-content: space-between;
+}
+
+.bm-compliance__copy {
   display: flex;
   flex-direction: column;
-  gap: var(--bm-space-3);
-  min-height: 13.5rem;
-  padding: var(--bm-space-6);
-  text-decoration: none;
-  transition: border-color var(--bm-transition-fast), background-color var(--bm-transition-fast);
+  gap: var(--bm-space-1);
+  max-width: 34rem;
+  min-width: 0;
 }
 
-.bm-policy-card:hover {
-  background-color: var(--bm-bg-card-hover);
-  border-color: var(--bm-brand-border);
-}
-
-.bm-policy-card__title {
+.bm-compliance__title {
   color: var(--bm-ink-primary);
   font-family: var(--bm-font-display);
-  font-size: 1.25rem;
+  font-size: var(--bm-text-xl);
   font-weight: 500;
   line-height: var(--bm-leading-snug);
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
-.bm-policy-card__desc {
+.bm-compliance__note {
   color: var(--bm-ink-secondary);
   font-size: var(--bm-text-sm);
   line-height: var(--bm-leading-normal);
 }
 
-.bm-policy-card__cta {
+.bm-compliance__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bm-space-2);
+}
+
+.bm-compliance__link {
   align-items: center;
-  color: var(--bm-brand-primary);
+  background-color: var(--bm-bg-surface);
+  border: 1px solid var(--bm-border-subtle);
+  border-radius: var(--bm-radius-pill);
+  color: var(--bm-ink-primary);
   display: inline-flex;
   font-size: var(--bm-text-sm);
   font-weight: 600;
-  gap: var(--bm-space-2);
-  margin-top: auto;
-  padding-top: var(--bm-space-3);
+  min-height: 2.5rem;
+  padding: 0 var(--bm-space-4);
+  text-decoration: none;
+  transition: background-color var(--bm-transition-fast), border-color var(--bm-transition-fast);
+  white-space: nowrap;
 }
 
-@media (max-width: 1024px) {
-  .bm-policy-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.bm-compliance__link:hover {
+  background-color: var(--bm-bg-subtle);
+  border-color: var(--bm-border-strong);
+  color: var(--bm-ink-primary);
+}
+
+.bm-compliance__link:focus-visible {
+  outline: 2px solid var(--bm-focus-ring);
+  outline-offset: 2px;
 }
 
 @media (max-width: 900px) {
   .bm-hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--bm-space-10);
   }
 
@@ -379,30 +470,13 @@ const showRestrictedNotice = computed(
     max-width: 100%;
   }
 
-  .bm-emblem {
-    max-width: 17.5rem;
-  }
-
-  .bm-policies__head {
-    align-items: start;
-    grid-template-columns: 1fr;
-    gap: var(--bm-space-4);
+  .bm-process__head,
+  .bm-process__list {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 600px) {
-  .bm-policy-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .bm-policy-card {
-    min-height: auto;
-  }
-
-  .bm-emblem {
-    max-width: 15rem;
-  }
-
   .bm-hero__cta {
     width: 100%;
   }

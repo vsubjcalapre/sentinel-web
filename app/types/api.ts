@@ -26,6 +26,7 @@ export type KnownOperationCode =
   | 'PAYLOAD_TOO_LARGE'
   | 'PRIVACY_NOTICE_OK'
   | 'RATE_LIMITED'
+  | 'REPORT_GENERATED'
   | 'REVIEW_QUEUE_LISTED'
   | 'SELF_CLAIM_NOT_ALLOWED'
   | 'SERVICE_UNAVAILABLE'
@@ -207,9 +208,18 @@ export interface ReportSummary {
   dateFrom: string
   dateTo: string
   totalContributors: ThresholdedCount
+  /** Optional server-thresholded total; never inferred client-side from breakdown rows. */
+  totalObservations?: ThresholdedCount
   byStatus: Record<ObservationStatus, ThresholdedCount>
   byCategory: Record<TaxonCategory, ThresholdedCount>
   byMonth: Array<{ month: string; count: ThresholdedCount }>
+}
+
+/** Flat row shape returned by `report_observation_counts` via `sentinel-api`. */
+export interface ReportCountRow {
+  dimension: 'status' | 'category' | 'month' | 'total'
+  bucket: string
+  observationCount: string | number
 }
 
 /**

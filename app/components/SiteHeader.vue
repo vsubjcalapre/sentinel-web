@@ -7,6 +7,12 @@ const route = useRoute()
 const { role, isAuthenticated, signOut } = useAuthSession()
 const isMenuOpen = ref(false)
 const isSigningOut = ref(false)
+const isScrolled = ref(false)
+
+function updateScrollState() {
+  if (typeof window === 'undefined') return
+  isScrolled.value = window.scrollY > 12
+}
 
 const primaryLinks = computed(() => getPrimaryNavLinks(role.value))
 const accountLink = computed(() => getAccountNavLink(role.value))
@@ -37,16 +43,19 @@ const onKeydown = (event: KeyboardEvent) => {
 }
 
 onMounted(() => {
+  updateScrollState()
   window.addEventListener('keydown', onKeydown)
+  window.addEventListener('scroll', updateScrollState, { passive: true })
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('scroll', updateScrollState)
 })
 </script>
 
 <template>
-  <header class="bm-header">
+  <header class="bm-header" :class="{ 'bm-header--scrolled': isScrolled }">
     <div class="bm-container bm-header__inner">
       <NuxtLink to="/" class="bm-brand" aria-label="BioMap Leyte — Home">
         <UiOwlMascot :size="44" />
@@ -175,7 +184,25 @@ onBeforeUnmount(() => {
   border-bottom: 1px solid var(--bm-border-hairline);
   position: sticky;
   top: 0;
+  transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease,
+    backdrop-filter 220ms ease;
   z-index: var(--bm-z-header);
+}
+
+.bm-header--scrolled {
+  background-color: color-mix(in srgb, var(--bm-bg-surface) 74%, transparent);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  border-bottom-color: var(--bm-border-subtle);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--bm-bg-surface) 92%, transparent),
+    var(--bm-shadow-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-header {
+    transition: none;
+  }
 }
 
 .bm-header__inner {
