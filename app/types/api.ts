@@ -5,6 +5,7 @@ export type KnownOperationCode =
   | 'AUTH_NOT_CONFIGURED'
   | 'AUTH_REQUIRED'
   | 'BAD_REQUEST'
+  | 'CLAIM_REQUIRED'
   | 'CONFLICT'
   | 'CONSENT_RECORDED'
   | 'CONSENT_REQUIRED'
@@ -17,12 +18,16 @@ export type KnownOperationCode =
   | 'INVALID_STATUS_TRANSITION'
   | 'METHOD_NOT_ALLOWED'
   | 'NOT_FOUND'
+  | 'OBSERVATION_CLAIMED'
+  | 'OBSERVATION_UNCLAIMED'
   | 'OBSERVATION_UPDATED'
   | 'OBSERVATION_WITHDRAWN'
   | 'OBSERVATIONS_LISTED'
   | 'PAYLOAD_TOO_LARGE'
   | 'PRIVACY_NOTICE_OK'
   | 'RATE_LIMITED'
+  | 'REVIEW_QUEUE_LISTED'
+  | 'SELF_CLAIM_NOT_ALLOWED'
   | 'SERVICE_UNAVAILABLE'
 
 export type OperationCode = KnownOperationCode | (string & {})
@@ -174,14 +179,26 @@ export interface ContributorObservation {
 export interface ReviewQueueItem {
   id: string
   status: 'pending' | 'claimed'
+  /** Contributor display name only — never email, contributor ID, or per-person history. */
   contributorDisplayName: string
   submittedAt: string
   observedOn: string
   taxon: TaxonSummary | null
   claimedName: string | null
+  wildlifeCategory?: TaxonCategory
+  thumbnailUrl?: string | null
   isSensitive: boolean
+  /** True when the signed-in Reviewer/Administrator submitted this Observation (prevents self-claim). */
+  isOwnObservation?: boolean
   claimedByMe: boolean
   claimedByDisplayName: string | null
+}
+
+export interface ReviewClaimMutationResponse {
+  id?: string
+  status: 'pending' | 'claimed'
+  claimedByMe?: boolean
+  claimedByDisplayName?: string | null
 }
 
 export type ThresholdedCount = number | '<5'
