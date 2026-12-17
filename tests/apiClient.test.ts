@@ -265,10 +265,10 @@ describe('createApiClient (mock fixture mode)', () => {
     expect(contributor.data.role).toBe('contributor')
     const updatedProfile = await client.patch<ApiUserProfile>('/v1/me', {
       displayName: 'Elena S.',
-      publicAttributionEnabled: false,
+      attributionPreference: 'anonymous',
     })
     expect(updatedProfile.data.displayName).toBe('Elena S.')
-    expect(updatedProfile.data.publicAttributionEnabled).toBe(false)
+    expect(updatedProfile.data.attributionPreference).toBe('anonymous')
 
     const created = await client.post<ContributorObservation>('/v1/observations', {
       claimedName: 'Philippine Tarsier',

@@ -5,23 +5,24 @@ import type {
   RecordConsentRequest,
   UserProfile,
 } from '~/types/api'
+import { validateDisplayName } from '~/utils/profileSettings'
 
 export const CONSENT_ONBOARDING_PATH = '/onboarding/consent'
 
 export const ANONYMOUS_ATTRIBUTION_LABEL = 'Anonymous Contributor'
 
-export const DISPLAY_NAME_MAX_LENGTH = 80
+export const DISPLAY_NAME_MAX_LENGTH = 40
 
 /** Map the sentinel-api profile to the web domain (glossary: Attribution Preference). */
 export function toUserProfile(wire: ApiUserProfile): UserProfile {
   return {
     displayName: wire.displayName,
     role: wire.role,
-    attributionPreference: wire.publicAttributionEnabled ? 'display_name' : 'anonymous',
-    consentRequired: wire.consentRequired,
-    consentNoticeVersion: wire.consentNoticeVersion,
-    consentGivenAt: wire.consentGivenAt,
-    licenseAcceptedAt: wire.licenseAcceptedAt,
+    attributionPreference: wire.attributionPreference,
+    consentRequired: !wire.consentCurrent,
+    consentNoticeVersion: wire.consentPolicyVersion,
+    consentGivenAt: wire.consentRecordedAt,
+    licenseAcceptedAt: wire.consentRecordedAt,
   }
 }
 
@@ -66,11 +67,9 @@ export type ConsentFormErrors = Partial<Record<keyof ConsentFormInput, string>>
 
 export function validateConsentForm(input: ConsentFormInput): ConsentFormErrors {
   const errors: ConsentFormErrors = {}
-  const name = input.displayName.trim()
-  if (!name) {
-    errors.displayName = 'Enter a display name.'
-  } else if (name.length > DISPLAY_NAME_MAX_LENGTH) {
-    errors.displayName = `Keep your display name to ${DISPLAY_NAME_MAX_LENGTH} characters or fewer.`
+  const displayNameError = validateDisplayName(input.displayName)
+  if (displayNameError) {
+    errors.displayName = displayNameError
   }
   if (!input.attributionPreference) {
     errors.attributionPreference = 'Choose how approved observations credit you.'
