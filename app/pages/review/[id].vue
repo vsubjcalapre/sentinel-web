@@ -122,22 +122,11 @@ const claimHolderLabel = computed(() => {
 })
 
 const canClaim = computed(() =>
-  observation.value
-    ? canClaimObservation(
-        {
-          status: observation.value.status === 'claimed' ? 'claimed' : 'pending',
-          isOwn: observation.value.isOwn,
-        },
-        currentRole.value,
-      ) && observation.value.status === 'pending'
-    : false,
+  observation.value ? canClaimObservation(observation.value, currentRole.value) : false,
 )
 
 const canUnclaim = computed(() =>
-  observation.value
-    ? observation.value.status === 'claimed' &&
-      canUnclaimObservation({ status: 'claimed' }, currentRole.value)
-    : false,
+  observation.value ? canUnclaimObservation(observation.value, currentRole.value) : false,
 )
 
 const canToggleSensitive = computed(() =>
@@ -334,6 +323,20 @@ async function confirmUnclaim() {
         `${observationTitle.value} returned to Submitted in the Review Queue.`,
     }
   } catch (error) {
+    const consentRequired =
+      error instanceof ApiClientError && error.opCode === 'CONSENT_REQUIRED'
+    if (consentRequired) {
+      unclaimModalOpen.value = false
+      actionBanner.value = {
+        tone: 'warning',
+        title: 'Contributor Consent required',
+        message:
+          error.message ||
+          'Accept the current Privacy Notice and CC BY-NC 4.0 license before taking review actions.',
+        requiresConsent: true,
+      }
+      return
+    }
     const classified = classifyUnclaimError(error)
     if (classified.shouldRefreshQueue) {
       unclaimModalOpen.value = false

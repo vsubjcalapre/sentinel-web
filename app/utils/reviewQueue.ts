@@ -1,4 +1,4 @@
-import type { ReviewQueueItem, TaxonCategory, UserRole } from '~/types/api'
+import type { ObservationStatus, ReviewQueueItem, TaxonCategory, UserRole } from '~/types/api'
 import { ApiClientError } from '~/utils/apiClient'
 
 export type ReviewQueueBucket = 'waiting' | 'mine' | 'others'
@@ -26,7 +26,7 @@ export function getReviewQueueBucket(
 }
 
 export function canClaimObservation(
-  item: Pick<ReviewQueueItem, 'status' | 'isOwn'>,
+  item: { status: ObservationStatus; isOwn?: boolean },
   role: UserRole | null | undefined,
 ): boolean {
   if (!isReviewerOrAdmin(role)) return false
@@ -36,7 +36,7 @@ export function canClaimObservation(
 }
 
 export function canUnclaimObservation(
-  item: Pick<ReviewQueueItem, 'status'>,
+  item: { status: ObservationStatus },
   role: UserRole | null | undefined,
 ): boolean {
   if (role !== 'administrator') return false

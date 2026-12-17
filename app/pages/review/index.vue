@@ -132,7 +132,11 @@ async function syncStateToUrl() {
   const currentSensitive =
     typeof route.query.sensitive === 'string' ? route.query.sensitive : undefined
 
+  const hasTransientDecisionParams =
+    route.query.decision !== undefined || route.query.title !== undefined
+
   if (
+    !hasTransientDecisionParams &&
     currentId === nextQuery.id &&
     currentBucket === nextQuery.bucket &&
     currentSensitive === nextQuery.sensitive

@@ -55,10 +55,12 @@ function renderOverlay() {
     props.exactLocation.longitude,
   ]
 
-  if (props.isSensitive) {
-    const centroid = getDeterministicGridCentroid(props.exactLocation)
-    const bounds = getSensitiveGridBounds(centroid)
-    L.rectangle(bounds, {
+  const sensitiveBounds = props.isSensitive
+    ? getSensitiveGridBounds(getDeterministicGridCentroid(props.exactLocation))
+    : null
+
+  if (sensitiveBounds) {
+    L.rectangle(sensitiveBounds, {
       color: '#845410',
       weight: 2,
       dashArray: '6 4',
@@ -86,10 +88,8 @@ function renderOverlay() {
     title: props.title,
   }).addTo(overlayLayer)
 
-  if (props.isSensitive) {
-    const centroid = getDeterministicGridCentroid(props.exactLocation)
-    const bounds = getSensitiveGridBounds(centroid)
-    mapInstance.fitBounds(bounds, {
+  if (sensitiveBounds) {
+    mapInstance.fitBounds(sensitiveBounds, {
       padding: [28, 28],
       maxZoom: 12,
       animate: false,
