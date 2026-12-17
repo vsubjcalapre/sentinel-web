@@ -97,6 +97,20 @@ describe('sign-in and OAuth callback UI', () => {
     expect(mockNavigateTo).toHaveBeenCalledWith('/', { replace: true })
   })
 
+  it('renders New Contributor mock sign-in outside production and signs in as newcomer', async () => {
+    mockCanUseMockAuth.value = true
+
+    const wrapper = mount(SignInPage, {
+      global: { stubs: { NuxtLink: NuxtLinkStub } },
+    })
+
+    expect(wrapper.find('[data-testid="mock-auth-section"]').exists()).toBe(true)
+    await wrapper.get('[data-testid="mock-signin-newcomer"]').trigger('click')
+    await flushPromises()
+
+    expect(mockSignInAsMockRole).toHaveBeenCalledWith('newcomer')
+  })
+
   it('shows signed-in state and Sign out button when already authenticated', async () => {
     mockUser.value = {
       displayName: 'Elena Santos',
