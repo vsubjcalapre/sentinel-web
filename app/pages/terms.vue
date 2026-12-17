@@ -61,9 +61,9 @@ useHead({
     <section>
       <h2>4. Human Validation &amp; AI Assistance Disclaimer</h2>
       <p>
-        Every Observation is reviewed by a human <strong>Reviewer</strong> before publication. Once
-        the AI worker launches, Google <strong>Gemini 2.5 Flash</strong> may generate an unverified
-        species suggestion visible only to the submitting Contributor and Reviewers.
+        Every Observation is reviewed by a human <strong>Reviewer</strong> before publication.
+        Google <strong>Gemini 2.5 Flash</strong> may generate an unverified species suggestion
+        visible only to the submitting Contributor, Reviewers, and Administrators.
       </p>
       <ul>
         <li>

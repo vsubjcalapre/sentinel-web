@@ -76,10 +76,9 @@ const copyTemplate = async () => {
     <section>
       <h2>2. What Is Hard-Deleted vs. Anonymized &amp; Retained</h2>
       <p>
-        Our database erasure procedure (<code class="bm-code">erase_contributor</code> in
-        <code class="bm-code">v1.0.0.sql</code>) permanently removes your personal account and
-        unapproved submissions while preserving already-approved public wildlife records anonymously
-        under {{ COMPLIANCE_META.contentLicense }}:
+        Our database erasure procedure (<code class="bm-code">erase_contributor</code>) permanently
+        removes your personal account and unapproved submissions while preserving already-approved
+        public wildlife records anonymously under {{ COMPLIANCE_META.contentLicense }}:
       </p>
 
       <div class="bm-table-wrap">

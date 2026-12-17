@@ -23,7 +23,7 @@ describe('Profile wire contract & validation (Seam 1)', () => {
       displayName: 'Elena Santos',
       role: 'contributor',
       attributionPreference: 'display_name',
-      consentPolicyVersion: '1.0',
+      consentPolicyVersion: '1.1',
       consentCurrent: true,
     })
     expect(res.data.consentRecordedAt).toBeTruthy()
@@ -34,7 +34,7 @@ describe('Profile wire contract & validation (Seam 1)', () => {
       role: 'contributor',
       attributionPreference: 'display_name',
       consentRequired: false,
-      consentNoticeVersion: '1.0',
+      consentNoticeVersion: '1.1',
       consentGivenAt: res.data.consentRecordedAt,
       licenseAcceptedAt: res.data.consentRecordedAt,
     })

@@ -60,7 +60,7 @@ const { consent, openModal } = useCookieConsent()
                   class="bm-badge"
                   :class="item.status === 'active' ? 'bm-badge--active' : 'bm-badge--planned'"
                 >
-                  {{ item.status === 'active' ? 'Active now' : 'On launch' }}
+                  {{ item.status === 'active' ? 'Active now' : 'Planned' }}
                 </span>
               </td>
               <td>
@@ -82,9 +82,9 @@ const { consent, openModal } = useCookieConsent()
           and maintaining authenticated Supabase Auth (Google Sign-In PKCE) sessions securely.
         </li>
         <li>
-          <strong>Preferences (optional, off by default):</strong> Reserved for optional UI and map
-          display settings (such as remembered map filters) as interactive map features launch. No
-          optional preference keys are written today.
+          <strong>Preferences (optional, off by default):</strong> Reserved for future optional UI
+          and map display settings (such as remembered map filters). No optional preference keys are
+          written today.
         </li>
       </ul>
     </section>
@@ -92,12 +92,13 @@ const { consent, openModal } = useCookieConsent()
     <section>
       <h2>4. How Your Choice Is Stored</h2>
       <p>
-        Because the backend consent endpoint is not yet live, your Cookie Consent choice is stored
-        exclusively in your browser&rsquo;s <code class="bm-code">localStorage</code> under
-        <code class="bm-code">{{ COOKIE_CONSENT_STORAGE_KEY }}</code> through a single persistence
-        function. When the backend becomes available, that same function will be updated to record
-        consent in a dedicated <code class="bm-code">cookie_consent</code> table, and this policy
-        will be updated accordingly.
+        Because a server-side cookie consent endpoint is not yet active, your Cookie Consent choice
+        is stored exclusively in your browser&rsquo;s <code class="bm-code">localStorage</code>
+        under <code class="bm-code">{{ COOKIE_CONSENT_STORAGE_KEY }}</code> through a single
+        persistence function (with its own Cookie Consent version, updated only when browser storage
+        categories change). When a backend endpoint is added, that same function will be updated to
+        record consent in a dedicated <code class="bm-code">cookie_consent</code> table, and this
+        policy will be updated accordingly.
       </p>
     </section>
 

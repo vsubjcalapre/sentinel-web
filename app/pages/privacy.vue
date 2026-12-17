@@ -26,9 +26,8 @@ useHead({
         {{ COMPLIANCE_META.governingLaw }}. Items labeled
         <span class="bm-badge bm-badge--active">Active now</span> operate in the live web
         application today; items labeled
-        <span class="bm-badge bm-badge--planned">On launch</span> reflect our verified database
-        schema (<code class="bm-code">v1.0.0.sql</code>) and business logic and will activate as
-        observation submissions and backend endpoints go live.
+        <span class="bm-badge bm-badge--planned">Planned</span> reflect future capabilities not yet
+        active in this release.
       </p>
     </div>
 
@@ -51,7 +50,7 @@ useHead({
       <p>
         Every server-side dataset below is derived directly from the
         <code class="bm-code">sentinel-web</code> runtime, <code class="bm-code">sentinel-api</code>,
-        and the <code class="bm-code">v1.0.0.sql</code> database schema:
+        and our verified database schema:
       </p>
 
       <div class="bm-table-wrap">
@@ -72,7 +71,7 @@ useHead({
                   class="bm-badge"
                   :class="entry.status === 'active' ? 'bm-badge--active' : 'bm-badge--planned'"
                 >
-                  {{ entry.status === 'active' ? 'Active now' : 'On launch' }}
+                  {{ entry.status === 'active' ? 'Active now' : 'Planned' }}
                 </span>
               </td>
               <td>{{ entry.fieldsRecorded }}</td>
@@ -113,7 +112,7 @@ useHead({
                   class="bm-badge"
                   :class="item.status === 'active' ? 'bm-badge--active' : 'bm-badge--planned'"
                 >
-                  {{ item.status === 'active' ? 'Active now' : 'On launch' }}
+                  {{ item.status === 'active' ? 'Active now' : 'Planned' }}
                 </span>
               </td>
               <td>{{ item.purpose }}</td>
@@ -206,7 +205,7 @@ useHead({
                   class="bm-badge"
                   :class="tp.status === 'active' ? 'bm-badge--active' : 'bm-badge--planned'"
                 >
-                  {{ tp.status === 'active' ? 'Active now' : 'On launch' }}
+                  {{ tp.status === 'active' ? 'Active now' : 'Planned' }}
                 </span>
               </td>
               <td>{{ tp.role }}</td>

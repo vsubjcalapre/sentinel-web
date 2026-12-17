@@ -309,6 +309,7 @@ describe('shell, cookie consent UI, and data deletion page', () => {
     expect(wrapper.find('[data-testid="cookie-modal"]').exists()).toBe(true)
     expect(wrapper.text()).toContain('Strictly Necessary')
     expect(wrapper.text()).toContain('Always Active')
+    expect(wrapper.text()).not.toContain('once sign-in launches')
 
     const checkbox = wrapper.get('[data-testid="modal-preferences-toggle"]')
     await checkbox.setValue(true)
