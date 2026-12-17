@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import UiOwlMascot from '~/components/ui/OwlMascot.vue'
 import { COMPLIANCE_META } from '~/data/compliance'
-import type { UserRole } from '~/types/api'
+import type { MockAuthPersona } from '~/composables/useAuthSession'
 import { resolvePostSignInPath, sanitizeRedirectPath } from '~/utils/authGuard'
 
 useHead({
@@ -51,7 +51,7 @@ async function onPasswordSignIn() {
   })
 }
 
-async function onMockRoleSignIn(role: UserRole) {
+async function onMockRoleSignIn(role: MockAuthPersona) {
   await runSubmit(async () => {
     const ok = await auth.signInAsMockRole(role)
     if (ok) {
@@ -219,6 +219,15 @@ async function onSignOut() {
               Uses in-memory fixture tokens against the mock API transport.
             </p>
             <div class="bm-auth-mock-actions">
+              <button
+                type="button"
+                class="bm-btn bm-btn--secondary"
+                :disabled="isSubmitting"
+                data-testid="mock-signin-newcomer"
+                @click="onMockRoleSignIn('newcomer')"
+              >
+                New Contributor
+              </button>
               <button
                 type="button"
                 class="bm-btn bm-btn--secondary"

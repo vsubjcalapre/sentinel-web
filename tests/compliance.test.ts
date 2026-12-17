@@ -14,7 +14,7 @@ import {
 import { COOKIE_CONSENT_STORAGE_KEY, COOKIE_CONSENT_VERSION } from '~/utils/cookieConsent'
 
 describe('compliance inventory & disclosures', () => {
-  it('aligns metadata with BioMap Leyte and v1.0.1.sql seeded Privacy Notice', () => {
+  it('aligns metadata with BioMap Leyte and v1.0.3.sql seeded Privacy Notice', () => {
     expect(COMPLIANCE_META.appName).toBe('BioMap Leyte')
     expect(COMPLIANCE_META.operatorName).toBe('Makersphere')
     expect(COMPLIANCE_META.policyVersion).toBe('1.1')

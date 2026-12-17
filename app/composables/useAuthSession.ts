@@ -12,6 +12,8 @@ import { getSupabaseBrowserClient } from '~/utils/supabaseClient'
 export type AuthProviderKind = 'supabase' | 'mock' | null
 export type SignInMethod = 'google' | 'email' | null
 
+export type MockAuthPersona = UserRole | 'newcomer'
+
 export interface AuthSessionState {
   user: UserProfile | null
   accessToken: string | null
@@ -347,7 +349,7 @@ export function useAuthSession() {
     )
   }
 
-  async function signInAsMockRole(nextRole: UserRole): Promise<boolean> {
+  async function signInAsMockRole(nextRole: MockAuthPersona): Promise<boolean> {
     if (
       !isMockAuthEnabled({
         appEnv: config.public.appEnv,
