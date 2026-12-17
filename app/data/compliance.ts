@@ -60,9 +60,10 @@ export const COMPLIANCE_META: ComplianceMeta = {
   appUrl: 'https://biomap-leyte.vercel.app',
   contactEmail: 'privacy@makersphere.ph',
   dataProtectionContactLabel: 'Data Protection Contact (Makersphere)',
-  policyVersion: '1.0',
-  policyEffectiveDate: 'November 1, 2026',
-  policyChangeSummary: 'First published version of the BioMap Leyte Privacy Notice.',
+  policyVersion: '1.1',
+  policyEffectiveDate: 'December 17, 2026',
+  policyChangeSummary:
+    'Live wildlife Observation submissions, Gemini 2.5 Flash AI Analysis, and automated retention purges are now active.',
   governingLaw: 'Republic Act No. 10173 (Philippine Data Privacy Act of 2012)',
   contentLicense: 'Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)',
 }
@@ -101,8 +102,9 @@ export const BROWSER_STORAGE_INVENTORY: readonly BrowserStorageEntry[] = [
     category: 'Strictly Necessary',
     status: 'active',
     purpose:
-      'Stores your Cookie Consent record (policy version, Strictly Necessary flag, optional Preferences choice, and decision timestamp) so the one-time notice does not reappear on every visit.',
-    retention: 'Persists in your browser until you clear site storage or a new policy version requires re-confirmation.',
+      'Stores your Cookie Consent record (Cookie Consent version, Strictly Necessary flag, optional Preferences choice, and decision timestamp) so the one-time notice does not reappear on every visit.',
+    retention:
+      'Persists in your browser until you clear site storage or a new Cookie Consent version requires re-confirmation when storage categories change.',
   },
   {
     key: 'sb-<project-ref>-auth-token',
@@ -136,7 +138,8 @@ export const SERVER_RECORDED_DATA: readonly ServerDataEntry[] = [
     tableOrSource: 'auth.users & public.profile',
     fieldsRecorded:
       'Google account identity (in Supabase Auth only — email is never copied to public.profile), display_name (pre-filled from Google given name), role, public_attribution_enabled, and Contributor Consent timestamps (consent_notice_uuid, consent_given_at, license_accepted_at).',
-    purpose: 'Authenticating Contributors, Reviewers, and Administrators via Supabase Auth (active now) and enforcing informed Contributor Consent before any submission.',
+    purpose:
+      'Authenticating Contributors, Reviewers, and Administrators via Supabase Auth and enforcing informed Contributor Consent before any submission or review write action.',
     retention: 'Kept while the account is active; hard-deleted upon Erasure request.',
     status: 'active',
   },
@@ -147,7 +150,7 @@ export const SERVER_RECORDED_DATA: readonly ServerDataEntry[] = [
     purpose: 'Recording, validating, and publishing Leyte wildlife observations with location protection by default.',
     retention:
       'Approved Observations are kept indefinitely. Rejected and withdrawn Observations are hard-deleted automatically after 90 days.',
-    status: 'planned',
+    status: 'active',
   },
   {
     tableOrSource: 'public.observation_media & Private Storage Bucket',
@@ -156,28 +159,29 @@ export const SERVER_RECORDED_DATA: readonly ServerDataEntry[] = [
     purpose: 'Providing photographic evidence for Reviewer verification and public wildlife records without exposing device metadata.',
     retention:
       'Unattached uploads are hard-deleted after 24 hours. Media for rejected/withdrawn Observations are hard-deleted after 90 days. Approved media stay with approved Observations.',
-    status: 'planned',
+    status: 'active',
   },
   {
     tableOrSource: 'public.ai_analysis',
     fieldsRecorded: 'Provider (gemini), model (gemini-2.5-flash), structured_result, status, and error_message.',
-    purpose: 'Offering unverified, non-public species suggestions to the submitting Contributor and Reviewers.',
+    purpose:
+      'Offering unverified, non-public species suggestions to the submitting Contributor, Reviewers, and Administrators.',
     retention: 'Hard-deleted with rejected/withdrawn Observations after 90 days or on Erasure of unapproved Observations.',
-    status: 'planned',
+    status: 'active',
   },
   {
     tableOrSource: 'public.review_event',
     fieldsRecorded: 'Immutable review actions (claim, unclaim, approve, reject, request_changes, flag/unflag sensitive), optional reason, corrections, and Reviewer identifier.',
     purpose: 'Maintaining scientific validation accountability.',
     retention: 'Hard-deleted with rejected/withdrawn Observations after 90 days; Reviewer link set to NULL on Erasure.',
-    status: 'planned',
+    status: 'active',
   },
   {
     tableOrSource: 'public.audit_log',
     fieldsRecorded: 'Immutable actor, action, entity_type, entity_uuid, and created_at. Never stores Observation content.',
     purpose: 'Security auditing and administrative accountability.',
     retention: 'Automatically hard-deleted after 1 year; actor link set to NULL on Erasure.',
-    status: 'planned',
+    status: 'active',
   },
   {
     tableOrSource: 'public.cookie_consent (future)',
@@ -199,16 +203,20 @@ export const THIRD_PARTY_PROCESSORS: readonly ThirdPartyEntry[] = [
   {
     name: 'Supabase Inc.',
     role: 'Managed Auth (PKCE + Bearer JWTs), PostgreSQL (PostGIS + RLS), and Private Object Storage',
-    dataShared: 'OAuth session tokens and account identity now; account profiles, Contributor Consent records, wildlife Observations, stripped photos, and Audit Logs as API endpoints connect.',
+    dataShared:
+      'OAuth session tokens, account identity, account profiles, Contributor Consent records, wildlife Observations, EXIF-stripped photos, review history, and Audit Logs.',
     status: 'active',
-    notes: 'Client-side Supabase Auth is active for sign-in; database and private object storage tables activate as sentinel-api endpoints launch.',
+    notes:
+      'Hosts Supabase Auth, PostgreSQL with PostGIS and Row Level Security, and the private media bucket accessed through short-lived signed URLs.',
   },
   {
     name: 'Google LLC (Google Sign-In / OAuth)',
     role: 'Identity Provider for Contributor, Reviewer, and Administrator sign-in',
-    dataShared: 'OAuth authentication tokens, email address (kept in Supabase Auth only), and Google given name for initial display_name.',
+    dataShared:
+      'OAuth authentication tokens, email address (kept in Supabase Auth only), Google given name for initial display_name, and Google profile photo URL.',
     status: 'active',
-    notes: 'Public Visitors do not sign in and do not interact with Google Sign-In. Public registration is strictly Google-only.',
+    notes:
+      'Public Visitors do not sign in and do not interact with Google Sign-In. Public registration is strictly Google-only. Your Google profile photo URL is loaded only on your own /profile page and is never shown publicly.',
   },
   {
     name: 'OpenStreetMap Foundation (Tile Servers)',
@@ -223,7 +231,7 @@ export const THIRD_PARTY_PROCESSORS: readonly ThirdPartyEntry[] = [
     name: 'Google LLC (Gemini 2.5 Flash)',
     role: 'AI-Assisted Species Suggestion (decision support only)',
     dataShared: 'Observation photo and notes submitted by signed-in Contributors for unverified species suggestions.',
-    status: 'planned',
+    status: 'active',
     notes: 'AI output is never public, is always labeled "AI-assisted suggestion — not verified", and never decides approval.',
   },
 ] as const

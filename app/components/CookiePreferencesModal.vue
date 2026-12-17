@@ -68,8 +68,8 @@ const handleSave = async () => {
         BioMap Leyte does not run advertising, analytics, or cross-site tracking. Your choice is
         saved locally in your browser under
         <code class="bm-code">{{ COOKIE_CONSENT_STORAGE_KEY }}</code>
-        and will sync to a dedicated <code class="bm-code">cookie_consent</code> record once the
-        backend service launches.
+        and will sync to a dedicated <code class="bm-code">cookie_consent</code> record once a
+        server-side cookie consent endpoint is added.
       </p>
 
       <div class="bm-modal__categories">
@@ -78,8 +78,8 @@ const handleSave = async () => {
             <div>
               <h3 class="bm-category__name">Strictly Necessary</h3>
               <p class="bm-category__desc">
-                Required to remember your Cookie Consent choice and, once sign-in launches, to keep
-                authenticated Contributor, Reviewer, and Administrator sessions secure.
+                Required to remember your Cookie Consent choice and to keep authenticated
+                Contributor, Reviewer, and Administrator sessions secure.
               </p>
             </div>
             <span class="bm-badge bm-badge--active">Always Active</span>
@@ -91,8 +91,8 @@ const handleSave = async () => {
             <div>
               <h3 class="bm-category__name">Preferences</h3>
               <p class="bm-category__desc">
-                Optional non-essential UI and map display preferences (such as saved map filters) as
-                interactive features roll out. Currently no optional preference keys are written.
+                Optional non-essential UI and map display preferences (such as saved map filters)
+                reserved for future releases. Currently no optional preference keys are written.
               </p>
             </div>
             <label class="bm-toggle">

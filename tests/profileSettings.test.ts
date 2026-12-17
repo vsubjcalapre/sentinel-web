@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { COMPLIANCE_META } from '~/data/compliance'
 import type { ApiUserProfile } from '~/types/api'
 import { createApiClient } from '~/utils/apiClient'
 import { DISPLAY_NAME_MAX_LENGTH, toUserProfile } from '~/utils/contributorConsent'
@@ -23,7 +24,7 @@ describe('Profile wire contract & validation (Seam 1)', () => {
       displayName: 'Elena Santos',
       role: 'contributor',
       attributionPreference: 'display_name',
-      consentPolicyVersion: '1.0',
+      consentPolicyVersion: COMPLIANCE_META.policyVersion,
       consentCurrent: true,
     })
     expect(res.data.consentRecordedAt).toBeTruthy()
@@ -34,7 +35,7 @@ describe('Profile wire contract & validation (Seam 1)', () => {
       role: 'contributor',
       attributionPreference: 'display_name',
       consentRequired: false,
-      consentNoticeVersion: '1.0',
+      consentNoticeVersion: COMPLIANCE_META.policyVersion,
       consentGivenAt: res.data.consentRecordedAt,
       licenseAcceptedAt: res.data.consentRecordedAt,
     })

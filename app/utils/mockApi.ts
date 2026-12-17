@@ -1013,7 +1013,7 @@ interface MockStoredProfile {
 const INITIAL_NOTICE: PrivacyNotice = {
   uuid: 'notice-0001',
   version: COMPLIANCE_META.policyVersion,
-  effectiveDate: '2026-11-01',
+  effectiveDate: '2026-12-17',
 }
 
 const mockNoticeHistory = new Map<string, PrivacyNotice>([[INITIAL_NOTICE.uuid, INITIAL_NOTICE]])

@@ -1,4 +1,8 @@
 export const COOKIE_CONSENT_STORAGE_KEY = 'biomap_cookie_consent'
+/**
+ * Versioned independently from COMPLIANCE_META.policyVersion (see ADR 0005).
+ * Bump only when browser storage keys or Cookie Consent categories change.
+ */
 export const COOKIE_CONSENT_VERSION = '1.0'
 
 export interface CookieConsentDecision {

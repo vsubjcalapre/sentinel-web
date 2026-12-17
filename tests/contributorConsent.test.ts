@@ -121,11 +121,11 @@ describe('Contributor Consent domain & API contract', () => {
     expect(needsContributorConsent(before)).toBe(false)
     expect(isConsentReprompt(before)).toBe(false)
 
-    const nextNotice = publishMockPrivacyNotice('1.1', '2026-12-10')
+    const nextNotice = publishMockPrivacyNotice('1.2', '2027-01-15')
     const afterBump = toUserProfile((await client.get<ApiUserProfile>('/v1/me')).data)
     expect(needsContributorConsent(afterBump)).toBe(true)
     expect(isConsentReprompt(afterBump)).toBe(true)
-    expect(afterBump.consentNoticeVersion).toBe('1.0')
+    expect(afterBump.consentNoticeVersion).toBe('1.1')
 
     // Mutations now fail with 403 CONSENT_REQUIRED
     await expect(
@@ -156,7 +156,7 @@ describe('Contributor Consent domain & API contract', () => {
       ).data,
     )
     expect(accepted.consentRequired).toBe(false)
-    expect(accepted.consentNoticeVersion).toBe('1.1')
+    expect(accepted.consentNoticeVersion).toBe('1.2')
     expect(accepted.attributionPreference).toBe('anonymous')
     expect(accepted.licenseAcceptedAt).toBeTruthy()
   })

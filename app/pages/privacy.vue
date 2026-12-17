@@ -24,11 +24,10 @@ useHead({
         (<code class="bm-code">{{ COMPLIANCE_META.appUrl }}</code>), operated by
         <strong>{{ COMPLIANCE_META.operatorName }}</strong> under
         {{ COMPLIANCE_META.governingLaw }}. Items labeled
-        <span class="bm-badge bm-badge--active">Active now</span> operate in the live web
+        <DisclosureStatusBadge status="active" /> operate in the live web
         application today; items labeled
-        <span class="bm-badge bm-badge--planned">On launch</span> reflect our verified database
-        schema (<code class="bm-code">v1.0.0.sql</code>) and business logic and will activate as
-        observation submissions and backend endpoints go live.
+        <DisclosureStatusBadge status="planned" /> reflect future capabilities not yet
+        active in this release.
       </p>
     </div>
 
@@ -51,7 +50,7 @@ useHead({
       <p>
         Every server-side dataset below is derived directly from the
         <code class="bm-code">sentinel-web</code> runtime, <code class="bm-code">sentinel-api</code>,
-        and the <code class="bm-code">v1.0.0.sql</code> database schema:
+        and our verified database schema:
       </p>
 
       <div class="bm-table-wrap">
@@ -68,12 +67,7 @@ useHead({
             <tr v-for="entry in SERVER_RECORDED_DATA" :key="entry.tableOrSource">
               <td><code class="bm-code">{{ entry.tableOrSource }}</code></td>
               <td>
-                <span
-                  class="bm-badge"
-                  :class="entry.status === 'active' ? 'bm-badge--active' : 'bm-badge--planned'"
-                >
-                  {{ entry.status === 'active' ? 'Active now' : 'On launch' }}
-                </span>
+                <DisclosureStatusBadge :status="entry.status" />
               </td>
               <td>{{ entry.fieldsRecorded }}</td>
               <td>
@@ -109,12 +103,7 @@ useHead({
               <td><code class="bm-code">{{ item.key }}</code></td>
               <td>{{ item.mechanism }}</td>
               <td>
-                <span
-                  class="bm-badge"
-                  :class="item.status === 'active' ? 'bm-badge--active' : 'bm-badge--planned'"
-                >
-                  {{ item.status === 'active' ? 'Active now' : 'On launch' }}
-                </span>
+                <DisclosureStatusBadge :status="item.status" />
               </td>
               <td>{{ item.purpose }}</td>
             </tr>
@@ -202,12 +191,7 @@ useHead({
             <tr v-for="tp in THIRD_PARTY_PROCESSORS" :key="tp.name">
               <td><strong>{{ tp.name }}</strong></td>
               <td>
-                <span
-                  class="bm-badge"
-                  :class="tp.status === 'active' ? 'bm-badge--active' : 'bm-badge--planned'"
-                >
-                  {{ tp.status === 'active' ? 'Active now' : 'On launch' }}
-                </span>
+                <DisclosureStatusBadge :status="tp.status" />
               </td>
               <td>{{ tp.role }}</td>
               <td>
