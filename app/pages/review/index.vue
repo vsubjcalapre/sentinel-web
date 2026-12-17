@@ -24,6 +24,7 @@ import {
   type ReviewQueueBucket,
   type ReviewQueueBucketFilter,
 } from '~/utils/reviewQueue'
+import { getReviewDecisionBannerMessage, type ReviewDecisionAction } from '~/utils/reviewDetail'
 import { getWildlifeCategoryIconSvg } from '~/utils/wildlifeIcons'
 
 definePageMeta({
@@ -150,7 +151,7 @@ async function loadQueue(options: { preserveBanner?: boolean } = {}) {
   }
 
   try {
-    const response = await api.get<ReviewQueueItem[]>('/v1/review/observations')
+    const response = await api.get<ReviewQueueItem[]>('/v1/review/queue')
     queueItems.value = Array.isArray(response.data) ? response.data : []
 
     if (
@@ -203,12 +204,13 @@ function mergeClaimedItem(
   existing: ReviewQueueItem,
   payload: ReviewClaimMutationResponse | ReviewQueueItem | null | undefined,
 ): ReviewQueueItem {
-  if (payload && 'contributorDisplayName' in payload && typeof payload.id === 'string') {
+  if (payload && 'contributorName' in payload && typeof payload.id === 'string') {
     return payload
   }
   return {
     ...existing,
     status: 'claimed',
+    isClaimed: true,
     claimedByMe: payload?.claimedByMe ?? true,
     claimedByDisplayName:
       payload?.claimedByDisplayName ?? auth.user.value?.displayName ?? 'You',
@@ -219,12 +221,13 @@ function mergeUnclaimedItem(
   existing: ReviewQueueItem,
   payload: ReviewClaimMutationResponse | ReviewQueueItem | null | undefined,
 ): ReviewQueueItem {
-  if (payload && 'contributorDisplayName' in payload && typeof payload.id === 'string') {
+  if (payload && 'contributorName' in payload && typeof payload.id === 'string') {
     return payload
   }
   return {
     ...existing,
     status: 'pending',
+    isClaimed: false,
     claimedByMe: false,
     claimedByDisplayName: null,
   }
@@ -240,7 +243,7 @@ async function claimObservation(item: ReviewQueueItem) {
 
   try {
     const response = await api.post<ReviewClaimMutationResponse | ReviewQueueItem>(
-      `/v1/observations/${encodeURIComponent(item.id)}/claim`,
+      `/v1/review/observations/${encodeURIComponent(item.id)}/claim`,
     )
     const updated = mergeClaimedItem(item, response.data)
     queueItems.value = queueItems.value.map((entry) =>
@@ -262,7 +265,7 @@ async function claimObservation(item: ReviewQueueItem) {
     const classified = classifyClaimError(error)
     if (classified.markAsOwn) {
       queueItems.value = queueItems.value.map((entry) =>
-        entry.id === item.id ? { ...entry, isOwnObservation: true } : entry,
+        entry.id === item.id ? { ...entry, isOwn: true } : entry,
       )
     }
     actionBanner.value = {
@@ -300,7 +303,7 @@ async function confirmUnclaim() {
 
   try {
     const response = await api.post<ReviewClaimMutationResponse | ReviewQueueItem>(
-      `/v1/observations/${encodeURIComponent(target.id)}/unclaim`,
+      `/v1/review/observations/${encodeURIComponent(target.id)}/unclaim`,
     )
     const updated = mergeUnclaimedItem(target, response.data)
     queueItems.value = queueItems.value.map((entry) =>
@@ -337,8 +340,32 @@ async function confirmUnclaim() {
   }
 }
 
+function applyDecisionQueryBanner(): boolean {
+  const rawDecision = Array.isArray(route.query.decision)
+    ? route.query.decision[0]
+    : route.query.decision
+  if (
+    rawDecision !== 'approve' &&
+    rawDecision !== 'request_changes' &&
+    rawDecision !== 'reject'
+  ) {
+    return false
+  }
+  const rawTitle = Array.isArray(route.query.title) ? route.query.title[0] : route.query.title
+  const title = typeof rawTitle === 'string' && rawTitle.trim() ? rawTitle.trim() : 'Observation'
+  const copy = getReviewDecisionBannerMessage(rawDecision as ReviewDecisionAction, title)
+  actionBanner.value = {
+    tone: 'info',
+    title: copy.title,
+    message: copy.message,
+  }
+  void syncStateToUrl()
+  return true
+}
+
 onMounted(() => {
-  void loadQueue()
+  const hasDecisionBanner = applyDecisionQueryBanner()
+  void loadQueue({ preserveBanner: hasDecisionBanner })
 })
 </script>
 
@@ -490,7 +517,7 @@ onMounted(() => {
                 class="bm-review-row"
                 :class="{
                   'is-selected': selectedItem?.id === item.id,
-                  'is-own': item.isOwnObservation,
+                  'is-own': item.isOwn,
                 }"
                 :data-testid="`queue-item-${item.id}`"
               >
@@ -528,7 +555,7 @@ onMounted(() => {
                       <span>{{ getCategoryLabel(getReviewItemCategory(item)) }}</span>
                       <span>Submitted {{ formatSubmittedDate(item.submittedAt) }}</span>
                       <span data-testid="queue-item-contributor">
-                        by {{ item.contributorDisplayName }}
+                        by {{ item.contributorName }}
                       </span>
                     </span>
 
@@ -541,7 +568,7 @@ onMounted(() => {
                         Sensitive Record
                       </span>
                       <span
-                        v-if="item.isOwnObservation"
+                        v-if="item.isOwn"
                         class="bm-review-pill bm-review-pill--own"
                         data-testid="queue-item-own-badge"
                       >
@@ -635,7 +662,7 @@ onMounted(() => {
           <div class="bm-review-meta-item">
             <dt class="bm-review-meta-item__label">Contributor</dt>
             <dd class="bm-review-meta-item__value" data-testid="detail-contributor-name">
-              {{ selectedItem.contributorDisplayName }}
+              {{ selectedItem.contributorName }}
             </dd>
           </div>
 
@@ -680,7 +707,7 @@ onMounted(() => {
         </dl>
 
         <div class="bm-review-action-band" data-testid="detail-action-band">
-          <template v-if="selectedItem.status === 'pending' && selectedItem.isOwnObservation">
+          <template v-if="selectedItem.status === 'pending' && selectedItem.isOwn">
             <UiCallout
               tone="warning"
               title="Submitted by you"
@@ -699,14 +726,23 @@ onMounted(() => {
                 at the same time.
               </p>
             </div>
-            <UiButton
-              variant="bark"
-              :loading="isSelectedClaiming"
-              data-testid="detail-claim-btn"
-              @click="claimObservation(selectedItem)"
-            >
-              Claim observation
-            </UiButton>
+            <div class="bm-review-action-band__buttons">
+              <UiButton
+                variant="bark"
+                :loading="isSelectedClaiming"
+                data-testid="detail-claim-btn"
+                @click="claimObservation(selectedItem)"
+              >
+                Claim observation
+              </UiButton>
+              <NuxtLink
+                :to="`/review/${selectedItem.id}`"
+                class="bm-btn bm-btn--secondary"
+                data-testid="inspect-observation-link"
+              >
+                Inspect observation
+              </NuxtLink>
+            </div>
           </template>
 
           <template v-else-if="canOpenReviewDetail(selectedItem)">
@@ -740,6 +776,15 @@ onMounted(() => {
                 Another Reviewer holds an active Claim on this observation. Only an Administrator
                 can release another Reviewer’s Claim.
               </p>
+            </div>
+            <div class="bm-review-action-band__buttons">
+              <NuxtLink
+                :to="`/review/${selectedItem.id}`"
+                class="bm-btn bm-btn--secondary"
+                data-testid="inspect-observation-link"
+              >
+                Inspect observation
+              </NuxtLink>
             </div>
           </template>
         </div>

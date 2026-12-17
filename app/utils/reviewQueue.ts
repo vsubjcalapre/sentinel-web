@@ -26,12 +26,12 @@ export function getReviewQueueBucket(
 }
 
 export function canClaimObservation(
-  item: Pick<ReviewQueueItem, 'status' | 'isOwnObservation'>,
+  item: Pick<ReviewQueueItem, 'status' | 'isOwn'>,
   role: UserRole | null | undefined,
 ): boolean {
   if (!isReviewerOrAdmin(role)) return false
   if (item.status !== 'pending') return false
-  if (item.isOwnObservation) return false
+  if (item.isOwn) return false
   return true
 }
 

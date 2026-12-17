@@ -1,7 +1,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import ReviewPage from '~/pages/review.vue'
+import ReviewPage from '~/pages/review/index.vue'
 import type { UserProfile, UserRole } from '~/types/api'
 import { createApiClient, type ApiTransport } from '~/utils/apiClient'
 import { mockApiTransport, resetMockApiState } from '~/utils/mockApi'
@@ -157,16 +157,16 @@ describe('ReviewPage (/review)', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    // obs-review-004 is claimed by Dr. Marco Reyes (another Reviewer from Lina Cruz's perspective)
+    // obs-review-004 is claimed by another Reviewer from Lina Cruz's perspective
     await wrapper.find('[data-testid="select-item-obs-review-004"]').trigger('click')
     expect(wrapper.find('[data-testid="detail-holder-label"]').text()).toBe(
-      'Claimed by Dr. Marco Reyes',
+      'Claimed by another Reviewer',
     )
     expect(wrapper.find('[data-testid="detail-unclaim-btn"]').exists()).toBe(true)
 
     await wrapper.find('[data-testid="detail-unclaim-btn"]').trigger('click')
     expect(wrapper.find('[data-testid="unclaim-modal"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="unclaim-modal"]').text()).toContain('Dr. Marco Reyes')
+    expect(wrapper.find('[data-testid="unclaim-modal"]').text()).toContain('another Reviewer')
 
     await wrapper.find('[data-testid="unclaim-confirm-btn"]').trigger('click')
     await flushPromises()
@@ -180,7 +180,7 @@ describe('ReviewPage (/review)', () => {
   it('handles 409 ALREADY_CLAIMED concurrent conflicts using sentinel-api feedback and refreshes the queue', async () => {
     let listCalls = 0
     const conflictTransport: ApiTransport = async (request) => {
-      if (request.method === 'GET' && request.path === '/v1/review/observations') {
+      if (request.method === 'GET' && request.path === '/v1/review/queue') {
         listCalls += 1
         const base = await mockApiTransport(request)
         if (listCalls >= 2) {
@@ -189,8 +189,8 @@ describe('ReviewPage (/review)', () => {
               ? {
                   ...item,
                   status: 'claimed',
+                  isClaimed: true,
                   claimedByMe: false,
-                  claimedByDisplayName: 'Lina Cruz',
                 }
               : item,
           )
@@ -205,7 +205,7 @@ describe('ReviewPage (/review)', () => {
         return base
       }
 
-      if (request.method === 'POST' && request.path === '/v1/observations/obs-review-001/claim') {
+      if (request.method === 'POST' && request.path === '/v1/review/observations/obs-review-001/claim') {
         return {
           status: 409,
           body: {
@@ -238,16 +238,18 @@ describe('ReviewPage (/review)', () => {
     expect(wrapper.find('[data-testid="review-action-banner"]').text()).toContain(
       'This Observation is already claimed by another Reviewer.',
     )
-    expect(wrapper.find('[data-testid="detail-holder-label"]').text()).toBe('Claimed by Lina Cruz')
+    expect(wrapper.find('[data-testid="detail-holder-label"]').text()).toBe(
+      'Claimed by another Reviewer',
+    )
   })
 
-  it('handles server-side 403 SELF_CLAIM_NOT_ALLOWED gracefully when isOwnObservation was not pre-populated', async () => {
+  it('handles server-side 403 SELF_CLAIM_NOT_ALLOWED gracefully when isOwn was not pre-populated', async () => {
     const selfClaimTransport: ApiTransport = async (request) => {
-      if (request.method === 'GET' && request.path === '/v1/review/observations') {
+      if (request.method === 'GET' && request.path === '/v1/review/queue') {
         const base = await mockApiTransport(request)
         const items = (base.body as { data: Array<Record<string, unknown>> }).data.map((item) => ({
           ...item,
-          isOwnObservation: undefined,
+          isOwn: undefined,
         }))
         return {
           status: 200,
