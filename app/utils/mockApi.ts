@@ -4,13 +4,19 @@ import type {
   ApiUserProfile,
   ContributorObservation,
   CreateObservationRequest,
+  ExactLocation,
   HealthData,
+  ObservationStatus,
   OperationCode,
   PrivacyNotice,
   PublicObservationDetail,
   RecordConsentRequest,
   ReportSummary,
+  ReviewHistoryAction,
+  ReviewHistoryEvent,
+  ReviewObservationDetail,
   ReviewQueueItem,
+  TaxonCategory,
   TaxonSummary,
   UpdateObservationRequest,
   UploadSignedUrlRequest,
@@ -582,20 +588,40 @@ export const MOCK_CONTRIBUTOR_OBSERVATIONS: readonly ContributorObservation[] = 
   },
 ] as const
 
+interface MockStoredReviewHistoryEvent {
+  action: ReviewHistoryAction
+  reason: string | null
+  corrections: Record<string, unknown> | null
+  previousStatus: ObservationStatus | null
+  newStatus: ObservationStatus | null
+  actorKey: string
+  createdAt: string
+}
+
 interface MockStoredReviewQueueItem {
   id: string
-  status: 'pending' | 'claimed'
+  status: ObservationStatus
   contributorKey: string
-  contributorDisplayName: string
+  contributorName: string
   submittedAt: string
+  statusChangedAt: string | null
   observedOn: string
   taxon: TaxonSummary | null
   claimedName: string | null
-  wildlifeCategory: ReviewQueueItem['wildlifeCategory']
+  claimedScientificName: string | null
+  wildlifeCategory: TaxonCategory
+  exactLocation: ExactLocation
+  locationAccuracyM: number | null
   thumbnailUrl: string | null
+  photoUrls: string[]
+  description: string | null
+  habitatNotes: string | null
+  behaviorNotes: string | null
   isSensitive: boolean
   claimedByKey: string | null
   claimedByDisplayName: string | null
+  aiAnalysis: AiAnalysisSummary | null
+  reviewHistory: MockStoredReviewHistoryEvent[]
 }
 
 const INITIAL_MOCK_REVIEW_QUEUE: readonly MockStoredReviewQueueItem[] = [
@@ -603,76 +629,269 @@ const INITIAL_MOCK_REVIEW_QUEUE: readonly MockStoredReviewQueueItem[] = [
     id: 'obs-review-001',
     status: 'pending',
     contributorKey: 'mock-contributor',
-    contributorDisplayName: 'Elena Santos',
+    contributorName: 'Elena Santos',
     submittedAt: '2026-12-02T04:15:00Z',
+    statusChangedAt: '2026-12-02T04:15:00Z',
     observedOn: '2026-12-01',
     taxon: MOCK_TAXA[1]!,
     claimedName: null,
+    claimedScientificName: null,
     wildlifeCategory: 'bird',
-    thumbnailUrl: null,
+    exactLocation: { latitude: 10.7462, longitude: 124.8015 },
+    locationAccuracyM: 12,
+    thumbnailUrl: 'https://placehold.co/640x420/2f5c3a/f7f4ed?text=Rufous+Hornbill+1',
+    photoUrls: [
+      'https://placehold.co/960x640/2f5c3a/f7f4ed?text=Rufous+Hornbill+1',
+      'https://placehold.co/960x640/3b2618/f7f4ed?text=Rufous+Hornbill+2',
+    ],
+    description: 'Pair calling from emergent dipterocarp canopy near upper ridge.',
+    habitatNotes: 'Old-growth lowland rainforest edge along Mt. Pangasugan.',
+    behaviorNotes: 'Perching and calling repeatedly before gliding eastward.',
     isSensitive: true,
     claimedByKey: null,
     claimedByDisplayName: null,
+    aiAnalysis: {
+      id: 'ai-review-001',
+      observationId: 'obs-review-001',
+      analysisType: 'species_suggestion',
+      status: 'completed',
+      provider: 'gemini',
+      model: 'gemini-2.5-flash',
+      suggestions: [
+        {
+          commonName: 'Rufous Hornbill',
+          scientificName: 'Buceros hydrocorax',
+          confidence: 0.91,
+          rationale: 'Large crimson bill and rufous head coloration match Buceros hydrocorax.',
+        },
+        {
+          commonName: 'Samar Hornbill',
+          scientificName: 'Penelopides samarensis',
+          confidence: 0.24,
+          rationale: 'Sympatric hornbill in Leyte, though noticeably smaller bill silhouette.',
+        },
+      ],
+      disclaimer: 'AI-assisted suggestion — not verified',
+      updatedAt: '2026-12-02T04:16:00Z',
+    },
+    reviewHistory: [],
   },
   {
     id: 'obs-review-002',
     status: 'pending',
     contributorKey: 'contributor-jun',
-    contributorDisplayName: 'Jun P.',
+    contributorName: 'Jun P.',
     submittedAt: '2026-12-03T06:40:00Z',
+    statusChangedAt: '2026-12-03T06:40:00Z',
     observedOn: '2026-12-03',
     taxon: null,
     claimedName: 'Unnamed frog',
+    claimedScientificName: 'Limnonectes sp.',
     wildlifeCategory: 'amphibian',
-    thumbnailUrl: null,
+    exactLocation: { latitude: 10.7318, longitude: 124.7924 },
+    locationAccuracyM: 18,
+    thumbnailUrl: 'https://placehold.co/640x420/2b6752/f7f4ed?text=Stream+Frog',
+    photoUrls: ['https://placehold.co/960x640/2b6752/f7f4ed?text=Stream+Frog'],
+    description: 'Spotted beside a rocky shaded creek after heavy evening rain.',
+    habitatNotes: 'Mossy boulders along clear upland stream.',
+    behaviorNotes: 'Stationary on wet leaf litter, vocalizing softly.',
     isSensitive: false,
     claimedByKey: null,
     claimedByDisplayName: null,
+    aiAnalysis: {
+      id: 'ai-review-002',
+      observationId: 'obs-review-002',
+      analysisType: 'species_suggestion',
+      status: 'completed',
+      provider: 'gemini',
+      model: 'gemini-2.5-flash',
+      suggestions: [
+        {
+          commonName: 'Leyte Wart Frog',
+          scientificName: 'Limnonectes leytensis',
+          confidence: 0.82,
+          rationale: 'Warty dorsal skin and stream-bank microhabitat align with Leyte Wart Frog.',
+        },
+      ],
+      disclaimer: 'AI-assisted suggestion — not verified',
+      updatedAt: '2026-12-03T06:41:00Z',
+    },
+    reviewHistory: [],
   },
   {
     id: 'obs-review-003',
     status: 'pending',
     contributorKey: 'mock-reviewer',
-    contributorDisplayName: 'Dr. Marco Reyes',
+    contributorName: 'Dr. Marco Reyes',
     submittedAt: '2026-12-04T01:20:00Z',
+    statusChangedAt: '2026-12-04T01:20:00Z',
     observedOn: '2026-12-03',
     taxon: MOCK_TAXA[3]!,
     claimedName: null,
+    claimedScientificName: null,
     wildlifeCategory: 'bird',
+    exactLocation: { latitude: 10.7421, longitude: 124.7949 },
+    locationAccuracyM: 10,
     thumbnailUrl: null,
+    photoUrls: [],
+    description: 'Observed foraging along coastal coconut grove.',
+    habitatNotes: 'Coastal agroforestry edge.',
+    behaviorNotes: 'Darting from low branches.',
     isSensitive: false,
     claimedByKey: null,
     claimedByDisplayName: null,
+    aiAnalysis: null,
+    reviewHistory: [],
   },
   {
     id: 'obs-review-004',
     status: 'claimed',
     contributorKey: 'contributor-jun',
-    contributorDisplayName: 'Jun P.',
+    contributorName: 'Jun P.',
     submittedAt: '2026-11-28T09:10:00Z',
+    statusChangedAt: '2026-11-29T02:15:00Z',
     observedOn: '2026-11-27',
     taxon: MOCK_TAXA[4]!,
-    claimedName: null,
+    claimedName: 'Gliding lemur',
+    claimedScientificName: null,
     wildlifeCategory: 'mammal',
-    thumbnailUrl: null,
+    exactLocation: { latitude: 10.7514, longitude: 124.8122 },
+    locationAccuracyM: 15,
+    thumbnailUrl: 'https://placehold.co/640x420/6c4628/f7f4ed?text=Flying+Lemur+1',
+    photoUrls: [
+      'https://placehold.co/960x640/6c4628/f7f4ed?text=Flying+Lemur+1',
+      'https://placehold.co/960x640/4d5852/f7f4ed?text=Flying+Lemur+2',
+    ],
+    description: 'Clinging to a shaded tree trunk near dusk before gliding across trail.',
+    habitatNotes: 'Secondary forest canopy near VSU watershed trail.',
+    behaviorNotes: 'Glided roughly 30 meters between trunks at sunset.',
     isSensitive: false,
     claimedByKey: 'mock-reviewer',
     claimedByDisplayName: 'Dr. Marco Reyes',
+    aiAnalysis: {
+      id: 'ai-review-004',
+      observationId: 'obs-review-004',
+      analysisType: 'species_suggestion',
+      status: 'completed',
+      provider: 'gemini',
+      model: 'gemini-2.5-flash',
+      suggestions: [
+        {
+          commonName: 'Philippine Flying Lemur',
+          scientificName: 'Cynocephalus volans',
+          confidence: 0.88,
+          rationale: 'Mottled gray-brown pelage and patagium fold along trunk match Cynocephalus volans.',
+        },
+        {
+          commonName: 'Philippine Tarsier',
+          scientificName: 'Carlito syrichta',
+          confidence: 0.14,
+          rationale: 'Nocturnal arboreal mammal in Leyte, though body size and head shape differ.',
+        },
+      ],
+      disclaimer: 'AI-assisted suggestion — not verified',
+      updatedAt: '2026-11-28T09:11:00Z',
+    },
+    reviewHistory: [
+      {
+        action: 'claim',
+        reason: null,
+        corrections: null,
+        previousStatus: 'pending',
+        newStatus: 'claimed',
+        actorKey: 'mock-reviewer',
+        createdAt: '2026-11-29T02:15:00Z',
+      },
+    ],
   },
   {
     id: 'obs-review-005',
     status: 'claimed',
     contributorKey: 'mock-contributor',
-    contributorDisplayName: 'Elena Santos',
+    contributorName: 'Elena Santos',
     submittedAt: '2026-11-29T14:30:00Z',
+    statusChangedAt: '2026-11-30T05:00:00Z',
     observedOn: '2026-11-28',
     taxon: MOCK_TAXA[0]!,
     claimedName: null,
+    claimedScientificName: null,
     wildlifeCategory: 'mammal',
-    thumbnailUrl: null,
+    exactLocation: { latitude: 10.7611, longitude: 124.8195 },
+    locationAccuracyM: 9,
+    thumbnailUrl: 'https://placehold.co/640x420/6c4628/f7f4ed?text=Philippine+Tarsier',
+    photoUrls: ['https://placehold.co/960x640/6c4628/f7f4ed?text=Philippine+Tarsier'],
+    description: 'Single individual resting on slender sapling two meters off the ground.',
+    habitatNotes: 'Dense understory bamboo and second-growth thicket.',
+    behaviorNotes: 'Motionless daytime roosting.',
     isSensitive: true,
     claimedByKey: 'mock-administrator',
     claimedByDisplayName: 'Lina Cruz',
+    aiAnalysis: {
+      id: 'ai-review-005',
+      observationId: 'obs-review-005',
+      analysisType: 'species_suggestion',
+      status: 'failed',
+      provider: 'gemini',
+      model: 'gemini-2.5-flash',
+      suggestions: [],
+      disclaimer: 'AI-assisted suggestion — not verified',
+      updatedAt: '2026-11-29T14:31:00Z',
+    },
+    reviewHistory: [
+      {
+        action: 'claim',
+        reason: null,
+        corrections: null,
+        previousStatus: 'pending',
+        newStatus: 'claimed',
+        actorKey: 'mock-administrator',
+        createdAt: '2026-11-30T05:00:00Z',
+      },
+    ],
+  },
+  {
+    id: 'obs-review-006',
+    status: 'approved',
+    contributorKey: 'contributor-jun',
+    contributorName: 'Jun P.',
+    submittedAt: '2026-11-15T06:00:00Z',
+    statusChangedAt: '2026-11-16T08:30:00Z',
+    observedOn: '2026-11-14',
+    taxon: MOCK_TAXA[2]!,
+    claimedName: null,
+    claimedScientificName: null,
+    wildlifeCategory: 'reptile',
+    exactLocation: { latitude: 10.7385, longitude: 124.8041 },
+    locationAccuracyM: 14,
+    thumbnailUrl: null,
+    photoUrls: [],
+    description: 'Basking on sunlit branch beside forest stream.',
+    habitatNotes: 'Riparian shrubland.',
+    behaviorNotes: 'Dived into stream when approached.',
+    isSensitive: false,
+    claimedByKey: null,
+    claimedByDisplayName: null,
+    aiAnalysis: null,
+    reviewHistory: [
+      {
+        action: 'claim',
+        reason: null,
+        corrections: null,
+        previousStatus: 'pending',
+        newStatus: 'claimed',
+        actorKey: 'mock-administrator',
+        createdAt: '2026-11-16T08:00:00Z',
+      },
+      {
+        action: 'approve',
+        reason: null,
+        corrections: null,
+        previousStatus: 'claimed',
+        newStatus: 'approved',
+        actorKey: 'mock-administrator',
+        createdAt: '2026-11-16T08:30:00Z',
+      },
+    ],
   },
 ] as const
 
@@ -682,24 +901,73 @@ function toWireReviewQueueItem(
 ): ReviewQueueItem {
   return {
     id: item.id,
-    status: item.status,
-    contributorDisplayName: item.contributorDisplayName,
+    status: item.status === 'claimed' ? 'claimed' : 'pending',
+    contributorName: item.contributorName,
     submittedAt: item.submittedAt,
     observedOn: item.observedOn,
     taxon: item.taxon ? { ...item.taxon } : null,
     claimedName: item.claimedName,
+    claimedScientificName: item.claimedScientificName,
     wildlifeCategory: item.wildlifeCategory,
+    exactLocation: { ...item.exactLocation },
+    locationAccuracyM: item.locationAccuracyM,
     thumbnailUrl: item.thumbnailUrl,
     isSensitive: item.isSensitive,
-    isOwnObservation: item.contributorKey === viewerKey,
+    isOwn: item.contributorKey === viewerKey,
+    isClaimed: item.status === 'claimed' && Boolean(item.claimedByKey),
     claimedByMe: item.status === 'claimed' && item.claimedByKey === viewerKey,
-    claimedByDisplayName: item.status === 'claimed' ? item.claimedByDisplayName : null,
   }
 }
 
-export const MOCK_REVIEW_QUEUE: readonly ReviewQueueItem[] = INITIAL_MOCK_REVIEW_QUEUE.map((item) =>
-  toWireReviewQueueItem(item, 'mock-reviewer'),
-)
+function toWireReviewObservationDetail(
+  item: MockStoredReviewQueueItem,
+  viewerKey: string,
+): ReviewObservationDetail {
+  return {
+    id: item.id,
+    status: item.status,
+    taxon: item.taxon ? { ...item.taxon } : null,
+    claimedName: item.claimedName,
+    claimedScientificName: item.claimedScientificName,
+    wildlifeCategory: item.wildlifeCategory,
+    observedOn: item.observedOn,
+    submittedAt: item.submittedAt,
+    statusChangedAt: item.statusChangedAt,
+    exactLocation: { ...item.exactLocation },
+    locationAccuracyM: item.locationAccuracyM,
+    isSensitive: item.isSensitive,
+    contributorName: item.contributorName,
+    isClaimed: item.status === 'claimed' && Boolean(item.claimedByKey),
+    claimedByMe: item.status === 'claimed' && item.claimedByKey === viewerKey,
+    isOwn: item.contributorKey === viewerKey,
+    thumbnailUrl: item.thumbnailUrl,
+    description: item.description,
+    habitatNotes: item.habitatNotes,
+    behaviorNotes: item.behaviorNotes,
+    photoUrls: [...item.photoUrls],
+    aiAnalysis: item.aiAnalysis
+      ? {
+          ...item.aiAnalysis,
+          suggestions: item.aiAnalysis.suggestions?.map((entry) => ({ ...entry })),
+        }
+      : null,
+    reviewHistory: item.reviewHistory.map(
+      (event): ReviewHistoryEvent => ({
+        action: event.action,
+        reason: event.reason,
+        corrections: event.corrections ? { ...event.corrections } : null,
+        previousStatus: event.previousStatus,
+        newStatus: event.newStatus,
+        byMe: event.actorKey === viewerKey,
+        createdAt: event.createdAt,
+      }),
+    ),
+  }
+}
+
+export const MOCK_REVIEW_QUEUE: readonly ReviewQueueItem[] = INITIAL_MOCK_REVIEW_QUEUE.filter(
+  (item) => item.status === 'pending' || item.status === 'claimed',
+).map((item) => toWireReviewQueueItem(item, 'mock-reviewer'))
 
 export const MOCK_REPORT: ReportSummary = {
   dateFrom: '2026-09-01',
@@ -814,6 +1082,18 @@ function cloneStoredReviewItem(item: MockStoredReviewQueueItem): MockStoredRevie
   return {
     ...item,
     taxon: item.taxon ? { ...item.taxon } : null,
+    exactLocation: { ...item.exactLocation },
+    photoUrls: [...item.photoUrls],
+    aiAnalysis: item.aiAnalysis
+      ? {
+          ...item.aiAnalysis,
+          suggestions: item.aiAnalysis.suggestions?.map((entry) => ({ ...entry })),
+        }
+      : null,
+    reviewHistory: item.reviewHistory.map((event) => ({
+      ...event,
+      corrections: event.corrections ? { ...event.corrections } : null,
+    })),
   }
 }
 
@@ -1339,16 +1619,37 @@ export const mockApiTransport: ApiTransport = (request) => {
     )
   }
 
-  if (method === 'GET' && path === '/v1/review/observations') {
+  if (method === 'GET' && path === '/v1/review/queue') {
     const auth = requireMockAuth(request, ['reviewer', 'administrator'])
     if ('error' in auth) return auth.error
-    const items = mockReviewQueue.map((item) => toWireReviewQueueItem(item, auth.key))
+    const items = mockReviewQueue
+      .filter((item) => item.status === 'pending' || item.status === 'claimed')
+      .map((item) => toWireReviewQueueItem(item, auth.key))
     return envelope(200, items, 'REVIEW_QUEUE_LISTED', 'Review Queue retrieved.')
   }
 
-  const claimMatch = method === 'POST' ? path.match(/^\/v1\/observations\/([^/]+)\/claim$/) : null
-  if (claimMatch) {
+  const reviewDetailMatch =
+    method === 'GET' ? path.match(/^\/v1\/review\/observations\/([^/]+)$/) : null
+  if (reviewDetailMatch) {
     const auth = requireMockAuth(request, ['reviewer', 'administrator'])
+    if ('error' in auth) return auth.error
+    const id = decodeURIComponent(reviewDetailMatch[1]!)
+    const found = mockReviewQueue.find((item) => item.id === id)
+    if (!found) {
+      return envelope(404, null, 'NOT_FOUND', 'The requested resource was not found.')
+    }
+    return envelope(
+      200,
+      toWireReviewObservationDetail(found, auth.key),
+      'OBSERVATION_OK',
+      'Observation retrieved for review.',
+    )
+  }
+
+  const claimMatch =
+    method === 'POST' ? path.match(/^\/v1\/review\/observations\/([^/]+)\/claim$/) : null
+  if (claimMatch) {
+    const auth = requireMockAuth(request, ['reviewer', 'administrator'], { requireConsent: true })
     if ('error' in auth) return auth.error
     const id = decodeURIComponent(claimMatch[1]!)
     const index = mockReviewQueue.findIndex((item) => item.id === id)
@@ -1372,25 +1673,47 @@ export const mockApiTransport: ApiTransport = (request) => {
         'This Observation is already claimed by another Reviewer.',
       )
     }
+    if (existing.status !== 'pending') {
+      return envelope(
+        409,
+        null,
+        'INVALID_STATUS_TRANSITION',
+        'This action is not allowed for the Observation\'s current status.',
+      )
+    }
+    const now = new Date().toISOString()
     const updated: MockStoredReviewQueueItem = {
       ...existing,
       status: 'claimed',
+      statusChangedAt: now,
       claimedByKey: auth.key,
       claimedByDisplayName: auth.profile.displayName,
+      reviewHistory: [
+        ...existing.reviewHistory,
+        {
+          action: 'claim',
+          reason: null,
+          corrections: null,
+          previousStatus: existing.status,
+          newStatus: 'claimed',
+          actorKey: auth.key,
+          createdAt: now,
+        },
+      ],
     }
     mockReviewQueue[index] = updated
     return envelope(
       200,
-      toWireReviewQueueItem(updated, auth.key),
+      { id: updated.id, status: 'claimed' },
       'OBSERVATION_CLAIMED',
       'Observation claimed for review.',
     )
   }
 
   const unclaimMatch =
-    method === 'POST' ? path.match(/^\/v1\/observations\/([^/]+)\/unclaim$/) : null
+    method === 'POST' ? path.match(/^\/v1\/review\/observations\/([^/]+)\/unclaim$/) : null
   if (unclaimMatch) {
-    const auth = requireMockAuth(request, ['administrator'])
+    const auth = requireMockAuth(request, ['administrator'], { requireConsent: true })
     if ('error' in auth) return auth.error
     const id = decodeURIComponent(unclaimMatch[1]!)
     const index = mockReviewQueue.findIndex((item) => item.id === id)
@@ -1406,25 +1729,312 @@ export const mockApiTransport: ApiTransport = (request) => {
         'This action is not allowed for the Observation\'s current status.',
       )
     }
+    const now = new Date().toISOString()
     const updated: MockStoredReviewQueueItem = {
       ...existing,
       status: 'pending',
+      statusChangedAt: now,
       claimedByKey: null,
       claimedByDisplayName: null,
+      reviewHistory: [
+        ...existing.reviewHistory,
+        {
+          action: 'unclaim',
+          reason: null,
+          corrections: null,
+          previousStatus: existing.status,
+          newStatus: 'pending',
+          actorKey: auth.key,
+          createdAt: now,
+        },
+      ],
     }
     mockReviewQueue[index] = updated
     return envelope(
       200,
-      toWireReviewQueueItem(updated, auth.key),
+      { id: updated.id, status: 'pending' },
       'OBSERVATION_UNCLAIMED',
       'Observation claim released.',
     )
   }
 
-  if (method === 'POST' && /^\/v1\/observations\/[^/]+\/decision$/.test(path)) {
-    const auth = requireMockAuth(request, ['reviewer', 'administrator'])
+  const sensitivityMatch =
+    method === 'PUT' ? path.match(/^\/v1\/review\/observations\/([^/]+)\/sensitivity$/) : null
+  if (sensitivityMatch) {
+    const auth = requireMockAuth(request, ['reviewer', 'administrator'], { requireConsent: true })
     if ('error' in auth) return auth.error
-    return envelope(200, { decided: true }, 'OBSERVATION_DECIDED', 'Review decision recorded.')
+    const id = decodeURIComponent(sensitivityMatch[1]!)
+    const index = mockReviewQueue.findIndex((item) => item.id === id)
+    if (index === -1) {
+      return envelope(404, null, 'NOT_FOUND', 'The requested resource was not found.')
+    }
+    const existing = mockReviewQueue[index]!
+    if (existing.contributorKey === auth.key) {
+      return envelope(
+        403,
+        null,
+        'SELF_CLAIM_NOT_ALLOWED',
+        'Reviewers cannot modify sensitivity on their own Observation.',
+      )
+    }
+    if (existing.status === 'withdrawn') {
+      return envelope(
+        409,
+        null,
+        'INVALID_STATUS_TRANSITION',
+        'Cannot update sensitivity on a withdrawn Observation.',
+      )
+    }
+    const payload = body && typeof body === 'object' ? (body as Record<string, unknown>) : null
+    if (!payload || typeof payload.isSensitive !== 'boolean') {
+      return envelope(400, null, 'VALIDATION_ERROR', 'isSensitive must be a boolean.')
+    }
+    const nextSensitive = payload.isSensitive
+    const now = new Date().toISOString()
+    const updated: MockStoredReviewQueueItem = {
+      ...existing,
+      isSensitive: nextSensitive,
+      reviewHistory: [
+        ...existing.reviewHistory,
+        {
+          action: 'set_sensitivity',
+          reason: null,
+          corrections: { isSensitive: nextSensitive },
+          previousStatus: existing.status,
+          newStatus: existing.status,
+          actorKey: auth.key,
+          createdAt: now,
+        },
+      ],
+    }
+    mockReviewQueue[index] = updated
+    return envelope(
+      200,
+      { id: updated.id, status: updated.status, isSensitive: updated.isSensitive },
+      'OBSERVATION_SENSITIVITY_UPDATED',
+      nextSensitive
+        ? 'Observation flagged as a Sensitive Record.'
+        : 'Sensitive Record flag removed.',
+    )
+  }
+
+  const approveMatch =
+    method === 'POST' ? path.match(/^\/v1\/review\/observations\/([^/]+)\/approve$/) : null
+  if (approveMatch) {
+    const auth = requireMockAuth(request, ['reviewer', 'administrator'], { requireConsent: true })
+    if ('error' in auth) return auth.error
+    const id = decodeURIComponent(approveMatch[1]!)
+    const index = mockReviewQueue.findIndex((item) => item.id === id)
+    if (index === -1) {
+      return envelope(404, null, 'NOT_FOUND', 'The requested resource was not found.')
+    }
+    const existing = mockReviewQueue[index]!
+    if (existing.contributorKey === auth.key) {
+      return envelope(
+        403,
+        null,
+        'SELF_CLAIM_NOT_ALLOWED',
+        'Reviewers cannot decide on their own Observation.',
+      )
+    }
+    if (existing.status !== 'claimed' || existing.claimedByKey !== auth.key) {
+      return envelope(
+        409,
+        null,
+        'CLAIM_REQUIRED',
+        'You must hold an active Claim on this Observation before recording a decision.',
+      )
+    }
+    const payload =
+      body && typeof body === 'object' ? (body as Record<string, unknown>) : {}
+    let nextTaxon = existing.taxon
+    if (typeof payload.taxonId === 'string' && payload.taxonId.trim()) {
+      const matched = MOCK_TAXA.find((t) => t.id === payload.taxonId)
+      if (!matched) {
+        return envelope(400, null, 'VALIDATION_ERROR', 'taxonId is not an active Taxon.')
+      }
+      nextTaxon = { ...matched }
+    }
+    if (!nextTaxon) {
+      return envelope(
+        400,
+        null,
+        'TAXON_REQUIRED',
+        'A curated Taxon must be linked before approving this Observation.',
+      )
+    }
+    const now = new Date().toISOString()
+    const updated: MockStoredReviewQueueItem = {
+      ...existing,
+      status: 'approved',
+      statusChangedAt: now,
+      taxon: nextTaxon,
+      wildlifeCategory: nextTaxon.category,
+      claimedByKey: null,
+      claimedByDisplayName: null,
+      reviewHistory: [
+        ...existing.reviewHistory,
+        {
+          action: 'approve',
+          reason: null,
+          corrections: payload.taxonId ? { taxonId: nextTaxon.id } : null,
+          previousStatus: existing.status,
+          newStatus: 'approved',
+          actorKey: auth.key,
+          createdAt: now,
+        },
+      ],
+    }
+    mockReviewQueue[index] = updated
+    return envelope(
+      200,
+      { id: updated.id, status: 'approved' },
+      'OBSERVATION_APPROVED',
+      'Observation approved and published.',
+    )
+  }
+
+  const requestChangesMatch =
+    method === 'POST' ? path.match(/^\/v1\/review\/observations\/([^/]+)\/request-changes$/) : null
+  if (requestChangesMatch) {
+    const auth = requireMockAuth(request, ['reviewer', 'administrator'], { requireConsent: true })
+    if ('error' in auth) return auth.error
+    const id = decodeURIComponent(requestChangesMatch[1]!)
+    const index = mockReviewQueue.findIndex((item) => item.id === id)
+    if (index === -1) {
+      return envelope(404, null, 'NOT_FOUND', 'The requested resource was not found.')
+    }
+    const existing = mockReviewQueue[index]!
+    if (existing.contributorKey === auth.key) {
+      return envelope(
+        403,
+        null,
+        'SELF_CLAIM_NOT_ALLOWED',
+        'Reviewers cannot decide on their own Observation.',
+      )
+    }
+    if (existing.status !== 'claimed' || existing.claimedByKey !== auth.key) {
+      return envelope(
+        409,
+        null,
+        'CLAIM_REQUIRED',
+        'You must hold an active Claim on this Observation before recording a decision.',
+      )
+    }
+    const payload = body && typeof body === 'object' ? (body as Record<string, unknown>) : {}
+    const rawReason = typeof payload.reason === 'string' ? payload.reason.trim() : ''
+    if (!rawReason) {
+      return envelope(400, null, 'REASON_REQUIRED', 'A reason is required to request changes.')
+    }
+    if (rawReason.length > 1000) {
+      return envelope(400, null, 'VALIDATION_ERROR', 'reason must be at most 1000 characters.')
+    }
+    if (/[\x00-\x1F\x7F-\x9F\u2028\u2029]/.test(rawReason)) {
+      return envelope(400, null, 'VALIDATION_ERROR', 'reason must not contain control characters.')
+    }
+    let nextTaxon = existing.taxon
+    if (typeof payload.taxonId === 'string' && payload.taxonId.trim()) {
+      const matched = MOCK_TAXA.find((t) => t.id === payload.taxonId)
+      if (!matched) {
+        return envelope(400, null, 'VALIDATION_ERROR', 'taxonId is not an active Taxon.')
+      }
+      nextTaxon = { ...matched }
+    }
+    const now = new Date().toISOString()
+    const updated: MockStoredReviewQueueItem = {
+      ...existing,
+      status: 'needs_changes',
+      statusChangedAt: now,
+      taxon: nextTaxon,
+      claimedByKey: null,
+      claimedByDisplayName: null,
+      reviewHistory: [
+        ...existing.reviewHistory,
+        {
+          action: 'request_changes',
+          reason: rawReason,
+          corrections: payload.taxonId && nextTaxon ? { taxonId: nextTaxon.id } : null,
+          previousStatus: existing.status,
+          newStatus: 'needs_changes',
+          actorKey: auth.key,
+          createdAt: now,
+        },
+      ],
+    }
+    mockReviewQueue[index] = updated
+    return envelope(
+      200,
+      { id: updated.id, status: 'needs_changes' },
+      'OBSERVATION_CHANGES_REQUESTED',
+      'Changes requested from the Contributor.',
+    )
+  }
+
+  const rejectMatch =
+    method === 'POST' ? path.match(/^\/v1\/review\/observations\/([^/]+)\/reject$/) : null
+  if (rejectMatch) {
+    const auth = requireMockAuth(request, ['reviewer', 'administrator'], { requireConsent: true })
+    if ('error' in auth) return auth.error
+    const id = decodeURIComponent(rejectMatch[1]!)
+    const index = mockReviewQueue.findIndex((item) => item.id === id)
+    if (index === -1) {
+      return envelope(404, null, 'NOT_FOUND', 'The requested resource was not found.')
+    }
+    const existing = mockReviewQueue[index]!
+    if (existing.contributorKey === auth.key) {
+      return envelope(
+        403,
+        null,
+        'SELF_CLAIM_NOT_ALLOWED',
+        'Reviewers cannot decide on their own Observation.',
+      )
+    }
+    if (existing.status !== 'claimed' || existing.claimedByKey !== auth.key) {
+      return envelope(
+        409,
+        null,
+        'CLAIM_REQUIRED',
+        'You must hold an active Claim on this Observation before recording a decision.',
+      )
+    }
+    const payload = body && typeof body === 'object' ? (body as Record<string, unknown>) : {}
+    const rawReason = typeof payload.reason === 'string' ? payload.reason.trim() : ''
+    if (!rawReason) {
+      return envelope(400, null, 'REASON_REQUIRED', 'A reason is required to reject an Observation.')
+    }
+    if (rawReason.length > 1000) {
+      return envelope(400, null, 'VALIDATION_ERROR', 'reason must be at most 1000 characters.')
+    }
+    if (/[\x00-\x1F\x7F-\x9F\u2028\u2029]/.test(rawReason)) {
+      return envelope(400, null, 'VALIDATION_ERROR', 'reason must not contain control characters.')
+    }
+    const now = new Date().toISOString()
+    const updated: MockStoredReviewQueueItem = {
+      ...existing,
+      status: 'rejected',
+      statusChangedAt: now,
+      claimedByKey: null,
+      claimedByDisplayName: null,
+      reviewHistory: [
+        ...existing.reviewHistory,
+        {
+          action: 'reject',
+          reason: rawReason,
+          corrections: null,
+          previousStatus: existing.status,
+          newStatus: 'rejected',
+          actorKey: auth.key,
+          createdAt: now,
+        },
+      ],
+    }
+    mockReviewQueue[index] = updated
+    return envelope(
+      200,
+      { id: updated.id, status: 'rejected' },
+      'OBSERVATION_REJECTED',
+      'Observation rejected.',
+    )
   }
 
   if (method === 'GET' && path === '/v1/reports') {

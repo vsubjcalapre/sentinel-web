@@ -59,17 +59,17 @@ describe('reviewQueue utilities', () => {
   })
 
   it('prevents self-claim and restricts Unclaim strictly to Administrators', () => {
-    const unclaimedOther: Pick<ReviewQueueItem, 'status' | 'isOwnObservation'> = {
+    const unclaimedOther: Pick<ReviewQueueItem, 'status' | 'isOwn'> = {
       status: 'pending',
-      isOwnObservation: false,
+      isOwn: false,
     }
-    const unclaimedOwn: Pick<ReviewQueueItem, 'status' | 'isOwnObservation'> = {
+    const unclaimedOwn: Pick<ReviewQueueItem, 'status' | 'isOwn'> = {
       status: 'pending',
-      isOwnObservation: true,
+      isOwn: true,
     }
-    const claimedItem: Pick<ReviewQueueItem, 'status' | 'isOwnObservation'> = {
+    const claimedItem: Pick<ReviewQueueItem, 'status' | 'isOwn'> = {
       status: 'claimed',
-      isOwnObservation: false,
+      isOwn: false,
     }
 
     expect(canClaimObservation(unclaimedOther, 'contributor')).toBe(false)
@@ -138,7 +138,7 @@ describe('reviewQueue utilities', () => {
     expect(getReviewStatusMeta(claimedByOther)).toEqual({
       label: 'Under Review',
       tone: 'review',
-      holderLabel: 'Claimed by Lina Cruz',
+      holderLabel: 'Claimed by another Reviewer',
     })
   })
 

@@ -49,7 +49,7 @@ A signed-in person who has given Contributor Consent and submits, tracks, edits,
 _Avoid_: Reporter, uploader, user
 
 **Reviewer**:
-A vetted researcher or faculty member (who need not hold Contributor Consent to review) who claims other Contributors' observations, verifies taxonomy and location sensitivity, and approves, rejects, or requests changes.
+A vetted researcher or faculty member (holding current Contributor Consent for review actions) who claims other Contributors' observations, verifies taxonomy and location sensitivity, and approves, rejects, or requests changes.
 _Avoid_: Moderator, validator
 
 **Administrator**:

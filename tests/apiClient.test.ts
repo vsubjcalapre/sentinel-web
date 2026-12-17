@@ -277,7 +277,7 @@ describe('createApiClient (mock fixture mode)', () => {
     expect(created.data.status).toBe('pending')
     expect(created.data.isSensitive).toBe(true)
 
-    await expect(client.get('/v1/review/observations')).rejects.toMatchObject({
+    await expect(client.get('/v1/review/queue')).rejects.toMatchObject({
       status: 403,
       opCode: 'FORBIDDEN',
     })
@@ -288,7 +288,7 @@ describe('createApiClient (mock fixture mode)', () => {
 
     // Reviewer can access review queue, not reports
     token = 'mock-reviewer'
-    const queue = await client.get<ReviewQueueItem[]>('/v1/review/observations')
+    const queue = await client.get<ReviewQueueItem[]>('/v1/review/queue')
     expect(queue.data.length).toBeGreaterThan(0)
     await expect(client.get('/v1/reports')).rejects.toMatchObject({
       status: 403,
