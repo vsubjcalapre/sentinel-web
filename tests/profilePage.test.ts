@@ -11,6 +11,7 @@ const mockUser = ref<UserProfile | null>(null)
 const mockAccessToken = ref<string | null>(null)
 const mockAuthProvider = ref<'supabase' | 'mock' | null>('mock')
 const mockSignInMethod = ref<'google' | 'email' | null>(null)
+const mockAvatarUrl = ref<string | null>(null)
 const mockAuthError = ref<string | null>(null)
 
 const mockNavigateTo = vi.fn()
@@ -19,6 +20,7 @@ const mockClearSession = vi.fn((errorMessage: string | null = null) => {
   mockAccessToken.value = null
   mockAuthProvider.value = null
   mockSignInMethod.value = null
+  mockAvatarUrl.value = null
   mockAuthError.value = errorMessage
 })
 const mockSignOut = vi.fn(async () => {
@@ -55,6 +57,7 @@ Object.assign(globalThis, {
     accessToken: mockAccessToken,
     authProvider: mockAuthProvider,
     signInMethod: mockSignInMethod,
+    avatarUrl: mockAvatarUrl,
     authError: mockAuthError,
     setSession: mockSetSession,
     clearSession: mockClearSession,
@@ -95,6 +98,7 @@ describe('/profile page (Seam 2)', () => {
     mockAccessToken.value = 'mock-contributor'
     mockAuthProvider.value = 'mock'
     mockSignInMethod.value = 'google'
+    mockAvatarUrl.value = null
     mockAuthError.value = null
     mockNavigateTo.mockReset()
     mockClearSession.mockClear()
@@ -339,6 +343,22 @@ describe('/profile page (Seam 2)', () => {
     await flushPromises()
 
     expect(mockNavigateTo).toHaveBeenCalledWith('/sign-in?redirect=/profile', { replace: true })
+  })
+
+  it('renders the account avatar image when available and falls back to the initial on error', async () => {
+    mockAvatarUrl.value = 'https://lh3.googleusercontent.com/a/example-photo'
+
+    const wrapper = mountProfile()
+    await flushPromises()
+
+    const img = wrapper.get('[data-testid="profile-avatar-image"]')
+    expect(img.attributes('src')).toBe('https://lh3.googleusercontent.com/a/example-photo')
+    expect(img.attributes('referrerpolicy')).toBe('no-referrer')
+    expect(wrapper.find('[data-testid="profile-avatar-initial"]').exists()).toBe(false)
+
+    await img.trigger('error')
+    expect(wrapper.find('[data-testid="profile-avatar-image"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="profile-avatar-initial"]').text()).toBe('E')
   })
 
   it('signs out immediately and redirects to Explore (/)', async () => {

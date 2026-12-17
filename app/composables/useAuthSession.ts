@@ -17,6 +17,7 @@ export interface AuthSessionState {
   accessToken: string | null
   authProvider: AuthProviderKind
   signInMethod: SignInMethod
+  avatarUrl: string | null
   isHydrated: boolean
   isHydrating: boolean
   authError: string | null
@@ -29,6 +30,19 @@ function resolveSignInMethod(session: Session | null | undefined): SignInMethod 
   return null
 }
 
+function resolveAvatarUrl(session: Session | null | undefined): string | null {
+  const metadata = session?.user?.user_metadata as Record<string, unknown> | undefined
+  if (!metadata) return null
+  for (const key of ['avatar_url', 'picture'] as const) {
+    const candidate = metadata[key]
+    if (typeof candidate === 'string') {
+      const trimmed = candidate.trim()
+      if (trimmed.startsWith('https://')) return trimmed
+    }
+  }
+  return null
+}
+
 let pendingHydration: Promise<void> | null = null
 
 export function useAuthSession() {
@@ -38,6 +52,7 @@ export function useAuthSession() {
     accessToken: null,
     authProvider: null,
     signInMethod: null,
+    avatarUrl: null,
     isHydrated: false,
     isHydrating: false,
     authError: null,
@@ -54,6 +69,7 @@ export function useAuthSession() {
   const authError = computed(() => state.value.authError)
   const authProvider = computed(() => state.value.authProvider)
   const signInMethod = computed(() => state.value.signInMethod)
+  const avatarUrl = computed(() => state.value.avatarUrl)
   const needsConsent = computed(() => needsContributorConsent(state.value.user))
 
   const canUseTestPasswordAuth = computed(() =>
@@ -82,6 +98,7 @@ export function useAuthSession() {
     token: string,
     provider: Exclude<AuthProviderKind, null> = 'supabase',
     method: SignInMethod = state.value.signInMethod,
+    nextAvatarUrl: string | null = state.value.avatarUrl,
   ) {
     state.value = {
       ...state.value,
@@ -89,6 +106,7 @@ export function useAuthSession() {
       accessToken: token,
       authProvider: provider,
       signInMethod: provider === 'mock' ? null : method,
+      avatarUrl: provider === 'mock' ? null : nextAvatarUrl,
       isHydrated: true,
       isHydrating: false,
       authError: null,
@@ -102,6 +120,7 @@ export function useAuthSession() {
       accessToken: null,
       authProvider: null,
       signInMethod: null,
+      avatarUrl: null,
       isHydrated: true,
       isHydrating: false,
       authError: errorMessage,
@@ -112,15 +131,22 @@ export function useAuthSession() {
     token: string,
     provider: Exclude<AuthProviderKind, null>,
     method: SignInMethod = state.value.signInMethod,
-    options: { preserveExistingUser?: boolean } = {},
+    options: { preserveExistingUser?: boolean; avatarUrl?: string | null } = {},
   ): Promise<boolean> {
     const preservedUser = options.preserveExistingUser ? state.value.user : null
+    const nextAvatarUrl =
+      provider === 'mock'
+        ? null
+        : options.avatarUrl !== undefined
+          ? options.avatarUrl
+          : state.value.avatarUrl
     state.value = {
       ...state.value,
       user: preservedUser,
       accessToken: token,
       authProvider: provider,
       signInMethod: provider === 'mock' ? null : method,
+      avatarUrl: nextAvatarUrl,
       authError: null,
     }
 
@@ -131,7 +157,7 @@ export function useAuthSession() {
           Authorization: `Bearer ${token}`,
         },
       })
-      setSession(toUserProfile(response.data), token, provider, method)
+      setSession(toUserProfile(response.data), token, provider, method, nextAvatarUrl)
       return true
     } catch (error) {
       if (error instanceof ApiClientError && error.status === 401) {
@@ -194,7 +220,9 @@ export function useAuthSession() {
           return
         }
 
-        await bootstrapProfileWithToken(token, 'supabase', resolveSignInMethod(data.session))
+        await bootstrapProfileWithToken(token, 'supabase', resolveSignInMethod(data.session), {
+          avatarUrl: resolveAvatarUrl(data.session),
+        })
       } catch {
         state.value = {
           ...state.value,
@@ -315,6 +343,7 @@ export function useAuthSession() {
       data.session.access_token,
       'supabase',
       resolveSignInMethod(data.session) ?? 'email',
+      { avatarUrl: resolveAvatarUrl(data.session) },
     )
   }
 
@@ -359,6 +388,7 @@ export function useAuthSession() {
       data.session.access_token,
       'supabase',
       resolveSignInMethod(data.session) ?? 'google',
+      { avatarUrl: resolveAvatarUrl(data.session) },
     )
   }
 
@@ -386,15 +416,19 @@ export function useAuthSession() {
 
     if (event === 'TOKEN_REFRESHED' && session?.access_token) {
       const nextMethod = resolveSignInMethod(session) ?? state.value.signInMethod
+      const nextAvatarUrl = resolveAvatarUrl(session) ?? state.value.avatarUrl
       if (state.value.user) {
         state.value = {
           ...state.value,
           accessToken: session.access_token,
           authProvider: 'supabase',
           signInMethod: nextMethod,
+          avatarUrl: nextAvatarUrl,
         }
       } else {
-        await bootstrapProfileWithToken(session.access_token, 'supabase', nextMethod)
+        await bootstrapProfileWithToken(session.access_token, 'supabase', nextMethod, {
+          avatarUrl: nextAvatarUrl,
+        })
       }
     }
   }
@@ -409,6 +443,7 @@ export function useAuthSession() {
     authError,
     authProvider,
     signInMethod,
+    avatarUrl,
     needsConsent,
     canUseTestPasswordAuth,
     canUseMockAuth,
