@@ -25,11 +25,14 @@ export type KnownOperationCode =
   | 'OBSERVATIONS_LISTED'
   | 'PAYLOAD_TOO_LARGE'
   | 'PRIVACY_NOTICE_OK'
+  | 'PROFILE_OK'
+  | 'PROFILE_UPDATED'
   | 'RATE_LIMITED'
   | 'REPORT_GENERATED'
   | 'REVIEW_QUEUE_LISTED'
   | 'SELF_CLAIM_NOT_ALLOWED'
   | 'SERVICE_UNAVAILABLE'
+  | 'VALIDATION_ERROR'
 
 export type OperationCode = KnownOperationCode | (string & {})
 
@@ -238,16 +241,20 @@ export interface UserProfile {
   licenseAcceptedAt: string | null
 }
 
-/** Wire shape of `GET /v1/me` and `POST /v1/me/consent` (sentinel-api camelCase). */
+/** Wire shape of `GET /v1/me`, `PATCH /v1/me`, and `POST /v1/me/consent` (sentinel-api camelCase). */
 export interface ApiUserProfile {
   displayName: string
   role: UserRole
-  publicAttributionEnabled: boolean
-  consentRequired: boolean
-  consentNoticeUuid: string | null
-  consentNoticeVersion: string | null
-  consentGivenAt: string | null
-  licenseAcceptedAt: string | null
+  attributionPreference: AttributionPreference
+  consentPolicyVersion: string | null
+  consentRecordedAt: string | null
+  consentCurrent: boolean
+}
+
+/** Wire body of `PATCH /v1/me` (at least one field required; unknown fields rejected). */
+export interface UpdateProfileRequest {
+  displayName?: string
+  attributionPreference?: AttributionPreference
 }
 
 /** `GET /v1/privacy-notice/current`. */

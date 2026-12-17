@@ -30,6 +30,10 @@ _Avoid_: Privacy mode, public name toggle
 A visitor's recorded choice regarding non-essential browser storage categories on the web application.
 _Avoid_: Consent (unqualified), privacy consent
 
+**Data Protection Contact**:
+The designated Makersphere contact channel responsible for handling RA 10173 data-subject access, correction, and Erasure requests.
+_Avoid_: DPO, Data Protection Officer, support email
+
 ### People & Roles
 
 **Public Visitor**:

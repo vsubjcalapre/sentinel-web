@@ -17,6 +17,7 @@ import type {
   UploadSignedUrlResponse,
 } from '~/types/api'
 import { COMPLIANCE_META } from '~/data/compliance'
+import { validateDisplayName } from '~/utils/profileSettings'
 import type { ApiTransport, MockTransportResponse, ResolvedApiRequest } from '~/utils/apiClient'
 import { ALLOWED_PHOTO_MIME_TYPES, MAX_PHOTO_SIZE_BYTES } from '~/utils/observationSubmission'
 
@@ -716,11 +717,14 @@ function hasCurrentConsent(profile: MockStoredProfile): boolean {
 
 function toWireProfile(profile: MockStoredProfile): ApiUserProfile {
   return {
-    ...profile,
-    consentRequired: !hasCurrentConsent(profile),
-    consentNoticeVersion: profile.consentNoticeUuid
+    displayName: profile.displayName,
+    role: profile.role,
+    attributionPreference: profile.publicAttributionEnabled ? 'display_name' : 'anonymous',
+    consentPolicyVersion: profile.consentNoticeUuid
       ? (mockNoticeHistory.get(profile.consentNoticeUuid)?.version ?? null)
       : null,
+    consentRecordedAt: profile.consentGivenAt,
+    consentCurrent: hasCurrentConsent(profile),
   }
 }
 
@@ -858,19 +862,56 @@ export const mockApiTransport: ApiTransport = (request) => {
   if (method === 'GET' && path === '/v1/me') {
     const auth = requireMockAuth(request)
     if ('error' in auth) return auth.error
-    return envelope(200, toWireProfile(auth.profile), 'PROFILE_LOADED', 'Profile loaded.')
+    return envelope(200, toWireProfile(auth.profile), 'PROFILE_OK', 'Profile loaded.')
   }
 
   if (method === 'PATCH' && path === '/v1/me') {
     const auth = requireMockAuth(request)
     if ('error' in auth) return auth.error
-    const patch = (body && typeof body === 'object' ? body : {}) as Partial<ApiUserProfile>
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return envelope(400, null, 'VALIDATION_ERROR', 'Profile update payload must be an object.')
+    }
+    const raw = body as Record<string, unknown>
+    const keys = Object.keys(raw)
+    const allowedKeys = new Set(['displayName', 'attributionPreference'])
+    if (keys.length === 0 || keys.some((key) => !allowedKeys.has(key))) {
+      return envelope(
+        400,
+        null,
+        'VALIDATION_ERROR',
+        'Provide displayName and/or attributionPreference with no unknown fields.',
+      )
+    }
+
+    let nextDisplayName = auth.profile.displayName
+    if ('displayName' in raw) {
+      if (typeof raw.displayName !== 'string') {
+        return envelope(400, null, 'VALIDATION_ERROR', 'Display name must be a string.')
+      }
+      const displayNameError = validateDisplayName(raw.displayName)
+      if (displayNameError) {
+        return envelope(400, null, 'VALIDATION_ERROR', displayNameError)
+      }
+      nextDisplayName = raw.displayName.trim()
+    }
+
+    let nextPublicAttribution = auth.profile.publicAttributionEnabled
+    if ('attributionPreference' in raw) {
+      if (raw.attributionPreference !== 'display_name' && raw.attributionPreference !== 'anonymous') {
+        return envelope(
+          400,
+          null,
+          'VALIDATION_ERROR',
+          'Attribution preference must be "display_name" or "anonymous".',
+        )
+      }
+      nextPublicAttribution = raw.attributionPreference === 'display_name'
+    }
+
     const updated: MockStoredProfile = {
       ...auth.profile,
-      ...(patch.displayName ? { displayName: patch.displayName } : {}),
-      ...(typeof patch.publicAttributionEnabled === 'boolean'
-        ? { publicAttributionEnabled: patch.publicAttributionEnabled }
-        : {}),
+      displayName: nextDisplayName,
+      publicAttributionEnabled: nextPublicAttribution,
     }
     saveProfile(auth.key, updated)
     return envelope(200, toWireProfile(updated), 'PROFILE_UPDATED', 'Profile updated.')
