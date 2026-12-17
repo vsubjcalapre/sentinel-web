@@ -56,12 +56,7 @@ const { consent, openModal } = useCookieConsent()
               <td>{{ item.mechanism }}</td>
               <td>{{ item.category }}</td>
               <td>
-                <span
-                  class="bm-badge"
-                  :class="item.status === 'active' ? 'bm-badge--active' : 'bm-badge--planned'"
-                >
-                  {{ item.status === 'active' ? 'Active now' : 'Planned' }}
-                </span>
+                <DisclosureStatusBadge :status="item.status" />
               </td>
               <td>
                 <p>{{ item.purpose }}</p>
