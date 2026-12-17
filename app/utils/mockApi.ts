@@ -99,6 +99,115 @@ export const MOCK_TAXA: readonly TaxonSummary[] = [
   },
 ] as const
 
+function createMockFieldPhotoDataUri(
+  title: string,
+  subtitle: string,
+  topHex: string,
+  bottomHex: string,
+  accentHex: string,
+): string {
+  const safeTitle = title.replace(/[<>&'"]/g, '')
+  const safeSubtitle = subtitle.replace(/[<>&'"]/g, '')
+  const svg = [
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" role="img">',
+    `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${topHex}"/><stop offset="100%" stop-color="${bottomHex}"/></linearGradient></defs>`,
+    '<rect width="800" height="540" fill="url(#g)"/>',
+    `<path d="M0 360 Q220 300 440 340 T800 320 L800 540 L0 540 Z" fill="${accentHex}" opacity="0.45"/>`,
+    `<circle cx="640" cy="120" r="46" fill="#f7f4ed" opacity="0.16"/>`,
+    `<text x="48" y="452" font-family="Georgia,serif" font-size="30" fill="#f7f4ed" font-weight="600">${safeTitle}</text>`,
+    `<text x="48" y="490" font-family="system-ui,sans-serif" font-size="18" fill="#f7f4ed" opacity="0.86">${safeSubtitle}</text>`,
+    '</svg>',
+  ].join('')
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+}
+
+const MOCK_PHOTOS = {
+  hornbillCanopy: createMockFieldPhotoDataUri(
+    'Rufous Hornbill — Canopy',
+    'Mock field photograph · Upper ridge forest',
+    '#2a4035',
+    '#5e4a35',
+    '#1b2d24',
+  ),
+  hornbillProfile: createMockFieldPhotoDataUri(
+    'Rufous Hornbill — Perched',
+    'Mock field photograph · Dipterocarp branch',
+    '#344b3c',
+    '#6c573f',
+    '#213328',
+  ),
+  tarsierDusk: createMockFieldPhotoDataUri(
+    'Philippine Tarsier — Understory',
+    'Mock field photograph · Secondary forest at dusk',
+    '#253a30',
+    '#5c4833',
+    '#1a2a22',
+  ),
+  tarsierBranch: createMockFieldPhotoDataUri(
+    'Philippine Tarsier — Clinging',
+    'Mock field photograph · Vertical sapling perch',
+    '#304637',
+    '#6a553d',
+    '#1f3126',
+  ),
+  tarsierHabitat: createMockFieldPhotoDataUri(
+    'Philippine Tarsier — Habitat',
+    'Mock field photograph · Shaded bamboo and fern thicket',
+    '#2d4838',
+    '#524231',
+    '#1d3326',
+  ),
+  colugoTrunk: createMockFieldPhotoDataUri(
+    'Philippine Flying Lemur',
+    'Mock field photograph · Dipterocarp trunk',
+    '#384c3d',
+    '#67533f',
+    '#243328',
+  ),
+  monitorStream: createMockFieldPhotoDataUri(
+    'Water Monitor',
+    'Mock field photograph · Tributary river boulders',
+    '#324b4c',
+    '#5e5441',
+    '#1f3435',
+  ),
+  treeFrogLeaf: createMockFieldPhotoDataUri(
+    'Common Tree Frog',
+    'Mock field photograph · Banana leaf after rain',
+    '#2e513e',
+    '#4c573c',
+    '#1e382a',
+  ),
+  atlasMothWall: createMockFieldPhotoDataUri(
+    'Atlas Moth',
+    'Mock field photograph · Shaded veranda at dawn',
+    '#4c3c31',
+    '#6d5542',
+    '#2f241c',
+  ),
+  kingfisherMangrove: createMockFieldPhotoDataUri(
+    'Collared Kingfisher — Mangrove',
+    'Mock field photograph · Coastal ViSCA shoreline',
+    '#264b56',
+    '#486153',
+    '#1a353d',
+  ),
+  kingfisherPerch: createMockFieldPhotoDataUri(
+    'Collared Kingfisher — Perch',
+    'Mock field photograph · Low tide tidal branch',
+    '#2d5460',
+    '#526a5a',
+    '#1d3b44',
+  ),
+  heronCreek: createMockFieldPhotoDataUri(
+    'Little Heron',
+    'Mock field photograph · Estuarine creek bank',
+    '#324f54',
+    '#5a5e4d',
+    '#20363a',
+  ),
+} as const
+
 export const MOCK_PUBLIC_OBSERVATIONS: readonly PublicObservationDetail[] = [
   {
     id: 'obs-burauen-003',
@@ -113,9 +222,11 @@ export const MOCK_PUBLIC_OBSERVATIONS: readonly PublicObservationDetail[] = [
     isSensitive: true,
     attribution: 'Elena Santos',
     license: 'CC BY-NC 4.0',
-    thumbnailUrl: null,
-    fieldNotes: 'Pair heard calling along upper forest ridge canopy near Lake Mahagnao.',
-    photoUrls: [],
+    thumbnailUrl: MOCK_PHOTOS.hornbillCanopy,
+    description: 'Pair heard calling along upper forest ridge canopy near Lake Mahagnao.',
+    habitatNotes: 'Tall dipterocarp ridge canopy with epiphytes and fruiting figs.',
+    behaviorNotes: 'Alternating resonant calls between two individuals before gliding east.',
+    photoUrls: [MOCK_PHOTOS.hornbillCanopy, MOCK_PHOTOS.hornbillProfile],
   },
   {
     id: 'obs-baybay-002',
@@ -130,9 +241,15 @@ export const MOCK_PUBLIC_OBSERVATIONS: readonly PublicObservationDetail[] = [
     isSensitive: true,
     attribution: 'Anonymous Contributor',
     license: 'CC BY-NC 4.0',
-    thumbnailUrl: null,
-    fieldNotes: 'Observed resting in secondary forest understory at dusk.',
-    photoUrls: [],
+    thumbnailUrl: MOCK_PHOTOS.tarsierDusk,
+    description: 'Observed resting in secondary forest understory at dusk.',
+    habitatNotes: 'Dense bamboo and sapling understory along shaded foothill slope.',
+    behaviorNotes: 'Remained motionless on a vertical stem, turning head slowly toward insects.',
+    photoUrls: [
+      MOCK_PHOTOS.tarsierDusk,
+      MOCK_PHOTOS.tarsierBranch,
+      MOCK_PHOTOS.tarsierHabitat,
+    ],
   },
   {
     id: 'obs-ormoc-004',
@@ -147,9 +264,11 @@ export const MOCK_PUBLIC_OBSERVATIONS: readonly PublicObservationDetail[] = [
     isSensitive: false,
     attribution: 'Marco Reyes',
     license: 'CC BY-NC 4.0',
-    thumbnailUrl: null,
-    fieldNotes: 'Gliding between mature dipterocarp trunks near Lake Danao trail.',
-    photoUrls: [],
+    thumbnailUrl: MOCK_PHOTOS.colugoTrunk,
+    description: 'Gliding between mature dipterocarp trunks near Lake Danao trail.',
+    habitatNotes: 'Mid-elevation mossy forest edge.',
+    behaviorNotes: null,
+    photoUrls: [MOCK_PHOTOS.colugoTrunk],
   },
   {
     id: 'obs-abuyog-005',
@@ -164,9 +283,11 @@ export const MOCK_PUBLIC_OBSERVATIONS: readonly PublicObservationDetail[] = [
     isSensitive: false,
     attribution: 'Anonymous Contributor',
     license: 'CC BY-NC 4.0',
-    thumbnailUrl: null,
-    fieldNotes: 'Basking on river boulders beside clear tributary stream.',
-    photoUrls: [],
+    thumbnailUrl: MOCK_PHOTOS.monitorStream,
+    description: 'Basking on river boulders beside clear tributary stream.',
+    habitatNotes: 'Rocky riparian corridor bordered by secondary vegetation.',
+    behaviorNotes: null,
+    photoUrls: [MOCK_PHOTOS.monitorStream],
   },
   {
     id: 'obs-baybay-006',
@@ -181,9 +302,11 @@ export const MOCK_PUBLIC_OBSERVATIONS: readonly PublicObservationDetail[] = [
     isSensitive: false,
     attribution: 'Elena Santos',
     license: 'CC BY-NC 4.0',
-    thumbnailUrl: null,
-    fieldNotes: 'Clinging to banana leaf near damp hillside drainage after evening rain.',
-    photoUrls: [],
+    thumbnailUrl: MOCK_PHOTOS.treeFrogLeaf,
+    description: 'Clinging to banana leaf near damp hillside drainage after evening rain.',
+    habitatNotes: null,
+    behaviorNotes: 'Stationary on broad leaf surface during light drizzle.',
+    photoUrls: [MOCK_PHOTOS.treeFrogLeaf],
   },
   {
     id: 'obs-palo-007',
@@ -198,9 +321,11 @@ export const MOCK_PUBLIC_OBSERVATIONS: readonly PublicObservationDetail[] = [
     isSensitive: false,
     attribution: 'Lina Cruz',
     license: 'CC BY-NC 4.0',
-    thumbnailUrl: null,
-    fieldNotes: 'Resting on shaded veranda wall at dawn with wings intact.',
-    photoUrls: [],
+    thumbnailUrl: MOCK_PHOTOS.atlasMothWall,
+    description: 'Resting on shaded veranda wall at dawn with wings intact.',
+    habitatNotes: null,
+    behaviorNotes: null,
+    photoUrls: [MOCK_PHOTOS.atlasMothWall],
   },
   {
     id: 'obs-baybay-001',
@@ -215,9 +340,11 @@ export const MOCK_PUBLIC_OBSERVATIONS: readonly PublicObservationDetail[] = [
     isSensitive: false,
     attribution: 'Elena Santos',
     license: 'CC BY-NC 4.0',
-    thumbnailUrl: null,
-    fieldNotes: 'Perched along coastal mangroves near ViSCA shoreline at low tide.',
-    photoUrls: [],
+    thumbnailUrl: MOCK_PHOTOS.kingfisherMangrove,
+    description: 'Perched along coastal mangroves near ViSCA shoreline at low tide.',
+    habitatNotes: 'Coastal mangrove fringe overlooking shallow intertidal flats.',
+    behaviorNotes: null,
+    photoUrls: [MOCK_PHOTOS.kingfisherMangrove, MOCK_PHOTOS.kingfisherPerch],
   },
   {
     id: 'obs-baybay-008',
@@ -232,9 +359,11 @@ export const MOCK_PUBLIC_OBSERVATIONS: readonly PublicObservationDetail[] = [
     isSensitive: false,
     attribution: 'Marco Reyes',
     license: 'CC BY-NC 4.0',
-    thumbnailUrl: null,
-    fieldNotes: 'Foraging quietly along estuarine creek bank at mid-morning.',
-    photoUrls: [],
+    thumbnailUrl: MOCK_PHOTOS.heronCreek,
+    description: 'Foraging quietly along estuarine creek bank at mid-morning.',
+    habitatNotes: null,
+    behaviorNotes: 'Stalking shallow water edge with slow steps.',
+    photoUrls: [MOCK_PHOTOS.heronCreek],
   },
   {
     id: 'obs-baybay-009',
@@ -250,7 +379,9 @@ export const MOCK_PUBLIC_OBSERVATIONS: readonly PublicObservationDetail[] = [
     attribution: 'Anonymous Contributor',
     license: 'CC BY-NC 4.0',
     thumbnailUrl: null,
-    fieldNotes: 'Emerging from mangrove burrow along muddy intertidal margin.',
+    description: null,
+    habitatNotes: null,
+    behaviorNotes: null,
     photoUrls: [],
   },
 ] as const
@@ -833,7 +964,15 @@ export const mockApiTransport: ApiTransport = (request) => {
       if (query.date_from && obs.observedOn < query.date_from) return false
       if (query.date_to && obs.observedOn > query.date_to) return false
       return true
-    }).map(({ fieldNotes: _notes, photoUrls: _photos, ...summary }) => summary)
+    }).map(
+      ({
+        description: _description,
+        habitatNotes: _habitat,
+        behaviorNotes: _behavior,
+        photoUrls: _photos,
+        ...summary
+      }) => summary,
+    )
 
     const offset = query.offset ? Math.max(0, Number.parseInt(query.offset, 10) || 0) : 0
     const limit = query.limit ? Math.min(100, Math.max(1, Number.parseInt(query.limit, 10) || 50)) : 50

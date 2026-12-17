@@ -20,7 +20,8 @@ const { consent, openModal } = useCookieConsent()
       <p>
         <strong>{{ COMPLIANCE_META.appName }}</strong> is designed with zero advertising cookies,
         zero third-party analytics trackers, and zero external web-font CDNs. Interactive map pages
-        (such as the clustered wildlife map on <code class="bm-code">/explore</code> and the
+        (such as the clustered wildlife map on <code class="bm-code">/explore</code>, approved
+        Observation previews on <code class="bm-code">/observations/[id]</code>, and the
         Observation location picker on <code class="bm-code">/submit</code>) load
         raster map tiles directly from OpenStreetMap, which receives your browser&rsquo;s IP address
         without setting cookies or writing browser storage keys. We distinguish

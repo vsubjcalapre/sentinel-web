@@ -9,6 +9,9 @@ import {
   EXPLORE_DEFAULT_ZOOM,
   EXPLORE_LEYTE_MAX_BOUNDS,
   EXPLORE_MIN_ZOOM,
+  OSM_TILE_ATTRIBUTION,
+  OSM_TILE_REFERRER_POLICY,
+  OSM_TILE_URL,
   getSensitiveGridBounds,
   isSensitiveObservation,
   type ViewportBounds,
@@ -224,10 +227,10 @@ onMounted(() => {
 
   L.control.zoom({ position: 'bottomright' }).addTo(mapInstance)
 
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  L.tileLayer(OSM_TILE_URL, {
+    attribution: OSM_TILE_ATTRIBUTION,
     maxZoom: 18,
+    referrerPolicy: OSM_TILE_REFERRER_POLICY,
   }).addTo(mapInstance)
 
   sensitiveGridLayer = L.layerGroup().addTo(mapInstance)
