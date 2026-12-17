@@ -115,7 +115,7 @@ export interface ExactLocation {
 
 export interface TaxonSummary {
   id: string
-  scientificName: string
+  scientificName: string | null
   commonName: string
   category: TaxonCategory
   sensitiveByDefault: boolean
@@ -154,7 +154,9 @@ export interface PublicObservation {
 }
 
 export interface PublicObservationDetail extends PublicObservation {
-  fieldNotes: string
+  description: string | null
+  habitatNotes: string | null
+  behaviorNotes: string | null
   photoUrls: string[]
 }
 

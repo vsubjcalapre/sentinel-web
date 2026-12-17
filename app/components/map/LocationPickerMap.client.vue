@@ -2,6 +2,11 @@
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { ExactLocation } from '~/types/api'
+import {
+  OSM_TILE_ATTRIBUTION,
+  OSM_TILE_REFERRER_POLICY,
+  OSM_TILE_URL,
+} from '~/utils/explore'
 import { BAYBAY_CENTER, roundCoord, validateCoordinates } from '~/utils/observationSubmission'
 
 const props = withDefaults(
@@ -77,9 +82,10 @@ onMounted(() => {
     scrollWheelZoom: true,
   })
 
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  L.tileLayer(OSM_TILE_URL, {
+    attribution: OSM_TILE_ATTRIBUTION,
     maxZoom: 19,
+    referrerPolicy: OSM_TILE_REFERRER_POLICY,
   }).addTo(mapInstance)
 
   if (initialValid) {

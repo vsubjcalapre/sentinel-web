@@ -37,6 +37,11 @@ export const EXPLORE_LEYTE_MAX_BOUNDS: LatLngBoundsTuple = [
 
 export const EXPLORE_PAGE_SIZE = 100
 
+export const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+export const OSM_TILE_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+export const OSM_TILE_REFERRER_POLICY = 'origin' as const
+
 /** Deterministic ~5 km grid cell size from v1.0.0.sql (`snap_to_grid_5km`). */
 export const SENSITIVE_GRID_STEP_DEG = 0.045
 

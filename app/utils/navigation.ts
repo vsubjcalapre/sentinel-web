@@ -31,5 +31,8 @@ export function getAccountNavLink(role: UserRole | null): NavLinkItem {
 }
 
 export function isNavLinkActive(currentPath: string, item: NavLinkItem): boolean {
+  if (item.to === '/explore' && currentPath.startsWith('/observations/')) {
+    return true
+  }
   return currentPath === item.to || currentPath.startsWith(`${item.to}/`)
 }
