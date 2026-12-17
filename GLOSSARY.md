@@ -10,6 +10,10 @@ Public web interface and regulatory compliance portal for BioMap Leyte, Makersph
 The public-facing wildlife observation platform operated by Makersphere for Leyte.
 _Avoid_: Sentinel (internal project code name only)
 
+**Workspace**:
+The interactive area of BioMap Leyte where Public Visitors explore approved Observations and signed-in Contributors, Reviewers, and Administrators manage submissions, the Review Queue, and Reports — distinct from the public landing page and legal notices.
+_Avoid_: Dashboard, app portal
+
 **Contributor Consent**:
 A signed-in user's explicit acceptance of the current Privacy Notice (RA 10173) and the CC BY-NC 4.0 license, required before submitting wildlife records.
 _Avoid_: Consent (unqualified), cookie consent

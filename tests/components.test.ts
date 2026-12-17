@@ -9,6 +9,7 @@ import CookiePreferencesModal from '~/components/CookiePreferencesModal.vue'
 import HomePage from '~/pages/index.vue'
 import DataDeletionPage from '~/pages/data-deletion.vue'
 import type { CookieConsentRecord } from '~/utils/cookieConsent'
+import { getHeaderWorkspaceLink, getRoleLabel, getUserInitials } from '~/utils/navigation'
 import type { UserProfile, UserRole } from '~/types/api'
 
 const mockUser = ref<UserProfile | null>(null)
@@ -123,7 +124,7 @@ describe('shell, cookie consent UI, and data deletion page', () => {
       .findAll('.bm-nav--desktop a')
       .map((a) => a.attributes('href'))
 
-  it('SiteHeader renders product icon and name linking home and toggles mobile menu', async () => {
+  it('SiteHeader renders slim public header with Explore CTA, Privacy, Sign in, and mobile menu toggle', async () => {
     const wrapper = mount(SiteHeader, {
       global: { stubs: { NuxtLink: NuxtLinkStub } },
     })
@@ -134,19 +135,22 @@ describe('shell, cookie consent UI, and data deletion page', () => {
     expect(homeLink.text()).toContain('BioMap Leyte')
     expect(homeLink.find('img, svg').exists()).toBe(true)
 
+    const workspaceCta = wrapper.find('[data-testid="nav-workspace-cta"]')
+    expect(workspaceCta.exists()).toBe(true)
+    expect(workspaceCta.attributes('href')).toBe('/explore')
+    expect(workspaceCta.text()).toContain('Explore')
+
     const desktopHrefs = getDesktopNavHrefs()
-    expect(desktopHrefs).toContain('/explore')
-    expect(desktopHrefs).toContain('/sign-in')
-    expect(desktopHrefs).not.toContain('/submit')
-    expect(desktopHrefs).not.toContain('/review')
-    expect(desktopHrefs).not.toContain('/reports')
+    expect(desktopHrefs).toEqual(['/privacy', '/sign-in', '/explore'])
+    expect(wrapper.find('[data-testid="nav-account-trigger"]').exists()).toBe(false)
 
     expect(wrapper.find('[data-testid="mobile-nav"]').exists()).toBe(false)
     await wrapper.get('[data-testid="mobile-menu-toggle"]').trigger('click')
     expect(wrapper.find('[data-testid="mobile-nav"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="mobile-nav"]').text()).toContain('Explore')
   })
 
-  it('SiteHeader adapts navigation links for Contributor, Reviewer, and Administrator roles', () => {
+  it('SiteHeader stays slim for Contributor, Reviewer, and Administrator with Open workspace CTA and account popover', async () => {
     mockUser.value = {
       displayName: 'Elena Santos',
       role: 'contributor',
@@ -158,46 +162,84 @@ describe('shell, cookie consent UI, and data deletion page', () => {
     }
     mockAccessToken.value = 'mock-contributor'
 
-    const contributorNav = getDesktopNavHrefs()
-    expect(contributorNav).toContain('/submit')
-    expect(contributorNav).toContain('/my-observations')
-    expect(contributorNav).toContain('/profile')
-    expect(contributorNav).not.toContain('/review')
-    expect(contributorNav).not.toContain('/reports')
+    const checkSlimRoleHeader = async (role: UserRole, expectedRoleLabel: string) => {
+      mockUser.value = { ...mockUser.value!, role }
+      const wrapper = mount(SiteHeader, {
+        global: { stubs: { NuxtLink: NuxtLinkStub } },
+      })
 
-    mockUser.value = { ...mockUser.value, role: 'reviewer' }
-    const reviewerNav = getDesktopNavHrefs()
-    expect(reviewerNav).toContain('/review')
-    expect(reviewerNav).not.toContain('/reports')
+      const topLevelHrefs = wrapper.findAll('.bm-nav--desktop > a').map((a) => a.attributes('href'))
+      expect(topLevelHrefs).toEqual(['/privacy', '/explore'])
+      expect(wrapper.get('[data-testid="nav-workspace-cta"]').text()).toContain('Open workspace')
 
-    mockUser.value = { ...mockUser.value, role: 'administrator' }
-    const adminNav = getDesktopNavHrefs()
-    expect(adminNav).toContain('/review')
-    expect(adminNav).toContain('/reports')
+      const trigger = wrapper.get('[data-testid="nav-account-trigger"]')
+      expect(trigger.text()).toContain('ES')
+      expect(wrapper.find('[data-testid="nav-account-menu"]').exists()).toBe(false)
+
+      await trigger.trigger('click')
+      const menu = wrapper.get('[data-testid="nav-account-menu"]')
+      expect(menu.text()).toContain('Elena Santos')
+      expect(menu.text()).toContain(expectedRoleLabel)
+      expect(menu.get('[data-testid="nav-account-link"]').attributes('href')).toBe('/profile')
+      expect(menu.find('[data-testid="nav-sign-out-btn"]').exists()).toBe(true)
+
+      wrapper.unmount()
+    }
+
+    await checkSlimRoleHeader('contributor', 'Contributor')
+    await checkSlimRoleHeader('reviewer', 'Reviewer')
+    await checkSlimRoleHeader('administrator', 'Administrator')
   })
 
-  it('SiteHeader shows Sign out when authenticated and clears session safely', async () => {
+  it('SiteHeader signs out from account popover and closes popover on Escape', async () => {
     mockUser.value = {
       displayName: 'Elena Santos',
-      role: 'contributor',
+      role: 'administrator',
       attributionPreference: 'display_name',
       consentRequired: false,
       consentNoticeVersion: '1.0',
       consentGivenAt: '2026-11-10T08:00:00Z',
       licenseAcceptedAt: '2026-11-10T08:00:00Z',
     }
-    mockAccessToken.value = 'mock-contributor'
+    mockAccessToken.value = 'mock-admin'
 
     const wrapper = mount(SiteHeader, {
       global: { stubs: { NuxtLink: NuxtLinkStub } },
     })
 
-    const signOutBtn = wrapper.find('[data-testid="nav-sign-out-btn"]')
-    expect(signOutBtn.exists()).toBe(true)
+    await wrapper.get('[data-testid="nav-account-trigger"]').trigger('click')
+    expect(wrapper.find('[data-testid="nav-account-menu"]').exists()).toBe(true)
 
-    await signOutBtn.trigger('click')
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[data-testid="nav-account-menu"]').exists()).toBe(false)
+
+    await wrapper.get('[data-testid="nav-account-trigger"]').trigger('click')
+    await wrapper.get('[data-testid="nav-sign-out-btn"]').trigger('click')
     expect(mockSignOut).toHaveBeenCalledTimes(1)
     expect(mockNavigateTo).toHaveBeenCalledWith('/', { replace: true })
+  })
+
+  it('navigation helpers derive workspace CTA, role labels, and user initials cleanly', () => {
+    expect(getHeaderWorkspaceLink(null)).toEqual({ to: '/explore', label: 'Explore' })
+    expect(getHeaderWorkspaceLink('contributor')).toEqual({
+      to: '/explore',
+      label: 'Open workspace',
+    })
+    expect(getHeaderWorkspaceLink('administrator')).toEqual({
+      to: '/explore',
+      label: 'Open workspace',
+    })
+
+    expect(getRoleLabel('contributor')).toBe('Contributor')
+    expect(getRoleLabel('reviewer')).toBe('Reviewer')
+    expect(getRoleLabel('administrator')).toBe('Administrator')
+
+    expect(getUserInitials('Elena Santos')).toBe('ES')
+    expect(getUserInitials('Maria Clara Reyes')).toBe('MR')
+    expect(getUserInitials('Admin')).toBe('AD')
+    expect(getUserInitials('   ')).toBe('A')
+    expect(getUserInitials(null)).toBe('A')
   })
 
   it('HomePage renders Explore CTA, compliance links, and restricted-access notice when redirected', async () => {

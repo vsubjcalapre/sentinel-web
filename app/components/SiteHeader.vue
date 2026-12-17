@@ -1,26 +1,49 @@
 <script setup lang="ts">
 import UiOwlMascot from '~/components/ui/OwlMascot.vue'
 import { COMPLIANCE_LINKS, COMPLIANCE_META } from '~/data/compliance'
-import { getAccountNavLink, getPrimaryNavLinks, isNavLinkActive } from '~/utils/navigation'
+import {
+  getAccountNavLink,
+  getHeaderWorkspaceLink,
+  getRoleLabel,
+  getUserInitials,
+  isNavLinkActive,
+} from '~/utils/navigation'
 
 const route = useRoute()
-const { role, isAuthenticated, signOut } = useAuthSession()
+const { user, role, isAuthenticated, signOut } = useAuthSession()
+
 const isMenuOpen = ref(false)
+const isAccountMenuOpen = ref(false)
 const isSigningOut = ref(false)
 const isScrolled = ref(false)
+
+const accountMenuRef = ref<HTMLElement | null>(null)
+const accountTriggerRef = ref<HTMLButtonElement | null>(null)
 
 function updateScrollState() {
   if (typeof window === 'undefined') return
   isScrolled.value = window.scrollY > 12
 }
 
-const primaryLinks = computed(() => getPrimaryNavLinks(role.value))
+const workspaceLink = computed(() => getHeaderWorkspaceLink(role.value))
 const accountLink = computed(() => getAccountNavLink(role.value))
+const displayName = computed(() => user.value?.displayName?.trim() || 'Account')
+const userInitials = computed(() => getUserInitials(user.value?.displayName))
+const roleLabel = computed(() => (role.value ? getRoleLabel(role.value) : ''))
+
+function toggleAccountMenu() {
+  isAccountMenuOpen.value = !isAccountMenuOpen.value
+}
+
+function closeAccountMenu() {
+  isAccountMenuOpen.value = false
+}
 
 async function onSignOut() {
   if (isSigningOut.value) return
   isSigningOut.value = true
   isMenuOpen.value = false
+  isAccountMenuOpen.value = false
   try {
     await signOut()
     await navigateTo('/', { replace: true })
@@ -33,12 +56,26 @@ watch(
   () => route.path,
   () => {
     isMenuOpen.value = false
+    isAccountMenuOpen.value = false
   },
 )
 
 const onKeydown = (event: KeyboardEvent) => {
-  if (event.key === 'Escape' && isMenuOpen.value) {
+  if (event.key !== 'Escape') return
+  if (isAccountMenuOpen.value) {
+    isAccountMenuOpen.value = false
+    accountTriggerRef.value?.focus()
+  }
+  if (isMenuOpen.value) {
     isMenuOpen.value = false
+  }
+}
+
+const onDocumentPointerDown = (event: PointerEvent) => {
+  if (!isAccountMenuOpen.value) return
+  const target = event.target as Node | null
+  if (target && accountMenuRef.value && !accountMenuRef.value.contains(target)) {
+    isAccountMenuOpen.value = false
   }
 }
 
@@ -46,11 +83,13 @@ onMounted(() => {
   updateScrollState()
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('scroll', updateScrollState, { passive: true })
+  document.addEventListener('pointerdown', onDocumentPointerDown)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('scroll', updateScrollState)
+  document.removeEventListener('pointerdown', onDocumentPointerDown)
 })
 </script>
 
@@ -64,18 +103,6 @@ onBeforeUnmount(() => {
 
       <nav class="bm-nav bm-nav--desktop" aria-label="Primary navigation">
         <NuxtLink
-          v-for="item in primaryLinks"
-          :key="item.to"
-          :to="item.to"
-          class="bm-nav__link"
-          :class="{ 'bm-nav__link--active': isNavLinkActive(route.path, item) }"
-        >
-          {{ item.label }}
-        </NuxtLink>
-
-        <span class="bm-nav__divider" aria-hidden="true" />
-
-        <NuxtLink
           to="/privacy"
           class="bm-nav__link"
           :class="{ 'bm-nav__link--active': route.path === '/privacy' }"
@@ -84,24 +111,133 @@ onBeforeUnmount(() => {
         </NuxtLink>
 
         <NuxtLink
+          v-if="!isAuthenticated"
           :to="accountLink.to"
-          class="bm-nav__account"
-          :class="{ 'bm-nav__account--active': isNavLinkActive(route.path, accountLink) }"
+          class="bm-nav__signin"
+          :class="{ 'bm-nav__signin--active': isNavLinkActive(route.path, accountLink) }"
           data-testid="nav-account-link"
         >
           {{ accountLink.label }}
         </NuxtLink>
 
-        <button
-          v-if="isAuthenticated"
-          type="button"
-          class="bm-nav__signout"
-          :disabled="isSigningOut"
-          data-testid="nav-sign-out-btn"
-          @click="onSignOut"
+        <NuxtLink
+          :to="workspaceLink.to"
+          class="bm-nav__workspace"
+          data-testid="nav-workspace-cta"
         >
-          Sign out
-        </button>
+          <svg
+            class="bm-nav__workspace-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+            <line x1="9" y1="3" x2="9" y2="18" />
+            <line x1="15" y1="6" x2="15" y2="21" />
+          </svg>
+          <span>{{ workspaceLink.label }}</span>
+        </NuxtLink>
+
+        <div v-if="isAuthenticated" ref="accountMenuRef" class="bm-account-menu">
+          <button
+            ref="accountTriggerRef"
+            type="button"
+            class="bm-account-trigger"
+            :class="{ 'bm-account-trigger--open': isAccountMenuOpen }"
+            aria-haspopup="menu"
+            :aria-expanded="isAccountMenuOpen"
+            aria-controls="site-account-menu"
+            :aria-label="`Account menu for ${displayName}`"
+            data-testid="nav-account-trigger"
+            @click="toggleAccountMenu"
+          >
+            <span class="bm-account-avatar" aria-hidden="true">{{ userInitials }}</span>
+            <svg
+              class="bm-account-chevron"
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 6l4 4 4-4"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+
+          <div
+            v-if="isAccountMenuOpen"
+            id="site-account-menu"
+            class="bm-account-popover"
+            role="menu"
+            data-testid="nav-account-menu"
+          >
+            <div class="bm-account-popover__identity">
+              <span class="bm-account-popover__name">{{ displayName }}</span>
+              <span v-if="roleLabel" class="bm-account-popover__role">{{ roleLabel }}</span>
+            </div>
+
+            <hr class="bm-account-popover__divider" />
+
+            <NuxtLink
+              :to="accountLink.to"
+              class="bm-account-popover__item"
+              :class="{ 'bm-account-popover__item--active': isNavLinkActive(route.path, accountLink) }"
+              role="menuitem"
+              data-testid="nav-account-link"
+              @click="closeAccountMenu"
+            >
+              <svg
+                class="bm-account-popover__icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              <span>{{ accountLink.label }}</span>
+            </NuxtLink>
+
+            <button
+              type="button"
+              class="bm-account-popover__item bm-account-popover__signout"
+              role="menuitem"
+              :disabled="isSigningOut"
+              data-testid="nav-sign-out-btn"
+              @click="onSignOut"
+            >
+              <svg
+                class="bm-account-popover__icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+              <span>Sign out</span>
+            </button>
+          </div>
+        </div>
       </nav>
 
       <button
@@ -131,15 +267,34 @@ onBeforeUnmount(() => {
     >
       <div class="bm-container bm-mobile-nav__inner">
         <NuxtLink
-          v-for="item in primaryLinks"
-          :key="item.to"
-          :to="item.to"
-          class="bm-mobile-nav__link"
-          :class="{ 'bm-mobile-nav__link--active': isNavLinkActive(route.path, item) }"
+          :to="workspaceLink.to"
+          class="bm-mobile-nav__workspace"
           @click="isMenuOpen = false"
         >
-          <span>{{ item.label }}</span>
+          <svg
+            class="bm-nav__workspace-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+            <line x1="9" y1="3" x2="9" y2="18" />
+            <line x1="15" y1="6" x2="15" y2="21" />
+          </svg>
+          <span>{{ workspaceLink.label }}</span>
         </NuxtLink>
+
+        <div v-if="isAuthenticated" class="bm-mobile-nav__identity">
+          <span class="bm-account-avatar" aria-hidden="true">{{ userInitials }}</span>
+          <div class="bm-mobile-nav__identity-text">
+            <span class="bm-account-popover__name">{{ displayName }}</span>
+            <span v-if="roleLabel" class="bm-account-popover__role">{{ roleLabel }}</span>
+          </div>
+        </div>
 
         <NuxtLink
           :to="accountLink.to"
@@ -190,19 +345,13 @@ onBeforeUnmount(() => {
 }
 
 .bm-header--scrolled {
-  background-color: color-mix(in srgb, var(--bm-bg-surface) 74%, transparent);
+  background-color: color-mix(in srgb, var(--bm-bg-surface) 78%, transparent);
   backdrop-filter: blur(16px) saturate(145%);
   -webkit-backdrop-filter: blur(16px) saturate(145%);
   border-bottom-color: var(--bm-border-subtle);
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--bm-bg-surface) 92%, transparent),
     var(--bm-shadow-md);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bm-header {
-    transition: none;
-  }
 }
 
 .bm-header__inner {
@@ -237,8 +386,8 @@ onBeforeUnmount(() => {
 .bm-nav--desktop {
   align-items: center;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--bm-space-1);
+  flex-wrap: nowrap;
+  gap: var(--bm-space-3);
 }
 
 .bm-nav__link {
@@ -246,7 +395,7 @@ onBeforeUnmount(() => {
   color: var(--bm-ink-secondary);
   font-size: var(--bm-text-sm);
   font-weight: 500;
-  padding: var(--bm-space-2) var(--bm-space-4);
+  padding: var(--bm-space-2) var(--bm-space-3);
   text-decoration: none;
   transition: background-color var(--bm-transition-fast), color var(--bm-transition-fast);
   white-space: nowrap;
@@ -263,73 +412,212 @@ onBeforeUnmount(() => {
   font-weight: 600;
 }
 
-.bm-nav__divider {
-  background-color: var(--bm-border-subtle);
-  height: var(--bm-space-5);
-  margin-inline: var(--bm-space-1);
-  width: 1px;
-}
-
-.bm-nav__account {
+.bm-nav__signin {
   align-items: center;
-  border: 1px solid var(--bm-brand-primary);
+  border: 1px solid var(--bm-border-strong);
   border-radius: var(--bm-radius-pill);
-  color: var(--bm-brand-primary);
+  color: var(--bm-ink-primary);
   display: inline-flex;
   font-size: var(--bm-text-sm);
-  font-weight: 600;
-  margin-left: var(--bm-space-1);
-  min-height: 2.5rem;
-  padding: var(--bm-space-2) var(--bm-space-4);
+  font-weight: 500;
+  min-height: 2.375rem;
+  padding: 0 var(--bm-space-4);
   text-decoration: none;
-  transition: background-color var(--bm-transition-fast), color var(--bm-transition-fast);
+  transition: background-color var(--bm-transition-fast), border-color var(--bm-transition-fast);
+  white-space: nowrap;
 }
 
-.bm-nav__account:hover,
-.bm-nav__account--active {
-  background-color: var(--bm-brand-primary);
-  color: var(--bm-ink-inverse);
+.bm-nav__signin:hover,
+.bm-nav__signin--active {
+  background-color: var(--bm-bg-surface);
+  border-color: var(--bm-brand-primary);
 }
 
-.bm-nav__signout {
-  background-color: transparent;
+.bm-nav__workspace,
+.bm-mobile-nav__workspace {
+  align-items: center;
+  background-color: var(--bm-cta-gold);
+  border: 1px solid var(--bm-lip-gold);
+  border-radius: var(--bm-radius-md);
+  box-shadow: 0 3px 0 var(--bm-lip-gold);
+  color: var(--bm-ink-primary);
+  font-family: var(--bm-font-sans);
+  font-size: var(--bm-text-sm);
+  font-weight: 700;
+  gap: var(--bm-space-2);
+  text-decoration: none;
+  transition: background-color var(--bm-transition-fast), transform var(--bm-transition-fast),
+    box-shadow var(--bm-transition-fast);
+}
+
+.bm-nav__workspace {
+  display: inline-flex;
+  min-height: 2.375rem;
+  padding: 0 var(--bm-space-4);
+  white-space: nowrap;
+}
+
+.bm-nav__workspace:hover,
+.bm-mobile-nav__workspace:hover {
+  background-color: var(--bm-cta-gold-hover);
+}
+
+.bm-nav__workspace:active,
+.bm-mobile-nav__workspace:active {
+  box-shadow: 0 1px 0 var(--bm-lip-gold);
+  transform: translateY(2px);
+}
+
+.bm-nav__workspace-icon {
+  flex-shrink: 0;
+  height: 1rem;
+  width: 1rem;
+}
+
+.bm-account-menu {
+  position: relative;
+}
+
+.bm-account-trigger {
+  align-items: center;
+  background-color: var(--bm-bg-surface);
   border: 1px solid var(--bm-border-subtle);
   border-radius: var(--bm-radius-pill);
   color: var(--bm-ink-secondary);
   cursor: pointer;
-  font-family: var(--bm-font-sans);
-  font-size: var(--bm-text-sm);
-  font-weight: 500;
-  min-height: 2.5rem;
-  padding: var(--bm-space-2) var(--bm-space-4);
-  transition: background-color var(--bm-transition-fast), color var(--bm-transition-fast),
-    border-color var(--bm-transition-fast);
-  white-space: nowrap;
+  display: inline-flex;
+  gap: var(--bm-space-1);
+  min-height: 2.375rem;
+  padding: var(--bm-space-1) var(--bm-space-2) var(--bm-space-1) var(--bm-space-1);
+  transition: background-color var(--bm-transition-fast), border-color var(--bm-transition-fast),
+    color var(--bm-transition-fast);
 }
 
-.bm-nav__signout:hover {
-  background-color: var(--bm-bg-nav-hover);
+.bm-account-trigger:hover,
+.bm-account-trigger--open {
   border-color: var(--bm-border-strong);
   color: var(--bm-ink-primary);
 }
 
-.bm-nav__signout:active {
-  transform: translateY(1px);
+.bm-account-avatar {
+  align-items: center;
+  background-color: var(--bm-brand-primary);
+  border-radius: var(--bm-radius-pill);
+  color: var(--bm-ink-inverse);
+  display: inline-flex;
+  flex-shrink: 0;
+  font-family: var(--bm-font-sans);
+  font-size: var(--bm-text-xs);
+  font-weight: 700;
+  height: 1.75rem;
+  justify-content: center;
+  letter-spacing: 0.02em;
+  width: 1.75rem;
 }
 
-.bm-nav__signout:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-  transform: none;
+.bm-account-chevron {
+  transition: transform var(--bm-transition-fast);
 }
 
-.bm-mobile-nav__signout {
+.bm-account-trigger--open .bm-account-chevron {
+  transform: rotate(180deg);
+}
+
+.bm-account-popover {
+  background-color: var(--bm-bg-surface);
+  border: 1px solid var(--bm-border-subtle);
+  border-radius: var(--bm-radius-lg);
+  box-shadow: var(--bm-shadow-md);
+  display: flex;
+  flex-direction: column;
+  min-width: 13.5rem;
+  padding: var(--bm-space-2);
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--bm-space-2));
+  z-index: var(--bm-z-banner);
+}
+
+.bm-account-popover__identity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: var(--bm-space-2) var(--bm-space-3);
+}
+
+.bm-account-popover__name {
+  color: var(--bm-ink-primary);
+  font-size: var(--bm-text-sm);
+  font-weight: 600;
+  line-height: var(--bm-leading-snug);
+  overflow-wrap: anywhere;
+}
+
+.bm-account-popover__role {
+  color: var(--bm-ink-muted);
+  font-size: var(--bm-text-xs);
+  font-weight: 500;
+  line-height: var(--bm-leading-snug);
+}
+
+.bm-account-popover__divider {
+  border: 0;
+  border-top: 1px solid var(--bm-border-hairline);
+  margin: var(--bm-space-1) 0;
+}
+
+.bm-account-popover__item {
+  align-items: center;
   background: transparent;
   border: 0;
+  border-radius: var(--bm-radius-sm);
+  color: var(--bm-ink-secondary);
   cursor: pointer;
+  display: flex;
   font-family: var(--bm-font-sans);
+  font-size: var(--bm-text-sm);
+  font-weight: 500;
+  gap: var(--bm-space-2);
+  padding: var(--bm-space-2) var(--bm-space-3);
   text-align: left;
+  text-decoration: none;
+  transition: background-color var(--bm-transition-fast), color var(--bm-transition-fast);
   width: 100%;
+}
+
+.bm-account-popover__item:hover,
+.bm-account-popover__item--active {
+  background-color: var(--bm-bg-nav-hover);
+  color: var(--bm-ink-primary);
+}
+
+.bm-account-popover__signout:hover {
+  background-color: var(--bm-status-danger-soft);
+  color: var(--bm-status-danger);
+}
+
+.bm-account-popover__signout:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.bm-account-popover__icon {
+  flex-shrink: 0;
+  height: 1rem;
+  width: 1rem;
+}
+
+.bm-brand:focus-visible,
+.bm-nav__link:focus-visible,
+.bm-nav__signin:focus-visible,
+.bm-nav__workspace:focus-visible,
+.bm-account-trigger:focus-visible,
+.bm-account-popover__item:focus-visible,
+.bm-menu-btn:focus-visible,
+.bm-mobile-nav__workspace:focus-visible,
+.bm-mobile-nav__link:focus-visible {
+  outline: 2px solid var(--bm-focus-ring);
+  outline-offset: 2px;
 }
 
 .bm-menu-btn {
@@ -355,12 +643,6 @@ onBeforeUnmount(() => {
   transform: translateY(1px);
 }
 
-.bm-menu-btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-  transform: none;
-}
-
 .bm-mobile-nav {
   background-color: var(--bm-bg-surface);
   border-top: 1px solid var(--bm-border-subtle);
@@ -370,16 +652,41 @@ onBeforeUnmount(() => {
 .bm-mobile-nav__inner {
   display: flex;
   flex-direction: column;
-  gap: var(--bm-space-1);
-  padding-block: var(--bm-space-3);
+  gap: var(--bm-space-2);
+  padding-block: var(--bm-space-4);
+}
+
+.bm-mobile-nav__workspace {
+  display: flex;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: var(--bm-space-2) var(--bm-space-4);
+}
+
+.bm-mobile-nav__identity {
+  align-items: center;
+  background-color: var(--bm-bg-canvas);
+  border: 1px solid var(--bm-border-subtle);
+  border-radius: var(--bm-radius-md);
+  display: flex;
+  gap: var(--bm-space-3);
+  margin-top: var(--bm-space-1);
+  padding: var(--bm-space-3);
+}
+
+.bm-mobile-nav__identity-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
 }
 
 .bm-mobile-nav__section-label {
   color: var(--bm-ink-muted);
   font-size: var(--bm-text-sm);
   font-weight: 600;
-  margin: var(--bm-space-3) 0 var(--bm-space-1);
-  padding-inline: var(--bm-space-4);
+  margin: var(--bm-space-2) 0 0;
+  padding-inline: var(--bm-space-3);
 }
 
 .bm-mobile-nav__link {
@@ -390,7 +697,7 @@ onBeforeUnmount(() => {
   font-size: var(--bm-text-base);
   font-weight: 500;
   justify-content: space-between;
-  padding: var(--bm-space-3) var(--bm-space-4);
+  padding: var(--bm-space-2) var(--bm-space-3);
   text-decoration: none;
   transition: background-color var(--bm-transition-fast), color var(--bm-transition-fast);
 }
@@ -406,6 +713,15 @@ onBeforeUnmount(() => {
   font-weight: 600;
 }
 
+.bm-mobile-nav__signout {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--bm-font-sans);
+  text-align: left;
+  width: 100%;
+}
+
 @media (max-width: 768px) {
   .bm-nav--desktop {
     display: none;
@@ -413,6 +729,20 @@ onBeforeUnmount(() => {
 
   .bm-menu-btn {
     display: inline-flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-header,
+  .bm-nav__link,
+  .bm-nav__signin,
+  .bm-nav__workspace,
+  .bm-account-trigger,
+  .bm-account-chevron,
+  .bm-account-popover__item,
+  .bm-menu-btn,
+  .bm-mobile-nav__link {
+    transition: none;
   }
 }
 </style>
