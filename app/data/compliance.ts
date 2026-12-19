@@ -57,7 +57,7 @@ export const COMPLIANCE_META: ComplianceMeta = {
   appName: 'BioMap Leyte',
   projectCodeName: 'Sentinel',
   operatorName: 'Makersphere',
-  appUrl: 'https://biomap-leyte.vercel.app',
+  appUrl: 'https://sentinel-web-ten-psi.vercel.app',
   contactEmail: 'privacy@makersphere.ph',
   dataProtectionContactLabel: 'Data Protection Contact (Makersphere)',
   policyVersion: '1.1',
