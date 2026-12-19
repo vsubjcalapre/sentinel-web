@@ -16,7 +16,7 @@ export default defineNuxtConfig({
     public: {
       appName: 'BioMap Leyte',
       operatorName: 'Makersphere',
-      appUrl: 'https://biomap-leyte.vercel.app',
+      appUrl: 'https://sentinel-web-ten-psi.vercel.app',
       contactEmail: 'privacy@makersphere.ph',
       policyVersion: '1.1',
       policyEffectiveDate: 'December 17, 2026',
