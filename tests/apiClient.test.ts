@@ -10,6 +10,7 @@ import type {
   HealthData,
   PublicObservation,
   PublicObservationDetail,
+  RecordConsentRequest,
   ReportSummary,
   ReviewQueueItem,
 } from '~/types/api'
@@ -68,6 +69,39 @@ describe('createApiClient (live mode)', () => {
     await client.get('/v1/observations', { auth: false })
     const [, init] = fetchMock.mock.calls[0]!
     expect((init?.headers as Record<string, string>).Authorization).toBeUndefined()
+  })
+
+  it('posts the exact consent contract with a Bearer token in live mode', async () => {
+    const fetchMock = vi.fn(async () =>
+      jsonResponse({
+        data: {},
+        feedback: { opCode: 'CONSENT_RECORDED', message: 'Contributor Consent recorded.' },
+      }),
+    )
+    const client = createApiClient({
+      baseUrl: 'https://api.biomap.test',
+      mode: 'live',
+      getAccessToken: () => 'consent-token',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    })
+    const body: RecordConsentRequest = {
+      attributionPreference: 'anonymous',
+      acceptPrivacyNotice: true,
+      acceptLicense: true,
+    }
+
+    await client.post('/v1/me/consent', body)
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const [url, init] = fetchMock.mock.calls[0]!
+    expect(url).toBe('https://api.biomap.test/v1/me/consent')
+    expect(init?.method).toBe('POST')
+    expect(init?.body).toBe(
+      '{"attributionPreference":"anonymous","acceptPrivacyNotice":true,"acceptLicense":true}',
+    )
+    expect((init?.headers as Record<string, string>).Authorization).toBe(
+      'Bearer consent-token',
+    )
   })
 
   it('normalizes non-2xx API error envelopes into ApiClientError', async () => {

@@ -356,11 +356,9 @@ export interface PrivacyNotice {
 
 /** Wire body of `POST /v1/me/consent`. */
 export interface RecordConsentRequest {
-  privacyNoticeUuid: string
-  displayName: string
-  publicAttributionEnabled: boolean
-  privacyNoticeAccepted: true
-  licenseAccepted: true
+  attributionPreference: AttributionPreference
+  acceptPrivacyNotice: true
+  acceptLicense: true
 }
 
 export interface HealthData {

@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type {
   ApiUserProfile,
   ContributorObservation,
-  PrivacyNotice,
   PublicObservationDetail,
   PublicObservationSummary,
   ReportSummary,
@@ -164,21 +163,16 @@ describe('Web MVP privacy invariants', () => {
       } satisfies Partial<ApiClientError>)
     }
 
-    const noticeRes = await newcomerClient.get<PrivacyNotice>('/v1/privacy-notice/current', {
-      auth: false,
-    })
-
     await newcomerClient.post('/v1/me/consent', {
-      privacyNoticeUuid: noticeRes.data.uuid,
-      displayName: 'Mike Santos',
-      publicAttributionEnabled: true,
-      privacyNoticeAccepted: true,
-      licenseAccepted: true,
+      attributionPreference: 'display_name',
+      acceptPrivacyNotice: true,
+      acceptLicense: true,
     })
 
     const meAfter = await newcomerClient.get<ApiUserProfile>('/v1/me')
     const profileAfter = toUserProfile(meAfter.data)
     expect(profileAfter.consentRequired).toBe(false)
+    expect(profileAfter.attributionPreference).toBe('display_name')
     expect(
       evaluateRouteAccess({
         path: '/submit',
