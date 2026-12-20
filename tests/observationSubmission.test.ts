@@ -305,7 +305,12 @@ describe('Contributor Consent gating and non-blocking AI Analysis', () => {
       getAccessToken: () => 'mock-newcomer',
     })
 
+    const noticeRes = await client.get<{ uuid: string }>('/v1/privacy-notice/current', {
+      auth: false,
+    })
     const consentRes = await client.post<ApiUserProfile>('/v1/me/consent', {
+      privacyNoticeUuid: noticeRes.data.uuid,
+      displayName: 'New Contributor',
       attributionPreference: 'anonymous',
       acceptPrivacyNotice: true,
       acceptLicense: true,

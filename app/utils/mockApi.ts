@@ -1342,22 +1342,34 @@ export const mockApiTransport: ApiTransport = (request) => {
       return envelope(
         400,
         null,
-        'BAD_REQUEST',
-        'Contributor Consent payload must be an object.',
+        'VALIDATION_ERROR',
+        'One or more request fields are invalid.',
       )
     }
     const payload = body as Record<string, unknown>
-    const allowedKeys = new Set(['attributionPreference', 'acceptPrivacyNotice', 'acceptLicense'])
+    const allowedKeys = new Set([
+      'privacyNoticeUuid',
+      'displayName',
+      'attributionPreference',
+      'acceptPrivacyNotice',
+      'acceptLicense',
+    ])
     const keys = Object.keys(payload)
     if (keys.length !== allowedKeys.size || keys.some((key) => !allowedKeys.has(key))) {
       return envelope(
         400,
         null,
-        'BAD_REQUEST',
-        'Provide attributionPreference, acceptPrivacyNotice, and acceptLicense with no unknown fields.',
+        'VALIDATION_ERROR',
+        'One or more request fields are invalid.',
       )
     }
+    const trimmedName =
+      typeof payload.displayName === 'string' ? payload.displayName.trim() : ''
     if (
+      typeof payload.privacyNoticeUuid !== 'string' ||
+      !payload.privacyNoticeUuid.trim() ||
+      !trimmedName ||
+      trimmedName.length > 40 ||
       (payload.attributionPreference !== 'display_name' &&
         payload.attributionPreference !== 'anonymous') ||
       payload.acceptPrivacyNotice !== true ||
@@ -1366,13 +1378,22 @@ export const mockApiTransport: ApiTransport = (request) => {
       return envelope(
         400,
         null,
-        'BAD_REQUEST',
-        'A valid attribution preference and both acceptances are required.',
+        'VALIDATION_ERROR',
+        'One or more request fields are invalid.',
+      )
+    }
+    if (payload.privacyNoticeUuid !== mockCurrentNotice.uuid) {
+      return envelope(
+        409,
+        null,
+        'CONFLICT',
+        'A newer Privacy Notice is in effect. Review it before agreeing.',
       )
     }
     const now = new Date().toISOString()
     const updated: MockStoredProfile = {
       ...auth.profile,
+      displayName: trimmedName,
       publicAttributionEnabled: payload.attributionPreference === 'display_name',
       consentNoticeUuid: mockCurrentNotice.uuid,
       consentGivenAt: now,

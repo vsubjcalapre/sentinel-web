@@ -1,6 +1,7 @@
 import type {
   ApiUserProfile,
   AttributionPreference,
+  PrivacyNotice,
   RecordConsentRequest,
   UserProfile,
 } from '~/types/api'
@@ -83,10 +84,16 @@ export function validateConsentForm(input: ConsentFormInput): ConsentFormErrors 
 }
 
 export function buildConsentRequest(
-  attributionPreference: AttributionPreference,
+  notice: Pick<PrivacyNotice, 'uuid'>,
+  input: {
+    displayName: string
+    attributionPreference: AttributionPreference
+  },
 ): RecordConsentRequest {
   return {
-    attributionPreference,
+    privacyNoticeUuid: notice.uuid,
+    displayName: input.displayName.trim(),
+    attributionPreference: input.attributionPreference,
     acceptPrivacyNotice: true,
     acceptLicense: true,
   }

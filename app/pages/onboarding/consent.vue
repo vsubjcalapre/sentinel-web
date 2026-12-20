@@ -122,12 +122,12 @@ async function onAgree() {
 
   isSubmitting.value = true
   try {
-    await api.patch<ApiUserProfile>('/v1/me', {
-      displayName: input.displayName.trim(),
-    })
     const response = await api.post<ApiUserProfile>(
       '/v1/me/consent',
-      buildConsentRequest(input.attributionPreference),
+      buildConsentRequest(notice.value, {
+        displayName: input.displayName,
+        attributionPreference: input.attributionPreference,
+      }),
     )
     if (auth.accessToken.value) {
       auth.setSession(

@@ -85,6 +85,8 @@ describe('createApiClient (live mode)', () => {
       fetchImpl: fetchMock as unknown as typeof fetch,
     })
     const body: RecordConsentRequest = {
+      privacyNoticeUuid: '11111111-1111-4111-8111-111111111111',
+      displayName: 'Elena Santos',
       attributionPreference: 'anonymous',
       acceptPrivacyNotice: true,
       acceptLicense: true,
@@ -97,7 +99,7 @@ describe('createApiClient (live mode)', () => {
     expect(url).toBe('https://api.biomap.test/v1/me/consent')
     expect(init?.method).toBe('POST')
     expect(init?.body).toBe(
-      '{"attributionPreference":"anonymous","acceptPrivacyNotice":true,"acceptLicense":true}',
+      '{"privacyNoticeUuid":"11111111-1111-4111-8111-111111111111","displayName":"Elena Santos","attributionPreference":"anonymous","acceptPrivacyNotice":true,"acceptLicense":true}',
     )
     expect((init?.headers as Record<string, string>).Authorization).toBe(
       'Bearer consent-token',

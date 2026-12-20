@@ -163,7 +163,12 @@ describe('Web MVP privacy invariants', () => {
       } satisfies Partial<ApiClientError>)
     }
 
+    const noticeRes = await newcomerClient.get<{ uuid: string }>('/v1/privacy-notice/current', {
+      auth: false,
+    })
     await newcomerClient.post('/v1/me/consent', {
+      privacyNoticeUuid: noticeRes.data.uuid,
+      displayName: 'New Contributor',
       attributionPreference: 'display_name',
       acceptPrivacyNotice: true,
       acceptLicense: true,
