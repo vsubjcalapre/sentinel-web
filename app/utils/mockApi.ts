@@ -10,7 +10,6 @@ import type {
   OperationCode,
   PrivacyNotice,
   PublicObservationDetail,
-  RecordConsentRequest,
   ReportSummary,
   ReviewHistoryAction,
   ReviewHistoryEvent,
@@ -1339,34 +1338,42 @@ export const mockApiTransport: ApiTransport = (request) => {
   if (method === 'POST' && path === '/v1/me/consent') {
     const auth = requireMockAuth(request)
     if ('error' in auth) return auth.error
-    const payload = (body && typeof body === 'object' ? body : {}) as Partial<RecordConsentRequest>
-    const displayName = typeof payload.displayName === 'string' ? payload.displayName.trim() : ''
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return envelope(
+        400,
+        null,
+        'BAD_REQUEST',
+        'Contributor Consent payload must be an object.',
+      )
+    }
+    const payload = body as Record<string, unknown>
+    const allowedKeys = new Set(['attributionPreference', 'acceptPrivacyNotice', 'acceptLicense'])
+    const keys = Object.keys(payload)
+    if (keys.length !== allowedKeys.size || keys.some((key) => !allowedKeys.has(key))) {
+      return envelope(
+        400,
+        null,
+        'BAD_REQUEST',
+        'Provide attributionPreference, acceptPrivacyNotice, and acceptLicense with no unknown fields.',
+      )
+    }
     if (
-      !displayName ||
-      typeof payload.publicAttributionEnabled !== 'boolean' ||
-      payload.privacyNoticeAccepted !== true ||
-      payload.licenseAccepted !== true
+      (payload.attributionPreference !== 'display_name' &&
+        payload.attributionPreference !== 'anonymous') ||
+      payload.acceptPrivacyNotice !== true ||
+      payload.acceptLicense !== true
     ) {
       return envelope(
         400,
         null,
         'BAD_REQUEST',
-        'Display name, attribution choice, and both acceptances are required.',
-      )
-    }
-    if (payload.privacyNoticeUuid !== mockCurrentNotice.uuid) {
-      return envelope(
-        409,
-        null,
-        'CONFLICT',
-        'The Privacy Notice changed while you were reviewing it. Reload to see the current version.',
+        'A valid attribution preference and both acceptances are required.',
       )
     }
     const now = new Date().toISOString()
     const updated: MockStoredProfile = {
       ...auth.profile,
-      displayName,
-      publicAttributionEnabled: payload.publicAttributionEnabled,
+      publicAttributionEnabled: payload.attributionPreference === 'display_name',
       consentNoticeUuid: mockCurrentNotice.uuid,
       consentGivenAt: now,
       licenseAcceptedAt: now,

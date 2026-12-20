@@ -8,6 +8,7 @@ import { ApiClientError, createApiClient, type ApiTransport } from '~/utils/apiC
 import {
   isConsentReprompt,
   needsContributorConsent,
+  buildConsentRequest,
   resolveInitialDisplayName,
   toUserProfile,
   validateConsentForm,
@@ -132,7 +133,7 @@ describe('Contributor Consent domain & API contract', () => {
       client.post('/v1/uploads', { fileType: 'image/jpeg', fileSize: 1024 }),
     ).rejects.toMatchObject({ status: 403, opCode: 'CONSENT_REQUIRED' })
 
-    // Submitting with an outdated notice UUID returns 409 CONFLICT
+    // The old consent payload is rejected instead of being silently accepted.
     await expect(
       client.post('/v1/me/consent', {
         privacyNoticeUuid: 'notice-0001',
@@ -141,17 +142,15 @@ describe('Contributor Consent domain & API contract', () => {
         privacyNoticeAccepted: true,
         licenseAccepted: true,
       }),
-    ).rejects.toMatchObject({ status: 409, opCode: 'CONFLICT' })
+    ).rejects.toMatchObject({ status: 400, opCode: 'BAD_REQUEST' })
 
-    // Accepting the current notice UUID unlocks Contributor actions again
+    // Accepting the current notice unlocks Contributor actions again.
     const accepted = toUserProfile(
       (
         await client.post<ApiUserProfile>('/v1/me/consent', {
-          privacyNoticeUuid: nextNotice.uuid,
-          displayName: 'Elena Santos',
-          publicAttributionEnabled: false,
-          privacyNoticeAccepted: true,
-          licenseAccepted: true,
+          attributionPreference: 'anonymous',
+          acceptPrivacyNotice: true,
+          acceptLicense: true,
         })
       ).data,
     )
@@ -187,6 +186,34 @@ describe('Contributor Consent domain & API contract', () => {
       licenseAccepted: true,
     })
     expect(Object.keys(validErrors)).toHaveLength(0)
+  })
+
+  it('builds the exact Flask consent payload for both attribution choices', () => {
+    const displayNamePayload = buildConsentRequest('display_name')
+    const anonymousPayload = buildConsentRequest('anonymous')
+
+    expect(displayNamePayload).toEqual({
+      attributionPreference: 'display_name',
+      acceptPrivacyNotice: true,
+      acceptLicense: true,
+    })
+    expect(anonymousPayload).toEqual({
+      attributionPreference: 'anonymous',
+      acceptPrivacyNotice: true,
+      acceptLicense: true,
+    })
+    for (const payload of [displayNamePayload, anonymousPayload]) {
+      expect(Object.keys(payload)).toEqual([
+        'attributionPreference',
+        'acceptPrivacyNotice',
+        'acceptLicense',
+      ])
+      expect(payload).not.toHaveProperty('privacyNoticeUuid')
+      expect(payload).not.toHaveProperty('displayName')
+      expect(payload).not.toHaveProperty('publicAttributionEnabled')
+      expect(payload).not.toHaveProperty('privacyNoticeAccepted')
+      expect(payload).not.toHaveProperty('licenseAccepted')
+    }
   })
 })
 

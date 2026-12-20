@@ -112,13 +112,22 @@ async function onAgree() {
     licenseAccepted: licenseAccepted.value,
   }
   errors.value = validateConsentForm(input)
-  if (Object.keys(errors.value).length > 0 || !notice.value) return
+  if (
+    Object.keys(errors.value).length > 0 ||
+    !notice.value ||
+    !input.attributionPreference
+  ) {
+    return
+  }
 
   isSubmitting.value = true
   try {
+    await api.patch<ApiUserProfile>('/v1/me', {
+      displayName: input.displayName.trim(),
+    })
     const response = await api.post<ApiUserProfile>(
       '/v1/me/consent',
-      buildConsentRequest(notice.value, input),
+      buildConsentRequest(input.attributionPreference),
     )
     if (auth.accessToken.value) {
       auth.setSession(

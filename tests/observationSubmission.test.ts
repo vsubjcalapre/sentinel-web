@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { ApiUserProfile, ContributorObservation, PrivacyNotice, TaxonSummary, UserProfile } from '~/types/api'
+import type { ApiUserProfile, ContributorObservation, TaxonSummary, UserProfile } from '~/types/api'
 import { createApiClient, ApiClientError } from '~/utils/apiClient'
 import { needsContributorConsent, toUserProfile } from '~/utils/contributorConsent'
 import { MOCK_TAXA, mockApiTransport } from '~/utils/mockApi'
@@ -305,13 +305,10 @@ describe('Contributor Consent gating and non-blocking AI Analysis', () => {
       getAccessToken: () => 'mock-newcomer',
     })
 
-    const noticeRes = await client.get<PrivacyNotice>('/v1/privacy-notice/current', { auth: false })
     const consentRes = await client.post<ApiUserProfile>('/v1/me/consent', {
-      privacyNoticeUuid: noticeRes.data.uuid,
-      displayName: 'New Contributor',
-      publicAttributionEnabled: false,
-      privacyNoticeAccepted: true,
-      licenseAccepted: true,
+      attributionPreference: 'anonymous',
+      acceptPrivacyNotice: true,
+      acceptLicense: true,
     })
 
     const domainProfile = toUserProfile(consentRes.data)
