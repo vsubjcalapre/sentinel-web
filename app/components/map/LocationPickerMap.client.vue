@@ -3,11 +3,17 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { ExactLocation } from '~/types/api'
 import {
+  EXPLORE_LEYTE_MAX_BOUNDS,
+  EXPLORE_MIN_ZOOM,
   OSM_TILE_ATTRIBUTION,
   OSM_TILE_REFERRER_POLICY,
   OSM_TILE_URL,
 } from '~/utils/explore'
-import { BAYBAY_CENTER, roundCoord, validateCoordinates } from '~/utils/observationSubmission'
+import {
+  BAYBAY_CENTER,
+  clampToLeyteBounds,
+  validateCoordinates,
+} from '~/utils/observationSubmission'
 
 const props = withDefaults(
   defineProps<{
@@ -55,10 +61,9 @@ function setOrMoveMarker(lat: number, lng: number, panToLocation = false) {
     markerInstance.on('dragend', () => {
       if (!markerInstance) return
       const pos = markerInstance.getLatLng()
-      emit('select', {
-        latitude: roundCoord(pos.lat),
-        longitude: roundCoord(pos.lng),
-      })
+      const clamped = clampToLeyteBounds(pos.lat, pos.lng)
+      markerInstance.setLatLng([clamped.latitude, clamped.longitude])
+      emit('select', clamped)
     })
   } else {
     markerInstance.setLatLng([lat, lng])
@@ -78,7 +83,10 @@ onMounted(() => {
 
   mapInstance = L.map(mapContainer.value, {
     center: [initialLat, initialLng],
-    zoom: props.defaultZoom,
+    zoom: Math.max(props.defaultZoom, EXPLORE_MIN_ZOOM),
+    minZoom: EXPLORE_MIN_ZOOM,
+    maxBounds: EXPLORE_LEYTE_MAX_BOUNDS,
+    maxBoundsViscosity: 1.0,
     scrollWheelZoom: true,
   })
 
@@ -93,10 +101,9 @@ onMounted(() => {
   }
 
   mapInstance.on('click', (event: L.LeafletMouseEvent) => {
-    const latitude = roundCoord(event.latlng.lat)
-    const longitude = roundCoord(event.latlng.lng)
-    setOrMoveMarker(latitude, longitude, false)
-    emit('select', { latitude, longitude })
+    const clamped = clampToLeyteBounds(event.latlng.lat, event.latlng.lng)
+    setOrMoveMarker(clamped.latitude, clamped.longitude, false)
+    emit('select', clamped)
   })
 })
 

@@ -5,7 +5,9 @@ import { needsContributorConsent, toUserProfile } from '~/utils/contributorConse
 import { MOCK_TAXA, mockApiTransport } from '~/utils/mockApi'
 import {
   BAYBAY_CENTER,
+  LEYTE_BOUNDS,
   MAX_PHOTO_SIZE_BYTES,
+  clampToLeyteBounds,
   describeAiAnalysisStatus,
   mapGeolocationError,
   parseCoordinateInput,
@@ -63,6 +65,20 @@ describe('location modes, bounds, and geolocation helpers', () => {
     expect(result.valid).toBe(true)
     expect(result.error).toBeNull()
     expect(result.outsideLeyte).toBe(true)
+  })
+
+  it('clamps coordinates to Leyte bounds while leaving in-bounds coordinates unchanged', () => {
+    expect(clampToLeyteBounds(BAYBAY_CENTER.latitude, BAYBAY_CENTER.longitude)).toEqual(
+      BAYBAY_CENTER,
+    )
+    expect(clampToLeyteBounds(14.5995, 120.9842)).toEqual({
+      latitude: LEYTE_BOUNDS.maxLat,
+      longitude: LEYTE_BOUNDS.minLng,
+    })
+    expect(clampToLeyteBounds(8.0, 126.5)).toEqual({
+      latitude: LEYTE_BOUNDS.minLat,
+      longitude: LEYTE_BOUNDS.maxLng,
+    })
   })
 
   it('rejects missing or out-of-range global coordinates', () => {

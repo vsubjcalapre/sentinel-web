@@ -153,6 +153,13 @@ export function isWithinLeyteBounds(latitude: number, longitude: number): boolea
   )
 }
 
+export function clampToLeyteBounds(latitude: number, longitude: number): ExactLocation {
+  return {
+    latitude: roundCoord(Math.min(LEYTE_BOUNDS.maxLat, Math.max(LEYTE_BOUNDS.minLat, latitude))),
+    longitude: roundCoord(Math.min(LEYTE_BOUNDS.maxLng, Math.max(LEYTE_BOUNDS.minLng, longitude))),
+  }
+}
+
 export function validateCoordinates(
   latitude: number | null,
   longitude: number | null,
